@@ -1,5 +1,6 @@
 import * as G from './generators.js';
 import { diagnose, FEHLER } from './diagnose.js';
+import { beispiel } from './beispiel.js';
 
 const Z = { base: 10 }, H = { base: 100 };
 const S100 = { span: 1000, step: 100, lab: 500 };
@@ -105,4 +106,4 @@ const tests = [
   { id: '5', name: 'Generalprobe', about: 'Alles gemischt, wie in der Arbeit', stufe: 2, levels: [2, 3, 4, 1], mix: MIX },
 ];
 
-export default { id: 'mathe', name: 'Mathe', color: '#3b82ff', about: 'Zahlen bis 1000', worlds, tests, diagnose, fehler: FEHLER };
+export default { id: 'mathe', name: 'Mathe', color: '#3b82ff', about: 'Zahlen bis 1000', worlds, tests, diagnose, beispiel, fehler: FEHLER };

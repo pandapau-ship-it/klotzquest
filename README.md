@@ -18,7 +18,7 @@ Die App ist eine reine Web-App ohne Server und ohne Datenbank. Der Lernstand lie
 
 ## Neues Fach hinzufügen
 
-1. `js/subjects/deutsch/index.js` anlegen, mit derselben Form wie `mathe/index.js`: `id`, `name`, `about`, `worlds`, `tests`, `diagnose`, `fehler`.
+1. `js/subjects/deutsch/index.js` anlegen, mit derselben Form wie `mathe/index.js`: `id`, `name`, `about`, `worlds`, `tests`, `diagnose`, `fehler` und wahlweise `beispiel` (vorgerechnetes Beispiel für den Knopf in der Aufgabe).
 2. In `js/subjects/index.js` in die Liste `subjects` eintragen. Start, Tests und Elternbereich zeigen es dann von selbst.
 3. Aufgaben nutzen die Eingaben `slots` (Zahlenfeld), `choice` (Auswahl) oder `line` (Zahlenstrahl). Neue Anschauungen kommen in `js/ui/views.js`. Für Wörter zum Eintippen braucht `js/ui/task.js` noch eine Buchstaben-Eingabe.
 

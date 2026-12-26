@@ -28,9 +28,11 @@ export function play(name) {
   } catch { /* kein Ton verfügbar */ }
 }
 export const canSpeak = () => 'speechSynthesis' in globalThis;
+export const hush = () => canSpeak() && speechSynthesis.cancel();
 export function speak(text) {
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  hush();
+  // Rechenzeichen so aussprechen, wie Kinder sie kennen
+  const u = new SpeechSynthesisUtterance(text.replaceAll('≈', 'ist ungefähr').replaceAll('−', 'minus').replaceAll('+', 'plus').replaceAll('=', 'gleich'));
   u.lang = 'de-DE';
   u.rate = 0.9;
   speechSynthesis.speak(u);

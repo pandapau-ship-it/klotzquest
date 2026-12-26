@@ -4,6 +4,7 @@ import { drawView } from '../ui/views.js';
 import { taskCard } from '../ui/task.js';
 import { stage } from '../stage.js';
 import { play as snd } from '../sound.js';
+import { exampleDialog } from '../ui/example.js';
 import { buildLevel, buildMix, isCorrect } from '../rounds.js';
 import { checkBadges } from '../badges.js';
 import * as store from '../store.js';
@@ -36,7 +37,7 @@ export function playScreen({ subject, world, level, go }) {
   const feedback = h('div.feedback', { 'aria-live': 'polite' });
   const el = h('main.play', {},
     h('header.playbar', {}, h('button.iconbtn', { type: 'button', 'aria-label': 'Runde beenden', onclick: leave }, icon('close')), steps, h('span.pill', {}, coin(), coinCount),
-      !mix && h('button.iconbtn', { type: 'button', 'aria-label': 'So geht’s', onclick: () => introDialog(world) }, icon('bulb'))),
+      !mix && h('button.iconbtn', { type: 'button', 'aria-label': 'So geht’s', onclick: () => introDialog(world) }, icon('help'))),
     scene, h('div.panel', {}, slot, feedback));
   const course = { hop: async () => {}, oops: async () => {}, finish: async () => {} };
 
@@ -48,7 +49,8 @@ export function playScreen({ subject, world, level, go }) {
     const { task } = entry;
     let tries = 0, first = null;
     const t0 = Date.now();
-    card = taskCard(task, { instant: true, onsubmit });
+    let mitBeispiel = false;
+    card = taskCard(task, { instant: true, onsubmit, onexample: subject.beispiel && (() => exampleDialog(subject, task, () => (mitBeispiel = true))) });
     slot.replaceChildren(card.el);
     card.el.querySelector('h1').focus({ preventScroll: true });
     el.querySelector('.panel').scrollTop = 0;
@@ -61,13 +63,14 @@ export function playScreen({ subject, world, level, go }) {
         first = given;
         const dt = Math.min(Date.now() - t0, 120000);
         ms += dt;
-        if (!entry.again) items.push({ w: task.world, s: task.skill, t: task.text, g: show(given), a: show(task.answer), ok: ok ? 1 : 0, tag, ms: dt });
+        if (!entry.again) items.push({ w: task.world, s: task.skill, t: task.text, g: show(given), a: show(task.answer), ok: ok ? 1 : 0, tag, ms: dt, ...(mitBeispiel ? { b: 1 } : {}) });
         if (ok) store.solveMistake(p, task);
         else if (!entry.again) store.addMistake(p, subject.id, task);
       }
       const last = tries >= 2 || task.options?.length === 2;
       card.mark(given, !ok && last);
       if (ok) {
+        card.noExample();
         const plus = tries === 1 && !entry.again ? 5 : 2;
         coins += plus;
         row = tries === 1 ? row + 1 : 0;

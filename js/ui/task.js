@@ -84,7 +84,9 @@ export function taskCard(task, o = {}) {
   }
 
   const el = h('section.task', { 'data-input': task.input },
-    h('div.prompt', {}, h('h1', { tabindex: '-1' }, task.prompt), canSpeak() && h('button.iconbtn', { type: 'button', 'aria-label': 'Aufgabe vorlesen', onclick: () => speak(`${task.prompt} ${task.view.text ?? ''}`) }, icon('speak'))),
+    h('div.prompt', {}, h('h1', { tabindex: '-1' }, task.prompt), h('div.hilfen', {},
+      o.onexample && h('button.btn.beispiel-knopf', { type: 'button', onclick: () => o.onexample() }, icon('bulb'), 'Beispiel'),
+      canSpeak() && h('button.iconbtn', { type: 'button', 'aria-label': 'Aufgabe vorlesen', onclick: () => speak(`${task.prompt} ${task.view.text ?? ''}`) }, icon('speak')))),
     h('div.view', {}, view), pad);
   const first = given.findIndex((g) => g === undefined || g === '');
   active = given.length && first > 0 ? first : 0;
@@ -104,6 +106,7 @@ export function taskCard(task, o = {}) {
         else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') active = (active + (e.key === 'ArrowRight' ? 1 : n - 1)) % n, (fresh = true), paint();
       }
     },
+    noExample: () => el.querySelector('.beispiel-knopf')?.remove(),
     // Nach dem Prüfen: Felder einfärben und sperren
     mark(values, reveal) {
       locked = true;

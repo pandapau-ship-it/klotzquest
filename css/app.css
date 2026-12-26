@@ -169,6 +169,22 @@ button.chip { min-height: 46px; }
 .panel:has(.an) .feedback { margin-bottom: auto; }
 @keyframes rein { from { opacity: 0; transform: translateY(10px); } }
 
+.hilfen { display: flex; gap: 8px; flex: none; }
+.beispiel-knopf { min-height: 50px; padding: 0 .9em; background: var(--gold); color: #2a1d00; box-shadow: 0 4px 0 #b57f10; }
+.beispiel-knopf:active { box-shadow: none; }
+.beispiel { width: min(640px, calc(100vw - 24px)); }
+.beispiel h2 { display: none; }
+.beispiel-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.beispiel-kopf small { color: var(--gold); font-weight: 800; font-size: .95rem; } .beispiel-kopf b { display: block; font-size: 1.25rem; font-weight: 800; line-height: 1.25; }
+.beispiel-bild { display: grid; justify-items: center; gap: 12px; background: var(--s2); border-radius: 14px; padding: 16px 12px; margin: 14px 0; }
+.beispiel-bild .feld { background: var(--s3); } .beispiel-bild .v-tafel { --hoch: 48px; --feld: min(92px, 15vw); }
+.beispiel-bild .slot { display: grid; place-items: center; background: #c9f7dd; border-color: var(--go); }
+.beispiel-antwort { background: #c9f7dd; color: #14161c; border-radius: 9px; padding: 6px 16px; font-weight: 850; font-size: 1.25rem; }
+.schritte { display: grid; gap: 9px; counter-reset: s; }
+.schritte li { counter-increment: s; display: flex; gap: 12px; font-size: 1.06rem; }
+.schritte li::before { content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--gold); color: #2a1d00; font-weight: 850; font-size: .95rem; }
+.leporello .an { background: #0b5a36; outline: 3px solid var(--ok); }
+
 /* Anschauung */
 .v-nachbarn { display: flex; align-items: flex-start; gap: 16px; }
 .v-nachbarn > div { display: grid; justify-items: center; gap: 6px; }
@@ -319,6 +335,7 @@ label { font-weight: 750; } .welcome label { margin-bottom: -10px; }
   .hero { min-height: 380px; } .hero::after { background: linear-gradient(0deg, #0b0c10f0 0, #0b0c10c0 38%, #0b0c1000 62%); } .hero-text { padding: 18px; } .hero-text h2 { font-size: 1.7rem; }
   .level { gap: 10px; padding: 10px; } .level .stars .icon { width: 18px; height: 18px; } .level .playbtn, .level .stufe { display: none; }
   .panel { padding-inline: 14px; } .play { grid-template-rows: auto minmax(90px, 20dvh) minmax(0, 1fr); }
+  .prompt { flex-wrap: wrap; } .prompt h1 { flex: 1 1 100%; padding-top: 0; } .beispiel-knopf, .hilfen .iconbtn { min-height: 46px; height: 46px; } .modal.beispiel { padding: 16px; } .beispiel .modal-actions .btn { flex: 1; }
   .task { gap: 12px; } .prompt h1 { font-size: 1.15rem; } .key, .key-go { height: 50px; min-height: 50px; }
   .slot { min-width: 84px; height: 56px; font-size: 1.5rem; } .num.big { font-size: 2.3rem; } .v-nachbarn { gap: 8px; }
   .v-tafel { --feld: 60px; --hoch: 46px; } .v-folge .slot { min-width: 72px; }
