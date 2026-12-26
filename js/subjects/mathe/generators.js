@@ -105,7 +105,7 @@ export function zerlegen(r) {
 export function wort(r) {
   const n = zahlHZE(r, r.chance(0.25));
   return {
-    skill: 'wort', data: { n }, prompt: 'Schreibe die Zahl mit Ziffern.', text: `Zahlwort „${zahlwort(n)}“`,
+    skill: 'wort', data: { n }, prompt: 'Schreibe die Zahl mit Ziffern.', frage: 'Welche Zahl ist das?', text: `Zahlwort „${zahlwort(n)}“`,
     view: { v: 'wort', word: zahlwort(n), slot: s(0) }, input: 'slots', answer: [n],
     hint: 'Achtung: Bei den letzten beiden Ziffern hörst du die Einer zuerst, schreibst sie aber zuletzt.', explain: zerlegt(n),
   };

@@ -67,7 +67,7 @@ button.chip { min-height: 46px; }
 .hero-text small { font-weight: 750; color: var(--gold); font-size: .95rem; }
 .hero-text h2 { font-size: 2.2rem; line-height: 1.1; font-weight: 900; letter-spacing: -.03em; }
 .hero-text .btn { margin-top: 10px; }
-.hero-figur { position: absolute; inset: 0; }
+.hero-figur { position: absolute; inset: 0; transition: opacity .25s; } .hero-figur.laedt { opacity: 0; }
 .stage-canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .faecher { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .faecher button { display: grid; text-align: left; padding: 10px 18px; border-radius: var(--r); background: var(--s2); min-width: 150px; }
@@ -102,6 +102,7 @@ button.chip { min-height: 46px; }
 .level:not(:disabled):hover { background: var(--s2); }
 .level:disabled { color: var(--muted); }
 .nr { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 10px; background: var(--s3); font-weight: 900; font-size: 1.3rem; flex: none; }
+.levelbild { width: 128px; height: 72px; object-fit: cover; border-radius: 10px; flex: none; } .level:disabled .levelbild { filter: grayscale(.85) brightness(.6); }
 .level-text { flex: 1; display: grid; min-width: 0; }
 .level-text b { font-size: 1.08rem; font-weight: 800; }
 .level-text small { color: var(--muted); font-size: .92rem; }
@@ -169,10 +170,27 @@ button.chip { min-height: 46px; }
 .feedback strong { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 850; }
 .feedback p { margin-top: 4px; }
 .feedback.gut { background: #0b5a36; } .feedback.tipp, .feedback.loesung { background: #4a3a0c; }
-.feedback .btn { flex: none; }
+.feedback .btn { flex: none; } .feedback .knoepfe { flex: none; display: grid; gap: 10px; }
 .feedback .v-line { margin-top: 6px; }
 .feedback .v-tafel { margin: 10px 0 0; --feld: 62px; --hoch: 38px; }
 .feedback .v-tafel .num { font-size: 1rem; }
+/* Levels in der 3D-Welt: Die Szene füllt alles, die Frage liegt oben darüber. */
+.play.drin { grid-template: 'bar' auto 'panel' auto '.' minmax(0, 1fr) 'nav' auto / minmax(0, 1fr); }
+.drin .scene { grid-row: 2 / -1; grid-column: 1; border-radius: 0; } .drin .panel, .drin .blaettern { z-index: 1; }
+.drin .panel { max-height: 58dvh; padding-block: 10px 0; pointer-events: none; } .drin .panel > * { pointer-events: auto; }
+.drin .taskslot { margin: 0; } .fragekarte { gap: 6px; background: #101217eb; border-radius: 16px; padding: 10px 16px; } .drin .feedback.an { margin: 8px auto 0; padding: 10px 16px; }
+.drin .blaettern { max-width: none; pointer-events: none; } .drin .blaettern .btn { pointer-events: auto; } .drin .blaettern .btn:disabled { opacity: 0; }
+.drin .szene-titel { inset: auto 0 calc(24px + var(--safe-b)); margin: 0 auto; animation: weg .5s 5s forwards; }
+@keyframes weg { to { opacity: 0; } }
+.fragekarte .v-stapel:has(> .bloecke, > .v-tabelle) { grid-auto-flow: column; align-items: center; gap: 28px; }
+.slot.frage { display: inline-grid; place-items: center; }
+.wahl { position: absolute; inset: 0; overflow: hidden; }
+.wahl button { position: absolute; display: grid; justify-items: center; align-items: start; border-radius: 14px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; touch-action: manipulation; }
+.wahl span { background: #fff; color: #14161c; border-radius: .3em; padding: .08em .34em; margin-top: .22em; box-shadow: 0 3px 0 #0005; }
+.wahl button:active span { transform: translateY(3px); box-shadow: none; } .wahl button:focus-visible { outline: 4px solid #fff; }
+.wahl .fern { visibility: hidden; } .wahl .ok span { background: #29d17d; } .wahl .no span { background: #ff8078; } .wahl button:disabled:not(.ok, .no) span { opacity: 0; }
+.wahl.flach { display: flex; gap: 12px; align-items: center; justify-content: center; font-size: 1.8rem; } .flach button { position: static; }
+
 /* Während Tipp oder Lösung zu sehen ist, macht das Zahlenfeld Platz. */
 .taskslot:has(+ .tipp) .pad, .taskslot:has(+ .loesung) .pad, .taskslot:has(+ .tipp) .linepad, .taskslot:has(+ .loesung) .linepad { display: none; }
 .panel:has(.tipp) .taskslot, .panel:has(.loesung.an) .taskslot { margin-bottom: 0; }
@@ -359,15 +377,18 @@ label { font-weight: 750; } .welcome label { margin-bottom: -10px; }
   .grid { gap: 16px 12px; } .zwei, .welt, .avatar-grid { grid-template-columns: minmax(0, 1fr); }
   .avatar-box { height: 34dvh; }
   .hero { min-height: 380px; } .hero::after { background: linear-gradient(0deg, #0b0c10f0 0, #0b0c10c0 38%, #0b0c1000 62%); } .hero-text { padding: 18px; } .hero-text h2 { font-size: 1.7rem; }
+  .levelbild { width: 84px; height: 62px; } .level { position: relative; } .level-text { hyphens: auto; overflow-wrap: anywhere; } .nr:has(+ .levelbild) { position: absolute; left: 6px; top: 6px; z-index: 1; width: 30px; height: 30px; font-size: 1rem; border-radius: 8px; }
   .level { gap: 10px; padding: 10px; } .level .stars .icon { width: 18px; height: 18px; } .level .playbtn, .level .stufe { display: none; }
   .panel { padding-inline: 14px; } .play { grid-template-rows: auto minmax(70px, 14dvh) minmax(0, 1fr) auto; }
   .blaettern { padding: 4px 14px calc(10px + var(--safe-b)); } .blaettern .btn { min-height: 46px; } .panel { padding-bottom: 8px; }
+  .drin .szene-titel { display: none; } .fragekarte { padding: 8px 12px; } .fragekarte .v-stapel:has(> .bloecke, > .v-tabelle) { gap: 12px; }
   .szene-titel { top: 6px; left: 8px; padding: 3px 9px; font-size: .85rem; }
   .task .beispiel-knopf { display: none; } .modal.beispiel { padding: 16px; } .beispiel .modal-actions .btn { flex: 1; }
   .task { gap: 12px; } .prompt h1 { font-size: 1.15rem; } .key, .key-go { height: 50px; min-height: 50px; }
   .slot { min-width: 84px; height: 56px; font-size: 1.5rem; } .num.big { font-size: 2.3rem; } .v-nachbarn { gap: 8px; }
   .v-tafel { --feld: 60px; --hoch: 46px; } .v-folge .slot { min-width: 72px; }
   .v-tabelle > div { width: 98px; } .plaettchen { grid-template-columns: repeat(3, 20px); min-height: 72px; } .fach { min-height: 80px; } .plaettchen i { width: 20px; height: 20px; } .bloecke { --q: 4.4px; }
+  .feedback .knoepfe { grid-auto-flow: column; grid-auto-columns: 1fr; } .knoepfe .btn { padding-inline: .5em; }
   .v-line { padding-inline: 18px; } .lab { font-size: .82rem; } .feedback.an { flex-wrap: wrap; padding: 12px 14px; gap: 12px; } .feedback.an > div { flex-basis: 100%; } .feedback .btn { width: 100%; }
   .kacheln { grid-template-columns: 1fr 1fr; } .themen > div { grid-template-columns: 1fr 70px 2.6em; }
 }

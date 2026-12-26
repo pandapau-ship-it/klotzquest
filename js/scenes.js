@@ -1,7 +1,9 @@
 // Was in der 3D-Welt passiert, wenn eine Aufgabe gelöst ist. Jede Szene liefert { hop, oops, finish }:
 // hop() bei jeder gelösten Aufgabe, oops() bei einem Fehler, finish() am Ende der Runde.
-import * as T from '../vendor/three.js';
-import { stage, THEMES, DECO, PET, box, cyl, group, makeAvatar, platform, pose } from './stage.js';
+// Modi mit `drin` spielen ganz in der 3D-Welt: Die Antworten stehen auf Toren oder Steinen (js/scenes-drin.js).
+import { stage, PET, box, cyl, group, platform, pose } from './stage.js';
+import { BUNT, ease, huepf, V, rahmen, kulisse, held, konfetti, wackel, schreck } from './scene-kit.js';
+import { tore, haus, burg } from './scenes-drin.js';
 
 export const MODES = {
   huepfen: { name: 'Hüpf-Parcours', text: 'Hüpf bis zum Pokal!' },
@@ -10,70 +12,12 @@ export const MODES = {
   rennen: { name: 'Wettrennen', text: 'Überhol das andere Auto!' },
   tiere: { name: 'Tiere befreien', text: 'Hol alle Tiere aus den Käfigen!' },
   riese: { name: 'Klotz-Riese', text: 'Triff den Riesen, bis er lacht!' },
+  tore: { name: 'Tore-Lauf', text: 'Lauf durch das richtige Tor!', drin: true },
+  haus: { name: 'Haus bauen', text: 'Tippe auf den richtigen Baustein!', drin: true },
+  burg: { name: 'Burg bauen', text: 'Tippe auf den richtigen Baustein!', drin: true },
 };
 
-const BUNT = ['#ff4d4d', '#ff8a2b', '#ffc533', '#2fc46b', '#3bc7ff', '#3b82ff', '#8d6bff', '#ff6fb5'];
-const ease = (x) => 1 - (1 - x) ** 3;
-const huepf = (k) => Math.sin(k * Math.PI);
-const RUHE = { hop: async () => {}, oops: async () => {}, finish: async () => {} };
-const V = (x, y, z) => new T.Vector3(x, y, z);
-
-// Kamera so weit weg, dass ein Bereich von w × h ins Bild passt, egal ob hoch- oder querformatig.
-function rahmen(mitte, w, h, dir) {
-  const tan = Math.tan((stage.cam.fov * Math.PI) / 360);
-  const weit = Math.max(h / 2 / tan, w / 2 / (tan * stage.cam.aspect));
-  stage.cam.position.copy(dir).normalize().multiplyScalar(weit).add(mitte);
-  stage.cam.lookAt(mitte);
-}
-
-function kulisse(scene, themeId) {
-  const theme = THEMES[themeId];
-  scene.background = new T.Color(theme.sky);
-  scene.fog = new T.Fog(theme.fog, 24, 70);
-  const see = new T.Mesh(new T.PlaneGeometry(260, 260), new T.MeshLambertMaterial({ color: theme.floor, emissive: theme.floor, emissiveIntensity: themeId === 'vulkan' ? 0.5 : 0 }));
-  see.rotation.x = -Math.PI / 2;
-  see.position.set(0, -5, -20);
-  scene.add(see);
-  for (let i = 0; i < 9; i++) {
-    const w = (i / 8) * Math.PI * 0.9 + 0.05 * Math.PI, r = 11 + (i % 3) * 3;
-    const insel = group(box(3, 0.4, 3, theme.top, 0, -0.2, 0, 0.12), box(2.6, 1, 2.6, theme.side, 0, -0.8, 0, 0.16), DECO[theme.deco[i % theme.deco.length]]());
-    insel.position.set(Math.cos(w) * r, -1.5 + (i % 2) * 0.6, -Math.sin(w) * r);
-    scene.add(insel);
-  }
-  return theme;
-}
-
-function held(scene, look, x, y, z, dreh = 0) {
-  const av = makeAvatar({ ...look, pet: 'none' });
-  av.position.set(x, y, z);
-  av.rotation.y = dreh;
-  scene.add(av);
-  return av;
-}
-
-function konfetti(ort, n = 36) {
-  const scene = stage.scene;
-  if (!scene) return;
-  const teile = Array.from({ length: n }, (_, i) => {
-    const m = box(0.2, 0.2, 0.05, BUNT[i % BUNT.length], ort.x, ort.y, ort.z, 0.02);
-    m.v = V((Math.random() - 0.5) * 7, 4 + Math.random() * 5, (Math.random() - 0.5) * 5);
-    scene.add(m);
-    return m;
-  });
-  let alt = 0;
-  stage.tween(2.2, (k) => {
-    const dt = (k - alt) * 2.2;
-    alt = k;
-    for (const m of teile) m.v.y -= 9 * dt, m.position.addScaledVector(m.v, dt), (m.rotation.x += dt * 7), (m.rotation.z += dt * 5);
-  }).then(() => scene.remove(...teile));
-}
-
-const wackel = (obj, stark = 0.1) => stage.tween(0.5, (k) => (obj.rotation.z = Math.sin(k * Math.PI * 5) * (1 - k) * stark));
-async function schreck(av) {
-  av.setMood('oops');
-  await stage.tween(0.5, (k) => (av.head.rotation.y = Math.sin(k * Math.PI * 5) * (1 - k) * 0.6));
-  av.setMood('calm');
-}
+const RUHE = { frage() {}, hop: async () => {}, oops: async () => {}, finish: async () => {} };
 
 /* ---------- Turm: Jeder Klotz schiebt sich unter die Figur ---------- */
 function turm(el, look, themeId, steps) {
@@ -423,8 +367,35 @@ function riese(el, look, themeId, steps) {
   };
 }
 
-const SZENEN = { turm, rakete, rennen, tiere, riese, huepfen: (...a) => stage.course(...a) };
-export function startScene(mode, el, look, themeId, steps) {
+const SZENEN = { turm, rakete, rennen, tiere, riese, tore, haus, burg, huepfen: (...a) => stage.course(...a) };
+export function startScene(mode, el, look, themeId, steps, wahl) {
   if (!stage.ok) return RUHE;
-  return (SZENEN[mode] ?? SZENEN.huepfen)(el, look, themeId, steps);
+  return (SZENEN[mode] ?? SZENEN.huepfen)(el, look, themeId, steps, wahl);
+}
+
+// Ein Level mittendrin, für Startseite und Vorschaubilder: gleich nach `n` gelösten Aufgaben, mit leeren Schildern.
+export async function vorschau(mode, el, look, themeId, { n = 4, wahl = null, rand = [0, 0, 0] } = {}) {
+  const szene = startScene(mode, el, look, themeId, 8, wahl);
+  if (!stage.ok) return;
+  stage.pause();
+  stage.abstand(...rand);
+  const da = stage.scene, alle = new Set();
+  const vor = async (fertig) => {
+    for (let i = 0; i < 400 && !fertig() && stage.scene === da; i++) {
+      stage.step(0.1);
+      for (let k = 0; k < 6; k++) await null;
+    }
+  };
+  for (let i = 0; i < n && stage.scene === da; i++) {
+    let fertig = false;
+    szene.frage?.(3, alle);
+    szene.hop(1).then(() => (fertig = true));
+    await vor(() => fertig);
+  }
+  if (stage.scene !== da) return;
+  szene.frage?.(3, alle);
+  if (MODES[mode].drin) wahl?.zeige([['?'], ['?'], ['?']], alle);
+  let schritte = 0;
+  await vor(() => schritte++ > 14);
+  if (stage.scene === da) stage.render(), stage.play();
 }

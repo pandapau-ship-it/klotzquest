@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import mathe from '../js/subjects/mathe/index.js';
 import { diagnose } from '../js/subjects/mathe/diagnose.js';
 import { runde } from '../js/subjects/mathe/generators.js';
 import { zahlwort } from '../js/subjects/mathe/zahlwort.js';
 import { buildLevel, buildTest, buildMix, isCorrect, LEVEL_SIZE } from '../js/rounds.js';
+import { auswahl } from '../js/subjects/mathe/auswahl.js';
 import { MODES } from '../js/scenes.js';
 
 const slotIds = (x) => (x && typeof x === 'object' ? ('s' in x ? [x.s] : Object.values(x).flatMap(slotIds)) : []);
@@ -109,5 +111,34 @@ test('zu jeder Aufgabe gibt es ein Beispiel, das die Lösung nicht verrät', () 
     else if (t.options?.length !== 2) assert.ok(!b.answer.some((a) => t.answer.includes(a)), wo);
     // Die Erklärung nennt jede Zahl der Lösung.
     for (const a of b.answer) if (typeof a === 'number') assert.ok(b.schritte.join(' ').includes(String(a)), wo);
+  });
+});
+
+test('Levels in der 3D-Welt: drei verschiedene Antworten, genau eine richtig', () => {
+  each((t, w, l) => {
+    if (!MODES[w.levels[l - 1].spiel].drin) return;
+    const a = auswahl(t), wo = `${w.id}/${l} ${t.text}: ${a.join(' | ')}`;
+    assert.notEqual(t.input, 'line', wo);
+    assert.equal(a.length, 3, wo);
+    assert.equal(new Set(a.map(String)).size, 3, wo);
+    assert.equal(a.filter((x) => isCorrect(t, x)).length, 1, wo);
+    assert.ok(a.every((x) => x.length === t.answer.length), wo);
+  });
+});
+
+test('Jedes Level und jede Welt hat ein passendes Bild', () => {
+  for (const w of mathe.worlds) {
+    assert.ok(MODES[w.titel] && existsSync(new URL(`../assets/${w.theme}.webp`, import.meta.url)), w.id);
+    for (const l of w.levels) assert.ok(existsSync(new URL(`../assets/level/${w.theme}-${l.spiel}.webp`, import.meta.url)), `${w.theme}-${l.spiel}`);
+  }
+});
+
+test('Nochmal rechnen: gleiche Aufgabenart, neue Zahlen', () => {
+  each((t, w, l) => {
+    const n = mathe.aehnlich(t, t.text), wo = `${w.id}/${l} ${t.text}`;
+    assert.equal(n.skill, t.skill, wo);
+    assert.equal(n.input, t.input, wo);
+    assert.equal(n.world, w.id, wo);
+    assert.notEqual(n.text, t.text, wo);
   });
 });

@@ -1,7 +1,8 @@
 // Start, Welt, Tests, Figur und Erfolge
 import { h, icon, coin, stars, toast, dialog } from '../ui/dom.js';
 import { stage } from '../stage.js';
-import { MODES } from '../scenes.js';
+import { MODES, vorschau } from '../scenes.js';
+import { makeWahl } from '../ui/wahl.js';
 import { play as snd } from '../sound.js';
 import { subjects } from '../subjects/index.js';
 import { nextLevel, streak, daysUntil, dayKey } from '../stats.js';
@@ -13,6 +14,7 @@ import { SKINS, COLORS, HATS, PETS } from '../items.js';
 import * as store from '../store.js';
 
 export const cover = (theme, eager) => h('img.cover', { src: `assets/${theme}.webp`, alt: '', width: 640, height: 360, loading: eager ? 'eager' : 'lazy' });
+const levelbild = (world, l) => h('img.levelbild', { src: `assets/level/${world.theme}-${l.spiel}.webp`, alt: '', width: 256, height: 144, loading: 'lazy' });
 const worldStars = (p, s, w) => w.levels.reduce((sum, _, i) => sum + (p.levels[`${s.id}/${w.id}/${i + 1}`]?.stars ?? 0), 0);
 
 export function homeScreen({ subject, go }) {
@@ -36,7 +38,16 @@ export function homeScreen({ subject, go }) {
       h('div.zwei', {},
         h('button.banner', { type: 'button', onclick: () => go(`#/mix/${subject.id}`) }, cover('arena'), h('div', {}, h('b', {}, 'Kniffel-Runde'), h('span', {}, hatFehler ? 'Hol dir Aufgaben zurück, die noch wackeln.' : `${MIX_SIZE} gemischte Aufgaben aus allen Welten.`))),
         h('button.banner.tests', { type: 'button', onclick: () => go(`#/tests/${subject.id}`) }, h('span.banner-ic', {}, icon('test')), h('div', {}, h('b', {}, 'Tests'), h('span', {}, `${subject.tests.length} Tests wie in der Schule.`))))),
-    ready() { if (next) stage.hero(figur, p.avatar, next.world.theme); },
+    // Die eigene Figur mitten im nächsten Level. Der Text liegt links, auf schmalen Geräten unten.
+    async ready() {
+      if (!next || !stage.ok) return;
+      const wahl = makeWahl(() => {}), schmal = figur.clientWidth < 620;
+      wahl.el.inert = true;
+      figur.append(wahl.el);
+      figur.classList.add('laedt');
+      await vorschau(next.world.levels[next.level - 1].spiel, figur, p.avatar, next.world.theme, { n: 3, wahl, rand: schmal ? [10, figur.clientHeight * 0.48, 0] : [14, 14, figur.clientWidth * 0.36] });
+      figur.classList.remove('laedt');
+    },
   };
 }
 
@@ -51,7 +62,7 @@ export function worldScreen({ subject, world, go }) {
       h('ol.levels', {}, world.levels.map((l, i) => {
         const offen = i === 0 || st[i - 1]?.stars > 0 || st[i];
         return h('li', {}, h('button.level', { type: 'button', disabled: !offen, onclick: () => go(`#/spiel/${subject.id}/${world.id}/${i + 1}`) },
-          h('span.nr', {}, offen ? i + 1 : icon('lock')), h('span.level-text', {}, h('b', {}, l.name), h('small', {}, !offen ? `Hol zuerst einen Stern in Level ${i}` : st[i] ? `${MODES[l.spiel].name}, bestes Ergebnis: ${st[i].best} von ${LEVEL_SIZE}` : `${MODES[l.spiel].name} mit ${LEVEL_SIZE} Aufgaben`)), stars(st[i]?.stars ?? 0), offen && h('span.playbtn', {}, icon('play'))));
+          h('span.nr', {}, offen ? i + 1 : icon('lock')), levelbild(world, l), h('span.level-text', {}, h('b', {}, l.name), h('small', {}, !offen ? `Hol zuerst einen Stern in Level ${i}` : st[i] ? `${MODES[l.spiel].name}, bestes Ergebnis: ${st[i].best} von ${LEVEL_SIZE}` : `${MODES[l.spiel].name} mit ${LEVEL_SIZE} Aufgaben`)), stars(st[i]?.stars ?? 0), offen && h('span.playbtn', {}, icon('play'))));
       }), h('li', {}, h('button.level.bonus', { type: 'button', disabled: !runden, onclick: () => go(`#/bonus/${subject.id}/${world.id}`) },
         h('span.nr', {}, icon(fertig ? 'bolt' : 'lock')), h('span.level-text', {}, h('b', {}, 'Bonusspiel: Münzen-Lauf'),
           h('small', {}, !fertig ? 'Hol in allen 4 Levels einen Stern. Dann darfst du einfach nur spielen!' : runden ? `${runden === 1 ? '1 Runde' : `${runden} Runden`} frei${best ? `, Rekord: ${best} Münzen` : ''}` : `Schaffe ein Level in dieser Welt, dann gibt es eine neue Runde.${best ? ` Rekord: ${best}` : ''}`)), runden > 0 && h('span.playbtn', {}, icon('play'))))),

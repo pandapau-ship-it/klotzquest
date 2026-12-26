@@ -1,14 +1,27 @@
-<!doctype html><meta charset="utf-8"><title>Titelbilder erzeugen</title>
-<div id="box" style="width:640px;height:360px"></div>
+<!doctype html><meta charset="utf-8"><title>Titelbilder und Levelbilder erzeugen</title>
+<link rel="stylesheet" href="../css/app.css">
+<div id="box" style="position:relative;overflow:hidden"></div>
 <script type="module">
-  import { stage, THEMES } from '../js/stage.js';
+  // Aufruf: tools/bilder.html, dann `await draw('eis', 'burg', 640, 360)` und das Feld #box als Bild speichern.
+  import { vorschau } from '../js/scenes.js';
+  import { stage } from '../js/stage.js';
+  import { makeWahl } from '../js/ui/wahl.js';
+  import mathe from '../js/subjects/mathe/index.js';
   const box = document.getElementById('box');
   const LOOK = { insel: { shirt: 'rot', hat: 'cap' }, fabrik: { shirt: 'blau', hat: 'phones' }, turm: { shirt: 'gelb', hat: 'wizard' }, eis: { shirt: 'orange', hat: 'beanie' }, zucker: { shirt: 'gruen', hat: 'party' }, vulkan: { shirt: 'weiss', hat: 'viking' }, arena: { shirt: 'pink', hat: 'crown' } };
-  window.themes = Object.keys(THEMES);
-  window.draw = (theme, w, h, type, q) => {
+  window.liste = [
+    ...mathe.worlds.map((w) => ({ datei: `${w.theme}.webp`, theme: w.theme, spiel: w.titel, gross: true })),
+    { datei: 'arena.webp', theme: 'arena', spiel: 'tiere', gross: true },
+    ...mathe.worlds.flatMap((w) => w.levels.map((l) => ({ datei: `level/${w.theme}-${l.spiel}.webp`, theme: w.theme, spiel: l.spiel }))),
+  ];
+  window.draw = async (theme, spiel, w, h) => {
     box.style.width = w + 'px'; box.style.height = h + 'px';
+    const wahl = makeWahl(() => {});
+    box.replaceChildren(wahl.el);
     stage.ratio = 1;
-    stage.cover(box, { skin: 'sand', pants: 'nacht', ...LOOK[theme] }, theme);
-    return stage.canvas.toDataURL(type, q);
+    // Fertig gebaut sieht ein Bauwerk am besten aus.
+    await vorschau(spiel, box, { skin: 'sand', pants: 'nacht', ...LOOK[theme] }, theme, { n: { haus: 7, burg: 8, rakete: 8, turm: 5, riese: 1, tiere: 3 }[spiel] ?? 4, wahl });
+    stage.pause();
   };
+  window.bereit = true;
 </script>

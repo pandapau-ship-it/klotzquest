@@ -297,6 +297,7 @@ class Stage {
     this.look = new T.Vector3();
     this.tweens = [];
     this.slow = 0;
+    this.rand = this.randZiel = { oben: 0, unten: 0, links: 0 };
     this.observer = new ResizeObserver(() => this.resize());
     this.loop = this.loop.bind(this);
     document.addEventListener('visibilitychange', () => (document.hidden ? this.pause() : this.play()));
@@ -316,6 +317,7 @@ class Stage {
     this.scene.add(new T.HemisphereLight('#ffffff', '#8f96b8', 2.1), this.sun, this.sun.target);
     this.tweens = [];
     this.t = 0;
+    this.rand = this.randZiel = { oben: 0, unten: 0, links: 0 };
     build(this.scene);
     this.observer.observe(el);
     this.resize();
@@ -337,9 +339,21 @@ class Stage {
     if (!w || !h) return;
     this.gl.setPixelRatio(this.ratio);
     this.gl.setSize(w, h, false);
-    this.cam.aspect = w / h;
-    this.cam.updateProjectionMatrix();
+    this.ausschnitt();
     this.render();
+  }
+
+  // Oben, unten und links kann Bedienung über dem Bild liegen. Die Kamera zielt dann auf die freie Mitte.
+  ausschnitt() {
+    const w = this.el.clientWidth, h = this.el.clientHeight, { oben, unten, links } = this.rand;
+    const hoch = Math.max(120, h - oben - unten), breit = Math.max(120, w - links);
+    this.cam.aspect = breit / hoch;
+    if (oben || unten || links) this.cam.setViewOffset(breit, hoch, -links, -oben, w, h);
+    else this.cam.clearViewOffset();
+    this.cam.updateProjectionMatrix();
+  }
+  abstand(oben, unten = 0, links = 0) {
+    this.randZiel = { oben, unten, links };
   }
 
   play() {
@@ -372,6 +386,12 @@ class Stage {
       if (k === 1) w.done?.();
       return k < 1;
     });
+    const { rand: r, randZiel: z } = this;
+    if (r !== z) {
+      const k = 1 - Math.exp(-dt * 9), nah = Math.abs(z.oben - r.oben) + Math.abs(z.unten - r.unten) + Math.abs(z.links - r.links) < 1;
+      this.rand = nah ? z : { oben: r.oben + (z.oben - r.oben) * k, unten: r.unten + (z.unten - r.unten) * k, links: r.links + (z.links - r.links) * k };
+      this.ausschnitt();
+    }
     this.tick?.(this.t, dt);
   }
   render() {
@@ -499,52 +519,6 @@ class Stage {
         });
       },
     };
-  }
-
-  /* Startseite: die eigene Figur in der nächsten Welt */
-  hero(el, look, themeId) {
-    this.mount(el, (scene) => {
-      const w = makeWorld(themeId, 6), av = makeAvatar(look), at = w.platforms[1].position;
-      scene.add(w.world, av);
-      scene.background = new T.Color(w.theme.sky);
-      scene.fog = new T.Fog(w.theme.fog, 14, 44);
-      av.position.copy(at).y += 0.08;
-      w.world.remove(w.coins[1]);
-      av.setMood('happy');
-      this.sunAt(av.position);
-      this.tick = (t, dt) => {
-        pose(av, t, { cheer: Math.max(0, Math.sin(t * 0.8) - 0.75) * 4 });
-        av.rotation.y = 0.1 + Math.sin(t * 0.6) * 0.2;
-        w.coins.forEach((c, i) => c && (c.rotation.y = t * 2.4 + i));
-        w.clouds.forEach((c) => (c.position.x += dt * 0.25, c.position.x > 20 && (c.position.x = -20)));
-        // Breit: Figur rechts neben dem Text. Schmal: Figur über dem Text.
-        const schmal = this.cam.aspect < 1.7;
-        const side = schmal ? 0.5 : Math.min(this.cam.aspect, 3.2) * 0.72;
-        this.cam.position.set(at.x - side + 0.4, schmal ? 1.9 : 2.5, schmal ? 5 : 3.6);
-        this.cam.lookAt(at.x - side, schmal ? 0.1 : 1.45, -4);
-      };
-      this.tick(0, 0);
-    });
-  }
-
-  /* Titelbild einer Welt (wird mit tools/bilder.html einmal erzeugt) */
-  cover(el, look, themeId) {
-    this.mount(el, (scene) => {
-      const w = makeWorld(themeId, 6), av = makeAvatar(look);
-      scene.add(w.world, av);
-      scene.background = new T.Color(w.theme.sky);
-      scene.fog = new T.Fog(w.theme.fog, 14, 44);
-      av.position.copy(w.platforms[1].position).y += 1;
-      w.world.remove(w.coins[1]);
-      av.rotation.y = 0.35;
-      pose(av, 0.4, { air: 0.5 });
-      av.setMood('happy');
-      this.cam.position.set(2.4, 2.9, 4.6);
-      this.cam.lookAt(-0.5, 1.7, -5);
-      this.sunAt(av.position);
-    });
-    this.pause();
-    this.render();
   }
 }
 

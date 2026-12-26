@@ -159,12 +159,19 @@ function bild(t) {
   return { view: t.view };
 }
 
-export function beispiel(task, seed = Math.random()) {
+/** Dieselbe Aufgabenart mit neuen Zahlen, die die Lösung von `task` nicht verraten. */
+export function aehnlich(task, seed = Math.random()) {
   const neu = NEU[task.skill]?.(task);
   if (!neu) return null;
   const rng = makeRng(seed), tabu = new Set(task.answer.map(String));
   const verraet = (x) => x.text === task.text || (task.maxLen === 1 ? String(x.answer) === String(task.answer) : x.options?.length !== 2 && x.answer.some((a) => tabu.has(String(a))));
   let t = neu(rng);
   for (let i = 0; i < 80 && verraet(t); i++) t = neu(rng);
+  return { ...t, world: task.world };
+}
+
+export function beispiel(task, seed) {
+  const t = aehnlich(task, seed);
+  if (!t) return null;
   return { prompt: t.prompt, answer: t.answer, input: t.input, ...bild(t), schritte: SCHRITTE[t.skill](t).filter(Boolean) };
 }

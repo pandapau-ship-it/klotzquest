@@ -15,6 +15,8 @@ Die App ist eine reine Web-App ohne Server und ohne Datenbank. Der Lernstand lie
 | `js/store.js` | Speichern, Sichern, Zurückholen |
 | `js/stage.js` | 3D-Figur und Welten (three.js) |
 | `js/scenes.js` | Spielszenen je Level: Hüpfen, Turm, Rakete, Rennen, Tiere, Riese |
+| `js/scenes-drin.js`, `js/ui/wahl.js` | Levels in der 3D-Welt: Tore-Lauf, Haus und Burg, mit antippbaren Antworten |
+| `js/subjects/mathe/auswahl.js` | Zwei falsche Antworten aus typischen Denkfehlern |
 | `js/runner.js` | Bonusspiel ohne Lerninhalt, frei nach allen Levels einer Welt |
 | `js/ui/`, `js/screens/` | Aufgabenkarte, Anschauungen, Bildschirme |
 
@@ -32,6 +34,6 @@ npm test      # Aufgaben, Speicher und Offline-Liste prüfen
 npm run sw    # nach jeder Änderung: Offline-Liste neu schreiben, sonst sehen Geräte die alte Version
 ```
 
-Titelbilder: `tools/bilder.html`. three.js neu bündeln: `npx esbuild tools/three-entry.js --bundle --minify --format=esm --outfile=vendor/three.js`.
+Titelbilder und Levelbilder: `tools/bilder.html` (nach einer neuen Szene oder Änderung an `spiel` neu erzeugen, abgelegt in `assets/` und `assets/level/`). three.js neu bündeln: `npx esbuild tools/three-entry.js --bundle --minify --format=esm --outfile=vendor/three.js`.
 
 Eigene Grafiken. KlotzQuest gehört nicht zu Roblox und steht nicht damit in Verbindung. three.js (MIT) und Montserrat (OFL), Lizenzen in `vendor/`.
