@@ -2,14 +2,15 @@
 import * as T from '../vendor/three.js';
 import { stage, THEMES, DECO, box, group, makeAvatar, makeCoin, platform, pose } from './stage.js';
 import { makeRng } from './rng.js';
+import * as fx from './effekte.js';
 
 const SPUR = 1.9;
 const WEIT = -58; // hier tauchen neue Reihen auf
 const ABSTAND = 8;
 
-export function startRunner(el, look, themeId, { seconds = 45, seed = Date.now(), onCoin, onHit, onTime, onEnd }) {
+export function startRunner(el, look, themeId, { seconds = 45, seed = Date.now(), onCoin, onHit, onLand, onTime, onEnd }) {
   const rng = makeRng(seed);
-  let av, theme, lane = 0, x = 0, y = 0, vy = 0, left = seconds, speed = 11, stumble = 0, safe = 0, running = false, nextRow = -26, frei = 0;
+  let av, theme, lane = 0, x = 0, y = 0, vy = 0, left = seconds, speed = 11, stumble = 0, safe = 0, running = false, nextRow = -26, frei = 0, serie = 0, stauch = 0, spur = 0, funkel = 0;
   const boden = [], inseln = [], dinge = [];
 
   stage.mount(el, (scene) => {
@@ -87,6 +88,15 @@ export function startRunner(el, look, themeId, { seconds = 45, seed = Date.now()
     x += (lane * SPUR - x) * (1 - Math.exp(-dt * 13));
     vy -= 24 * dt;
     y = Math.max(0, y + vy * dt);
+    if (y === 0 && vy < -4) {
+      stauch = 1;
+      fx.spritz(...stage.ort(x, 0.1, 0.3), { n: 8, art: 'licht', farben: ['#ffffff'], kraft: 240, r: 16, zug: 0, dauer: 0.4, breite: 2.8 });
+      onLand?.();
+    }
+    // In der Luft lang, bei der Landung kurz und breit
+    stauch = Math.max(0, stauch - dt * 5);
+    const hoehe = 1 + Math.min(0.16, Math.abs(vy) * 0.018) * (y > 0.05 ? 1 : 0) - stauch * 0.24;
+    av.scale.set(2 - hoehe, hoehe, 2 - hoehe);
     if (y === 0) vy = Math.max(vy, 0);
     av.position.set(x, 0.1 + y, 0);
     if (v) {
@@ -98,6 +108,20 @@ export function startRunner(el, look, themeId, { seconds = 45, seed = Date.now()
     } else {
       pose(av, t, { cheer: left <= 0 ? 1 : 0 });
       if (left <= 0) av.rotation.y += (0.3 - av.rotation.y) * (1 - Math.exp(-dt * 5));
+    }
+    if (running) {
+      // Bei langer Serie zieht die Figur einen bunten Schweif, und die Münzen funkeln schon von Weitem.
+      if (serie >= 10 && (spur += dt) > 0.05) {
+        spur = 0;
+        const [sx, sy] = stage.ort(x + (Math.random() - 0.5) * 0.9, 0.3 + y + Math.random() * 1.2, 0.5);
+        fx.spritz(sx, sy, { n: 1, art: serie >= 20 ? 'stern' : 'licht', farben: serie >= 20 ? fx.BUNT : fx.GOLD, kraft: 170, r: 15, zug: 0, dauer: 0.55, winkel: Math.PI / 2, breite: 1.2 });
+      }
+      if ((funkel += dt) > 0.14) {
+        funkel = 0;
+        const m = dinge.filter((o) => o.art === 'coin' && o.mesh.position.z > -26 && o.mesh.position.z < -3);
+        const c = m[Math.floor(Math.random() * m.length)]?.mesh.position;
+        if (c) fx.glitzer(...stage.ort(c.x + 0.2, c.y + 0.25, c.z), { r: 60 / (4 - c.z * 0.5) + 6 });
+      }
     }
     av.visible = safe <= 0 || Math.floor(t * 12) % 2 === 0 || !running;
 
@@ -114,16 +138,22 @@ export function startRunner(el, look, themeId, { seconds = 45, seed = Date.now()
       let weg = m.position.z > 8;
       if (running && nah) {
         if (o.art === 'coin') {
-          if (Math.abs(o.hoch - (y + 1.1)) < 1.15) weg = true, onCoin?.();
+          if (Math.abs(o.hoch - (y + 1.1)) < 1.15) weg = true, onCoin?.({ ort: stage.ort(m.position.x, m.position.y, m.position.z), serie: ++serie });
         } else if (safe <= 0 && y < (o.art === 'tief' ? 0.55 : 2.1)) {
           stumble = 0.6;
           safe = 1.6;
           av.setMood('oops');
-          onHit?.();
+          stage.beben(0.28);
+          onHit?.({ ort: stage.ort(x, y + 2, 0.4), serie });
+          serie = 0;
         }
       }
       if (weg) stage.scene.remove(m), dinge.splice(i, 1);
     }
+    if (stumble <= 0 && stumble + dt > 0) av.setMood('happy');
+    // Je schneller, desto weiter der Blick
+    const weit = 38 + (running ? (speed - 11) * 1.3 : 0);
+    if (Math.abs(weit - stage.cam.fov) > 0.05) (stage.cam.fov += (weit - stage.cam.fov) * (1 - Math.exp(-dt * 4))), stage.cam.updateProjectionMatrix();
     const breit = Math.min(1.4, Math.max(0.75, stage.cam.aspect));
     stage.cam.position.set(x * 0.45, 4.3, 5.2 + 4.2 / breit);
     stage.cam.lookAt(x * 0.35, 1.2, -5);

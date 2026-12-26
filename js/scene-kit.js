@@ -2,7 +2,8 @@
 import * as T from '../vendor/three.js';
 import { stage, THEMES, DECO, box, group, makeAvatar } from './stage.js';
 
-export const BUNT = ['#ff4d4d', '#ff8a2b', '#ffc533', '#2fc46b', '#3bc7ff', '#3b82ff', '#8d6bff', '#ff6fb5'];
+export { BUNT } from './effekte.js';
+import { BUNT } from './effekte.js';
 export const ease = (x) => 1 - (1 - x) ** 3;
 export const huepf = (k) => Math.sin(k * Math.PI);
 export const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -37,6 +38,7 @@ export function held(scene, look, x, y, z, dreh = 0) {
   av.position.set(x, y, z);
   av.rotation.y = dreh;
   scene.add(av);
+  stage.figur = av; // hier sprühen die Sterne bei einer richtigen Antwort
   return av;
 }
 

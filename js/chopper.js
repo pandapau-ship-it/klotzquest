@@ -1,8 +1,9 @@
 // Baum hacken: das zweite Bonusspiel. Jeder Schlag gibt Punkte, jeder gefällte Baum Münzen und manchmal ein Extra.
 import * as T from '../vendor/three.js';
-import { stage, THEMES, DECO, box, cyl, group, makeCoin, platform, pose } from './stage.js';
+import { stage, THEMES, DECO, box, cyl, group, platform, pose } from './stage.js';
 import { V, ease, huepf, rahmen, kulisse, held, konfetti } from './scene-kit.js';
 import { makeRng } from './rng.js';
+import * as fx from './effekte.js';
 
 // Alle zwei Bäume gibt es eine bessere Axt.
 export const AXT = [
@@ -24,7 +25,7 @@ const KERBE = 1.05;
 export const schlaege = (n) => 7 + n * 2; // so viele Schläge braucht Baum Nummer n
 export const muenzen = (n, gold) => (4 + Math.min(n, 6)) * (gold ? 2 : 1);
 
-export function startChopper(el, look, themeId, { seconds = 45, seed = Date.now(), onHit, onTree, onTime, onEnd, onFrame } = {}) {
+export function startChopper(el, look, themeId, { seconds = 45, seed = Date.now(), onHit, onTree, onFall, onTime, onEnd, onFrame } = {}) {
   const rng = makeRng(seed);
   let av, axt, baum = null, ziel, nr = 0, rest = 0, left = seconds, running = false, schlag = 1, pause = 0, cheer = 0, doppelt = 0, wackel = 0, serie = 0;
   const dinge = [];
@@ -100,7 +101,7 @@ export function startChopper(el, look, themeId, { seconds = 45, seed = Date.now(
       av.body.rotation.x = (1 - hoch) * 0.12;
     }
     wackel = Math.max(0, wackel - dt * 5);
-    if (baum && !baum.faellt) baum.krone.rotation.z = Math.sin(t * 40) * wackel * 0.05;
+    if (baum && !baum.faellt) (baum.krone.rotation.z = Math.sin(t * 40) * wackel * 0.05), baum.krone.scale.set(1 + wackel * 0.05, 1 - wackel * 0.05, 1 + wackel * 0.05);
     ziel.visible = running && !!baum && !baum.faellt;
     ziel.scale.setScalar(1 + Math.sin(t * 6) * 0.08);
     for (let i = dinge.length - 1; i >= 0; i--) {
@@ -111,7 +112,6 @@ export function startChopper(el, look, themeId, { seconds = 45, seed = Date.now(
       if (d.m.position.y < 0.15 && d.v.y < 0) d.m.position.y = 0.15, (d.v.y *= -0.4), (d.v.x *= 0.6), (d.v.z *= 0.6);
       d.m.rotation.x += dt * d.dreh;
       d.m.rotation.z += dt * d.dreh;
-      if (d.zu && d.alter > 0.55) d.m.position.lerp(V(av.position.x, 1.4, av.position.z), 1 - Math.exp(-dt * 9));
       d.m.scale.setScalar(Math.max(0.01, Math.min(1, (d.dauer - d.alter) * 4)));
       if (d.alter > d.dauer) stage.scene.remove(d.m), dinge.splice(i, 1);
     }
@@ -120,17 +120,10 @@ export function startChopper(el, look, themeId, { seconds = 45, seed = Date.now(
     onFrame?.(baum && !baum.faellt ? rest / baum.voll : null);
   }
 
-  function wirf(m, ort, v, dauer, extra = {}) {
+  function wirf(m, ort, v, dauer) {
     m.position.copy(ort);
     stage.scene.add(m);
-    dinge.push({ m, v, dauer, alter: 0, dreh: 5 + Math.random() * 6, ...extra });
-  }
-
-  // Punkt der Welt als Stelle auf dem Bildschirm
-  const p = new T.Vector3();
-  function stelle(x, y, z) {
-    p.set(x, y, z).project(stage.cam);
-    return [((p.x + 1) / 2) * el.clientWidth, ((1 - p.y) / 2) * el.clientHeight];
+    dinge.push({ m, v, dauer, alter: 0, dreh: 5 + Math.random() * 6 });
   }
 
   function faellen() {
@@ -141,12 +134,19 @@ export function startChopper(el, look, themeId, { seconds = 45, seed = Date.now(
     if (b.extra === 'zeit') left += 5;
     if (b.extra === 'doppelt') doppelt = 8;
     const alt = Math.floor(n / 2), neu = Math.min(AXT.length - 1, Math.floor(nr / 2));
-    if (neu > alt) neueAxt();
-    onTree?.({ nr, muenzen: m, extra: b.extra, gold: b.gold, axt: neu > alt ? AXT[neu].name : null });
+    if (neu > alt) {
+      neueAxt();
+      const [ax, ay] = stage.ort(av.position.x, 2.4, av.position.z);
+      fx.ring(ax, ay, { r: 130, farbe: AXT[neu].farbe, dick: 16, dauer: 0.5 });
+      fx.spritz(ax, ay, { n: 16, farben: [AXT[neu].farbe, '#ffffff'], kraft: 420, r: 15, zug: 300 });
+    }
+    onTree?.({ nr, muenzen: m, extra: b.extra, gold: b.gold, ort: stage.ort(1.35, KERBE + 1, 0.6), axt: neu > alt ? AXT[neu].name : null });
     stage.tween(0.6, (k) => (b.krone.rotation.z = -k * k * 1.5)).then(() => {
       if (!stage.scene || stage.el !== el) return;
+      stage.beben(b.gold ? 0.4 : 0.26);
+      for (const dx of [1.2, 2.4, 3.4]) fx.spritz(...stage.ort(dx + 0.6, 0.3, 0.5), { n: 6, art: 'licht', farben: ['#ffffff', '#ffe3b0'], kraft: 260, r: 26, zug: 0, dauer: 0.55, breite: 2.6 });
+      onFall?.({ ort: stage.ort(2.6, 1, 0.3), muenzen: m });
       for (let i = 0; i < 7; i++) wirf(cyl(0.26, 0.26, 0.7, i % 2 ? '#a9713f' : '#8a5a34', 0, 0, 0, 10), V(2 + i * 0.4, 1, 0), V(rng.int(-3, 3), rng.int(3, 6), rng.int(0, 4)), 1.1);
-      for (let i = 0; i < Math.min(10, m); i++) wirf(makeCoin(), V(1.8 + (i % 5) * 0.4, 1.2, 0.3), V(rng.int(-2, 2), rng.int(4, 8), rng.int(0, 3)), 1.15, { zu: true });
       konfetti(V(1.6, 2, 0.6), b.gold ? 40 : 16);
       stage.scene.remove(b);
       if (running) neuerBaum();
@@ -165,14 +165,14 @@ export function startChopper(el, look, themeId, { seconds = 45, seed = Date.now(
 
   return {
     go: () => (running = true),
-    // x und y sind die angetippte Stelle. Ohne Angabe (Taste, Knopf) zählt es als normaler Schlag.
+    // x und y sind die angetippte Stelle auf dem Bildschirm. Ohne Angabe (Taste, Knopf) zählt es als normaler Schlag.
     hacke(x, y) {
       if (!running || pause > 0 || !baum || baum.faellt) return false;
       pause = TAKT;
       schlag = 0;
       wackel = 1;
-      const [zx, zy] = stelle(ziel.position.x, ziel.position.y, ziel.position.z);
-      const [rx] = stelle(ziel.position.x + 0.62, ziel.position.y, ziel.position.z);
+      const [zx, zy] = stage.ort(ziel.position.x, ziel.position.y, ziel.position.z);
+      const [rx] = stage.ort(ziel.position.x + 0.62, ziel.position.y, ziel.position.z);
       const voll = x !== undefined && Math.hypot(x - zx, y - zy) < Math.max(38, rx - zx);
       serie = voll ? serie + 1 : 0;
       const punkte = AXT[Math.min(AXT.length - 1, Math.floor(nr / 2))].punkte * (voll ? 2 : 1) * (doppelt > 0 ? 2 : 1) * (baum.gold ? 3 : 1);
@@ -180,12 +180,21 @@ export function startChopper(el, look, themeId, { seconds = 45, seed = Date.now(
       const k = 0.35 + 0.65 * (rest / baum.voll);
       baum.mitte.scale.set(k, 1, k);
       for (let i = 0; i < 4; i++) wirf(box(0.16, 0.1, 0.22, i % 2 ? '#ffe3b0' : '#c98a5a', 0, 0, 0, 0.02), V(0.85, KERBE, 0.5), V(-1 - Math.random() * 3, 2 + Math.random() * 3, Math.random() * 3), 0.7);
-      onHit?.({ punkte, voll, serie, ort: stelle(1.35 + (Math.random() - 0.5) * 0.8, KERBE + 1.2, 0.6) });
+      const [kx, ky] = stage.ort(0.95, KERBE, 0.6);
+      fx.spritz(kx, ky, { n: 5, art: 'licht', farben: ['#ffc533', '#ff8a2b'], kraft: 380, r: 11, zug: 600, dauer: 0.35, winkel: -2.4, breite: 2 });
+      stage.beben(voll ? 0.11 : 0.045);
+      if (voll) {
+        stage.halt(0.06);
+        fx.blitz(zx, zy, { r: 100 });
+        fx.ring(zx, zy, { r: 90, farbe: serie > 2 ? '#ff8a5c' : '#ffffff' });
+        fx.spritz(zx, zy, { n: Math.min(18, 8 + serie * 2), farben: serie > 2 ? ['#ff8a5c', '#ffc533', '#ffffff'] : fx.GOLD, kraft: 430 });
+      }
+      onHit?.({ punkte, voll, serie, ort: stage.ort(1.35 + (Math.random() - 0.5) * 1.6, KERBE + 1.2 + Math.random() * 0.5, 0.6) });
       if (voll) zielSetzen();
       if (rest === 0) faellen();
       return true;
     },
     // Für die Prüfung im Browser
-    peek: () => ({ left, running, nr, rest, faellt: !!baum?.faellt, ziel: stelle(ziel.position.x, ziel.position.y, ziel.position.z) }),
+    peek: () => ({ left, running, nr, rest, faellt: !!baum?.faellt, ziel: stage.ort(ziel.position.x, ziel.position.y, ziel.position.z) }),
   };
 }

@@ -2,6 +2,7 @@
 import { h, icon, coin, dialog, dauer, pct } from '../ui/dom.js';
 import { taskCard } from '../ui/task.js';
 import { play as snd } from '../sound.js';
+import * as fx from '../effekte.js';
 import { buildTest, isCorrect } from '../rounds.js';
 import { checkBadges } from '../badges.js';
 import * as store from '../store.js';
@@ -74,11 +75,15 @@ export function testScreen({ subject, test, go }) {
     const neu = checkBadges(p);
     store.save();
     snd('win');
+    const punkte = h('b', {}, '0'), gewinn = h('b', {}, '0');
     el.replaceChildren(h('header.playbar', {}, h('button.iconbtn', { type: 'button', 'aria-label': 'Schließen', onclick: () => go(`#/tests/${subject.id}`) }, icon('close')), h('strong', {}, `${test.name}: Ergebnis`)),
-      h('div.panel', {}, h('section.result.breit', {}, h('div.punkte', {}, h('b', {}, score), ` von ${tasks.length}`), h('h1', { tabindex: '-1' }, score / tasks.length >= 0.9 ? 'Überragend!' : score / tasks.length >= 0.7 ? 'Richtig gut!' : score / tasks.length >= 0.5 ? 'Gut dabei!' : 'Dranbleiben lohnt sich!'),
-        h('p.gewinn', {}, coin(), `+ ${coins} Münzen`), neu.map((b) => h('p.gewinn', {}, icon(b.ic), `Neuer Erfolg: ${b.name}`)),
+      h('div.panel', {}, h('section.result.breit', {}, h('div.punkte', {}, punkte, ` von ${tasks.length}`), h('h1', { tabindex: '-1' }, score / tasks.length >= 0.9 ? 'Überragend!' : score / tasks.length >= 0.7 ? 'Richtig gut!' : score / tasks.length >= 0.5 ? 'Gut dabei!' : 'Dranbleiben lohnt sich!'),
+        h('p.gewinn', {}, coin(), h('span', {}, '+ ', gewinn, ' Münzen')), neu.map((b) => h('p.gewinn.erfolg', {}, icon(b.ic), `Neuer Erfolg: ${b.name}`)),
         sessionDetail(s, subject),
         h('div.result-actions', {}, h('button.btn.go', { type: 'button', onclick: () => go(`#/tests/${subject.id}`) }, 'Fertig'), items.some((i) => !i.ok) && h('button.btn', { type: 'button', onclick: () => go(`#/mix/${subject.id}`) }, 'Fehler üben')))));
+    fx.zaehle(punkte, score, { ms: 1200 });
+    fx.zaehle(gewinn, coins, { ms: 1200 });
+    if (score / tasks.length >= 0.5) fx.salut(score / tasks.length >= 0.9 ? 120 : 70);
   }
 
   const onkey = (e) => { if (!document.querySelector('dialog[open]') && !done) card?.key(e); };

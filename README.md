@@ -18,6 +18,7 @@ Die App ist eine reine Web-App ohne Server und ohne Datenbank. Der Lernstand lie
 | `js/scenes.js` | Spielszenen je Level: Hüpfen, Turm, Rakete, Rennen, Tiere, Riese |
 | `js/scenes-drin.js`, `js/ui/wahl.js` | Levels in der 3D-Welt: Tore-Lauf, Haus und Burg, mit antippbaren Antworten |
 | `js/subjects/mathe/auswahl.js` | Zwei falsche Antworten aus typischen Denkfehlern |
+| `js/effekte.js` | Spieleffekte für die ganze App: Sterne, Konfetti, fliegende Münzen, Zähler |
 | `js/runner.js`, `js/chopper.js` | Bonusspiele ohne Lerninhalt (Münzen-Lauf, Baum hacken), frei nach allen Levels einer Welt |
 | `js/ui/`, `js/screens/` | Aufgabenkarte, Anschauungen, Bildschirme |
 

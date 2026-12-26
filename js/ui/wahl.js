@@ -3,6 +3,7 @@ import * as T from '../../vendor/three.js';
 import { h, icon } from './dom.js';
 import { drawView } from './views.js';
 import { stage } from '../stage.js';
+import { mitteVon } from '../effekte.js';
 import { canSpeak, speak } from '../sound.js';
 
 const text = (antwort) => antwort.map(String).join(' · ');
@@ -31,6 +32,8 @@ export function makeWahl(onpick) {
       const [x0, y0] = punkt(p.x - breit / 2, p.y, p.z), [x1, y1] = punkt(p.x + breit / 2, p.y + hoch, p.z), w = x1 - x0;
       b.style.cssText = `left:${x0.toFixed(1)}px;top:${y1.toFixed(1)}px;width:${w.toFixed(1)}px;height:${(y0 - y1).toFixed(1)}px;font-size:${Math.min(48, w / Math.max(4, b.textContent.length * 0.62 + 0.6)).toFixed(1)}px`;
     },
+    // Bildschirmpunkt in der Mitte einer Antwort
+    stelle: (i) => mitteVon(knoepfe[i] ?? el),
     zustand(i, cls) {
       knoepfe.forEach((b, k) => ((b.disabled = true), b.classList.toggle(cls, k === i)));
     },

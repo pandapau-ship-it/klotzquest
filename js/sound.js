@@ -1,6 +1,6 @@
 // Kurze Töne aus dem Synthesizer des Browsers, dazu Vorlesen mit der Gerätestimme.
 import * as store from './store.js';
-let ctx;
+let ctx, aus, rauschen;
 const on = () => store.get()?.settings.sound;
 function tone(freq, at, dur, type = 'square', vol = 0.05) {
   const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
@@ -8,27 +8,67 @@ function tone(freq, at, dur, type = 'square', vol = 0.05) {
   o.frequency.setValueAtTime(freq, t);
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(ctx.destination);
+  o.connect(g).connect(aus);
   o.start(t);
   o.stop(t + dur);
+  return o;
 }
+// Ton, der hoch- oder runterrutscht
+const rutsch = (von, bis, at, dur, type, vol) => tone(von, at, dur, type, vol).frequency.exponentialRampToValueAtTime(bis, ctx.currentTime + at + dur);
+// Gefiltertes Rauschen für Holz, Wind und Aufprall
+function rausch(at, dur, von, bis, vol, art = 'bandpass') {
+  if (!rauschen) {
+    rauschen = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = rauschen.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + at;
+  s.buffer = rauschen;
+  f.type = art;
+  f.frequency.setValueAtTime(von, t);
+  f.frequency.exponentialRampToValueAtTime(bis, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(aus);
+  s.start(t, Math.random() * 0.5, dur);
+}
+// Serien klettern auf einer Tonleiter, in der jeder Ton zum vorigen passt.
+const LEITER = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+const hoch = (stufe = 0) => 2 ** (LEITER[Math.min(LEITER.length - 1, Math.max(0, stufe))] / 12);
 const SOUNDS = {
   tap: () => tone(520, 0, 0.05, 'triangle', 0.05),
-  good: () => [660, 880, 1175].forEach((f, i) => tone(f, i * 0.08, 0.16)),
+  good: (s) => [660, 880, 1175].forEach((f, i) => (tone(f * hoch(s), i * 0.07, 0.18), tone(f * 2 * hoch(s), i * 0.07, 0.3, 'sine', 0.03))),
   bad: () => [240, 190].forEach((f, i) => tone(f, i * 0.12, 0.2, 'triangle', 0.09)),
-  win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.24)),
-  coin: () => [1047, 1397].forEach((f, i) => tone(f, i * 0.05, 0.1, 'square', 0.03)),
+  win: () => {
+    [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.24));
+    [523, 659, 784].forEach((f) => tone(f, 0.66, 0.7, 'triangle', 0.05));
+  },
+  coin: (s) => [988, 1319].forEach((f, i) => tone(f * hoch(s), i * 0.05, 0.13, 'square', 0.03)),
+  klimper: (s) => tone(1568 * hoch(s % 6), 0, 0.09, 'sine', 0.05),
+  serie: (s) => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f * hoch(s), i * 0.045, 0.2, 'square', 0.04)),
+  stern: (s) => (rausch(0, 0.12, 3000, 600, 0.12), [784, 1175].forEach((f, i) => tone(f * hoch(s * 2), i * 0.06, 0.35, 'triangle', 0.09))),
+  tick: () => tone(1200, 0, 0.05, 'square', 0.03),
+  los: () => (rutsch(392, 784, 0, 0.18, 'square', 0.05), tone(1047, 0.16, 0.3)),
+  plumps: () => rausch(0, 0.12, 500, 120, 0.2, 'lowpass'),
+  sausen: () => rausch(0, 0.45, 300, 1800, 0.12),
+  krach: () => (rausch(0, 0.5, 900, 60, 0.5, 'lowpass'), rutsch(110, 40, 0, 0.35, 'sine', 0.2)),
+  stoss: () => (rausch(0, 0.18, 1200, 150, 0.3, 'lowpass'), rutsch(260, 90, 0, 0.25, 'triangle', 0.12)),
   jump: () => [330, 494].forEach((f, i) => tone(f, i * 0.06, 0.1, 'triangle', 0.06)),
-  hack: () => [150, 90].forEach((f, i) => tone(f, i * 0.03, 0.08, 'square', 0.06)),
-  treffer: () => [150, 988].forEach((f, i) => tone(f, i * 0.04, 0.12, 'square', 0.05)),
-  buy: () => [988, 1319].forEach((f, i) => tone(f, i * 0.09, 0.25)),
+  hack: () => (rausch(0, 0.09, 1400, 300, 0.4), rutsch(190, 80, 0, 0.09, 'triangle', 0.16)),
+  treffer: (s) => (rausch(0, 0.12, 2200, 300, 0.5), rutsch(240, 80, 0, 0.12, 'triangle', 0.2), tone(1047 * hoch(s), 0.03, 0.22, 'square', 0.035)),
+  buy: () => [784, 988, 1319, 1568].forEach((f, i) => (tone(f, i * 0.07, 0.25), tone(f * 2, i * 0.07, 0.3, 'sine', 0.03))),
 };
-export function play(name) {
+// `stufe` macht den Ton höher, zum Beispiel bei einer Serie.
+export function play(name, stufe = 0) {
   if (!on()) return;
   try {
-    ctx ??= new AudioContext();
+    if (!ctx) {
+      ctx = new AudioContext();
+      aus = ctx.createDynamicsCompressor(); // viele Töne auf einmal sollen nicht kratzen
+      aus.connect(ctx.destination);
+    }
     ctx.resume();
-    SOUNDS[name]();
+    SOUNDS[name](stufe);
   } catch { /* kein Ton verfügbar */ }
 }
 export const canSpeak = () => 'speechSynthesis' in globalThis;

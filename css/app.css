@@ -301,9 +301,11 @@ button.chip { min-height: 46px; }
 .spielwahl button { display: grid; align-content: start; gap: 4px; text-align: left; background: var(--s2); border-radius: 16px; padding: 10px 10px 16px; border: 4px solid transparent; } .spielwahl button:hover, .spielwahl button:active { border-color: var(--gold); }
 .spielwahl img { width: 100%; height: auto; border-radius: 10px; margin-bottom: 6px; } .spielwahl b { font-size: 1.2rem; font-weight: 850; } .spielwahl small { color: var(--gold); font-weight: 700; } .spielwahl b, .spielwahl span, .spielwahl small { padding-inline: 6px; }
 .punktestand { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: center; background: #0b0c10d9; border-radius: var(--r); padding: 5px 12px; } .punktestand.doppelt { background: #c2307d; }
-.fliegt { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; } .fliegt span { position: absolute; translate: -50% -50%; font-weight: 900; font-size: 1.9rem; white-space: nowrap; color: #ffd84a; -webkit-text-stroke: 6px #20222b; paint-order: stroke fill; animation: steig .75s ease-out forwards; }
-.fliegt .voll { font-size: 2.7rem; color: #ff8a5c; } .fliegt .gross { font-size: 2.5rem; color: #fff; animation-duration: 1.5s; } .fliegt .extra { font-size: 1.9rem; color: #7dffb8; animation-duration: 1.8s; }
-@keyframes steig { 0% { transform: scale(.5); } 15% { transform: scale(1.15); } 60% { opacity: 1; } 100% { transform: translateY(-90px); opacity: 0; } }
+/* Serie, knappe Zeit und doppelte Punkte */
+.serie { position: absolute; z-index: 1; left: 18px; top: 84px; display: grid; justify-items: center; background: #0b0c10b3; border-radius: 16px; padding: 8px 16px 10px; color: #ffd84a; line-height: 1; pointer-events: none; } .serie b { font-size: 2.6rem; font-weight: 900; } .serie small { font-weight: 750; color: #fff; } .serie .icon { width: 30px; height: 30px; fill: #ff8a2b; animation: flacker .35s infinite alternate; } .serie.heiss { background: #b3261ed9; }
+@keyframes flacker { to { transform: scale(1.15, 1.3) rotate(4deg); } }
+.zeit.knapp i { background: var(--red); } .zeit.knapp { animation: herz .5s infinite alternate; } @keyframes herz { to { transform: scaleY(1.45); } }
+.lauf.rausch::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 90px 18px #ff6fb5; animation: atmet .45s infinite alternate; } @keyframes atmet { to { opacity: .45; } }
 .baum-balken { position: absolute; z-index: 1; left: 50%; bottom: calc(28px + var(--safe-b)); translate: -50% 0; width: min(420px, 74vw); height: 22px; border-radius: 8px; background: #0b0c10b3; padding: 4px; pointer-events: none; } .baum-balken i { display: block; height: 100%; border-radius: 5px; background: #ff8a2b; }
 .holz-punkte b { font-size: 3rem; font-weight: 900; line-height: 1; }
 .lauf-zahl { font-size: 8rem; font-weight: 900; text-shadow: 0 6px 0 #0008; }
@@ -373,6 +375,16 @@ label { font-weight: 750; } .welcome label { margin-bottom: -10px; }
 .intro ul { display: grid; gap: 10px; } .intro li { font-size: 1.08rem; } .intro-view { display: grid; justify-items: center; background: var(--s2); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
 .spieler { display: grid; gap: 10px; }
 .toast { position: fixed; z-index: 20; left: 50%; bottom: calc(28px + var(--safe-b)); transform: translateX(-50%); background: #fff; color: #14161c; font-weight: 750; padding: 14px 20px; border-radius: var(--r); display: flex; gap: 10px; align-items: center; width: max-content; max-width: calc(100vw - 32px); box-shadow: 0 8px 30px #000a; }
+
+/* Spieleffekte: die Leinwand liegt über allem und fängt keine Finger ab */
+.effekte { position: fixed; z-index: 15; inset: 0; width: 100%; height: 100%; pointer-events: none; } .effekte[hidden] { display: none; }
+.stars .knallt { animation: knall .45s cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes knall { from { opacity: 0; transform: scale(3.6) rotate(-50deg); } 45% { opacity: 1; } }
+.stars.perfekt .icon { animation: huepft .9s infinite; } .stars.perfekt .icon:nth-child(2) { animation-delay: .12s; } .stars.perfekt .icon:nth-child(3) { animation-delay: .24s; } @keyframes huepft { 0%, 45%, 100% { transform: none; } 20% { transform: translateY(-14px) scale(1.1); } }
+.erfolg, .ende { animation: auf .5s cubic-bezier(.3, 1.5, .5, 1) both; } .erfolg { animation-delay: 1.4s; } @keyframes auf { from { opacity: 0; transform: scale(.5); } }
+.ende.rekord h1 { color: var(--gold); animation: atmen .6s infinite alternate; } @keyframes atmen { to { transform: scale(1.07); } }
+.btn.go.gross, .bonus-btn { position: relative; overflow: hidden; } .btn.go.gross::after, .bonus-btn::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(100deg, #fff0, #ffffff66, #fff0); transform: translateX(-120%); animation: schimmer 3.4s infinite; pointer-events: none; } @keyframes schimmer { 0%, 65% { transform: translateX(-120%); } 100% { transform: translateX(280%); } }
+.slot.ok, .option.ok, .stein.ok { animation: sitzt .4s cubic-bezier(.3, 1.6, .5, 1); } @keyframes sitzt { 40% { scale: 1.18; } }
+.tile, .banner, .level, .ware, .spielwahl button, .option { transition: transform .1s; } .tile:active, .banner:active, .level:active, .ware:active, .spielwahl button:active, .option:active { transform: scale(.96); }
 
 /* Hochformat und Handy */
 @media (orientation: portrait), (max-width: 760px) {

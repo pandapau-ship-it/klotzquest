@@ -9,6 +9,7 @@ import { testScreen } from './screens/test.js';
 import { parentsScreen } from './screens/parents.js';
 import * as store from './store.js';
 import * as update from './update.js';
+import { knopfFunken, zaehle, zaehlstand, puls } from './effekte.js';
 
 store.load();
 const root = document.getElementById('app');
@@ -42,16 +43,19 @@ function resolve() {
 
 const MENU = [['', 'Welten', 'home'], ['tests', 'Tests', 'test'], ['figur', 'Figur', 'shirt'], ['erfolge', 'Erfolge', 'cup'], ['eltern', 'Eltern', 'chart']];
 const bar = h('header.topbar'), menu = h('nav.menu', { 'aria-label': 'Hauptmenü' });
-let tab = '';
+let tab = '', gezeigt = null; // zuletzt gezeigter Münzstand, damit neue Münzen sichtbar dazukommen
 
 function frame() {
   const p = store.profile();
   if (!p) return;
   const s = store.get().settings;
+  const muenzen = h('b', {}, p.coins);
   bar.replaceChildren(h('a.marke', { href: '#/' }, 'KlotzQuest'),
-    h('div.rechts', {}, h('a.pill', { href: '#/figur', 'aria-label': `${p.coins} Münzen, zum Shop` }, coin(), h('b', {}, p.coins)),
+    h('div.rechts', {}, h('a.pill', { href: '#/figur', 'aria-label': `${p.coins} Münzen, zum Shop` }, coin(), muenzen),
       h('button.iconbtn', { type: 'button', 'aria-label': s.sound ? 'Ton ausschalten' : 'Ton einschalten', onclick: () => ((s.sound = !s.sound), store.save(), frame()) }, icon(s.sound ? 'sound' : 'mute')),
       h('button.pill', { type: 'button', 'aria-label': `Spieler: ${p.name}, wechseln`, onclick: players }, icon('users'), h('b', {}, p.name))));
+  if (gezeigt?.p === p && gezeigt.coins !== p.coins) zaehlstand(muenzen, gezeigt.coins), zaehle(muenzen, p.coins, { ms: 900 }), puls(muenzen.parentElement);
+  gezeigt = { p, coins: p.coins };
   menu.replaceChildren(...MENU.map(([id, name, ic]) => h('a', { href: `#/${id}`, 'aria-current': id === tab ? 'page' : null }, icon(ic), h('span', {}, name))));
 }
 
@@ -84,6 +88,7 @@ if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('arbeit') ?? '')) {
   history.replaceState(null, '', location.pathname + location.hash);
 }
 
+knopfFunken();
 addEventListener('hashchange', render);
 addEventListener('pagehide', () => store.save());
 render();

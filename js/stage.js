@@ -278,6 +278,8 @@ function makeWorld(themeId, steps) {
 const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
 const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
+const hilf = new T.Vector3();
+
 class Stage {
   constructor() {
     this.ok = true;
@@ -296,6 +298,7 @@ class Stage {
     this.cam = new T.PerspectiveCamera(38, 1, 0.1, 120);
     this.look = new T.Vector3();
     this.tweens = [];
+    this.stopp = this.ruck = 0;
     this.slow = 0;
     this.rand = this.randZiel = { oben: 0, unten: 0, links: 0 };
     this.observer = new ResizeObserver(() => this.resize());
@@ -316,7 +319,9 @@ class Stage {
     this.sun.shadow.bias = -0.002;
     this.scene.add(new T.HemisphereLight('#ffffff', '#8f96b8', 2.1), this.sun, this.sun.target);
     this.tweens = [];
-    this.t = 0;
+    this.t = this.stopp = this.ruck = 0;
+    this.figur = null;
+    this.cam.fov = 38;
     this.rand = this.randZiel = { oben: 0, unten: 0, links: 0 };
     build(this.scene);
     this.observer.observe(el);
@@ -377,7 +382,24 @@ class Stage {
     this.render();
   }
 
+  // Kurzer Halt bei einem Volltreffer: Der Schlag fühlt sich dadurch kräftiger an.
+  halt(sek) {
+    if (!reduced) this.stopp = sek;
+  }
+  // Bild wackelt kurz, stark in Metern der Spielwelt
+  beben(stark) {
+    if (!reduced) this.ruck = Math.max(this.ruck, stark);
+  }
+  // Punkt der Spielwelt als Stelle auf dem Bildschirm
+  ort(x, y, z) {
+    const b = this.el.getBoundingClientRect();
+    hilf.set(x, y, z).project(this.cam);
+    return [b.left + ((hilf.x + 1) / 2) * b.width, b.top + ((1 - hilf.y) / 2) * b.height];
+  }
+
   step(dt) {
+    this.ruck *= Math.exp(-dt * 9);
+    if (this.stopp > 0) (this.stopp -= dt), (dt *= 0.08);
     this.t += dt;
     this.tweens = this.tweens.filter((w) => {
       w.t += dt;
@@ -395,7 +417,13 @@ class Stage {
     this.tick?.(this.t, dt);
   }
   render() {
-    if (this.scene) this.gl.render(this.scene, this.cam);
+    if (!this.scene) return;
+    if (this.ruck < 0.004) return this.gl.render(this.scene, this.cam);
+    hilf.copy(this.cam.position);
+    this.cam.position.x += (Math.random() - 0.5) * 2 * this.ruck;
+    this.cam.position.y += (Math.random() - 0.5) * 2 * this.ruck;
+    this.gl.render(this.scene, this.cam);
+    this.cam.position.copy(hilf);
   }
   tween(dur, fn) {
     if (!this.ok || !this.el) return Promise.resolve();
@@ -408,7 +436,7 @@ class Stage {
 
   /* Figur auf einem Podest, mit dem Finger drehbar */
   avatar(el, look, { themeId = 'insel', spin = true } = {}) {
-    let av, turn = 0.35, drag = null;
+    let av, turn = 0.35, drag = null, jubel = 0, wirbel = 0;
     this.mount(el, (scene) => {
       const theme = THEMES[themeId];
       scene.background = new T.Color(theme.sky);
@@ -422,11 +450,11 @@ class Stage {
       this.cam.position.set(0, 2, 7.6);
       this.cam.lookAt(0.1, 1.15, 0);
       this.tick = (t) => {
-        av.rotation.y = turn + (spin && !drag ? Math.sin(t * 0.7) * 0.3 : 0);
-        pose(av, t);
+        av.rotation.y = turn + wirbel + (spin && !drag ? Math.sin(t * 0.7) * 0.3 : 0);
+        pose(av, t, { cheer: jubel });
       };
     });
-    if (!this.ok) return { update() {} };
+    if (!this.ok) return { update() {}, jubel() {} };
     if (spin) {
       el.onpointerdown = (e) => (drag = e.clientX);
       el.onpointermove = (e) => { if (drag !== null) turn += (e.clientX - drag) * 0.012, (drag = e.clientX); };
@@ -441,6 +469,13 @@ class Stage {
         av.setMood('happy');
         this.tween(0.45, (k) => (av.position.y = 0.1 + Math.sin(k * Math.PI) * 0.6));
       },
+      // Freudensprung mit Drehung, wenn etwas gekauft wurde
+      jubel: () => this.tween(1.1, (k) => {
+        const e = Math.min(1, k / 0.6);
+        wirbel = e < 1 ? ease(e) * Math.PI * 2 : 0;
+        av.position.y = 0.1 + Math.sin(e * Math.PI) * 0.8;
+        jubel = k < 0.8 ? Math.min(1, k * 6) : (1 - k) * 5;
+      }),
     };
   }
 
@@ -467,6 +502,7 @@ class Stage {
       av.rotation.y = Math.PI - 0.5;
       focus.copy(av.position);
       scene.add(av);
+      this.figur = av;
       aim(1);
       this.tick = (t, dt) => {
         pose(av, t, { air, cheer });

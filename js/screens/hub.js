@@ -4,6 +4,7 @@ import { stage } from '../stage.js';
 import { MODES, vorschau } from '../scenes.js';
 import { makeWahl } from '../ui/wahl.js';
 import { play as snd } from '../sound.js';
+import * as fx from '../effekte.js';
 import { subjects } from '../subjects/index.js';
 import { nextLevel, streak, daysUntil, dayKey } from '../stats.js';
 import { LEVEL_SIZE, MIX_SIZE } from '../rounds.js';
@@ -119,6 +120,12 @@ export function avatarScreen({ refresh }) {
     snd('buy');
     toast(`${it.name} gehört jetzt dir!`, 'check');
     refresh();
+    view.jubel();
+    const [x, y] = fx.mitteVon(box);
+    fx.blitz(x, y, { r: 190 });
+    fx.ring(x, y, { r: 190, farbe: '#ffd84a', dick: 20, dauer: 0.6 });
+    fx.spritz(x, y, { n: 22, kraft: 560, r: 18, dauer: 1 });
+    fx.spritz(x, y, { n: 36, art: 'konfetti', farben: fx.BUNT, kraft: 760, r: 17, dauer: 1.7 });
   };
   function kassieren() {
     if (!probe) return kasse.replaceChildren(h('p', {}, 'Tippe etwas an, um es anzuprobieren.'));
