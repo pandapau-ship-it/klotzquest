@@ -14,8 +14,9 @@ const KRAFTBILD = { magnet: 'magnet', turbo: 'bolt', riese: 'riese', doppelt: 's
 /** Medaillen nach Punkten */
 export const MEDAILLEN = [[40000, 'Gold', '#ffc533'], [18000, 'Silber', '#cfd6e4'], [5000, 'Bronze', '#e0955a']];
 
-export function megaScreen({ subject, go }) {
-  const p = store.profile(), zurueck = `#/stadt/${subject.id}`, themen = subject.worlds.map((w) => w.theme);
+/** `probe`: Testrunde für Eltern. Sie speichert nichts, weder Münzen noch Rekord, Runde oder Master-Level. */
+export function megaScreen({ subject, go, probe = false }) {
+  const p = store.profile(), zurueck = probe ? '#/eltern' : `#/stadt/${subject.id}`, themen = subject.worlds.map((w) => w.theme);
   let game = null, begun = false, finished = false, timer = 0, bild = 0, tickt = 0, letzte = null;
   const stand = h('b.punktestand', {}, '0'), mal = h('span.mega-mal', { hidden: true }), balken = h('i', { style: { width: '100%' } }), zeit = h('div.zeit', {}, balken);
   const buehne = h('div.buehne'), mitte = h('div.lauf-mitte'), kraefte = h('div.kraefte'), karte = h('canvas.mega-karte', { width: 240, height: 240 });
@@ -148,7 +149,7 @@ export function megaScreen({ subject, go }) {
   function begin() {
     if (begun) return;
     begun = true;
-    M.nutzeMega(p, subject);
+    if (!probe) M.nutzeMega(p, subject);
     snd('tap');
     game.anflug();
     let n = 3;
@@ -178,17 +179,16 @@ export function megaScreen({ subject, go }) {
     musik(null);
     hud.hidden = true;
     mal.hidden = true;
-    const rekord = M.beendeMega(p, subject, punkte, muenzen), medaille = MEDAILLEN.find(([ab]) => punkte >= ab), nochmal = M.megaRunden(p, subject) > 0, erster = koenig && M.besiegtKoenig(p, subject);
-    checkBadges(p);
-    store.save();
+    const rekord = !probe && M.beendeMega(p, subject, punkte, muenzen), medaille = MEDAILLEN.find(([ab]) => punkte >= ab), nochmal = probe || M.megaRunden(p, subject) > 0, erster = !probe && koenig && M.besiegtKoenig(p, subject);
+    if (!probe) checkBadges(p), store.save();
     const wert = h('b', {}, '0'), gewinn = h('b', {}, '0');
     snd('win');
     fx.salut(110);
     timer = setTimeout(() => {
       mitte.classList.add('seite');
       mitte.replaceChildren(h('div.lauf-karte.ende.mega-ende', {}, medaille && h('span.medaille.gross', { style: { '--m': medaille[2] } }, icon('cup')), h('h1', { tabindex: '-1' }, rekord ? 'Neuer Mega-Rekord!' : medaille ? `${medaille[1]}-Medaille!` : 'Mega gelaufen!'),
-        h('p.holz-punkte', {}, wert, ' Punkte'), erster ? h('div.neu-meister', {}, h('b', {}, `König besiegt! Du steigst auf Master-Level\u00a0${M.masterLevel(p)}.`), h('ul.preise', {}, Object.entries(WAREN).flatMap(([kind, l]) => l.filter((x) => x.master === 3).map((it) => h('li', {}, h('img', { src: `assets/shop/${kind}-${it.id}.webp`, alt: '', width: 160, height: 160 }), h('span', {}, it.name)))))) : h('p', {}, koenig ? 'Du hast den Klotz-König wieder besiegt!' : 'Der Klotz-König wartet auf deine Rückkehr.'), h('p.gewinn', {}, coin(), h('span', {}, '+ ', gewinn, ' Münzen')),
-        h('div.result-actions', {}, nochmal && h('button.btn.bonus-btn', { type: 'button', onclick: () => go(location.hash, true) }, 'Noch eine Runde'), h('button.btn.go', { type: 'button', onclick: () => go(zurueck) }, 'Fertig'), erster ? h('button.btn', { type: 'button', onclick: () => go('#/figur/master') }, icon('shirt'), 'Gleich anziehen') : h('button.btn', { type: 'button', onclick: () => go('#/figur') }, 'Münzen ausgeben'))));
+        h('p.holz-punkte', {}, wert, ' Punkte'), erster ? h('div.neu-meister', {}, h('b', {}, `König besiegt! Du steigst auf Master-Level\u00a0${M.masterLevel(p)}.`), h('ul.preise', {}, Object.entries(WAREN).flatMap(([kind, l]) => l.filter((x) => x.master === 3).map((it) => h('li', {}, h('img', { src: `assets/shop/${kind}-${it.id}.webp`, alt: '', width: 160, height: 160 }), h('span', {}, it.name)))))) : h('p', {}, koenig ? 'Du hast den Klotz-König besiegt!' : 'Der Klotz-König wartet auf deine Rückkehr.'), h('p.gewinn', {}, coin(), h('span', {}, '+ ', gewinn, ' Münzen')), probe && h('p.muted', {}, 'Das war eine Testrunde. Punkte und Münzen werden nicht gespeichert.'),
+        h('div.result-actions', {}, nochmal && h('button.btn.bonus-btn', { type: 'button', onclick: () => go(location.hash, true) }, 'Noch eine Runde'), h('button.btn.go', { type: 'button', onclick: () => go(zurueck) }, 'Fertig'), erster ? h('button.btn', { type: 'button', onclick: () => go('#/figur/master') }, icon('shirt'), 'Gleich anziehen') : !probe && h('button.btn', { type: 'button', onclick: () => go('#/figur') }, 'Münzen ausgeben'))));
       mitte.querySelector('h1').focus({ preventScroll: true });
       fx.zaehle(wert, punkte, { ms: 1500, text: punkt });
       fx.zaehle(gewinn, muenzen, { ms: 1500 });
@@ -210,7 +210,7 @@ export function megaScreen({ subject, go }) {
       const zeile = (ic, a, b) => h('li', {}, h('span', {}, icon(ic)), h('div', {}, h('b', {}, a), ' ', b));
       mitte.replaceChildren(h('div.lauf-karte.mega-start', {}, h('h1', {}, 'Mega-Spiel'), h('p', {}, 'Die ganze Wiese gehört dir. Sammle, so viel du kannst!'),
         h('ul', {}, zeile('hand', 'Laufen:', 'Finger auflegen und in die Richtung ziehen, oder die Pfeiltasten.'), zeile('hoch', 'Springen:', 'Knopf rechts oder Leertaste. Zweimal springt noch höher!'), zeile('star', 'Schätze:', 'Folge dem gelben Pfeil. In jeder Truhe steckt eine Superkraft.'), zeile('cup', 'Finale:', `In den letzten ${FINALE} Sekunden regnet es Gold, und der Klotz-König kommt.`)),
-        best > 0 && h('small', {}, `Dein Rekord: ${punkt(best)} Punkte`), h('button.btn.go.gross', { type: 'button', onclick: begin }, icon('play'), 'Los geht’s')));
+        probe && h('small', {}, 'Testrunde für Eltern: Am Lernstand ändert sich nichts.'), !probe && best > 0 && h('small', {}, `Dein Rekord: ${punkt(best)} Punkte`), h('button.btn.go.gross', { type: 'button', onclick: begin }, icon('play'), 'Los geht’s')));
     },
     leave() {
       clearTimeout(timer);

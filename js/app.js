@@ -11,7 +11,7 @@ import { megaScreen } from './screens/mega.js';
 import { megaRunden } from './master.js';
 import { bonusScreen } from './screens/bonus.js';
 import { testScreen } from './screens/test.js';
-import { parentsScreen } from './screens/parents.js';
+import { parentsScreen, elternOffen } from './screens/parents.js';
 import * as store from './store.js';
 import * as update from './update.js';
 import { knopfFunken, zaehle, zaehlstand, puls } from './effekte.js';
@@ -42,6 +42,7 @@ function resolve() {
   if (name === 'grund' && lektion) return { full: true, screen: () => lektionScreen({ ...ctx, subject, lektion }) };
   if (name === 'grund' && subject.grund) return { tab: '', screen: () => grundScreen({ ...ctx, subject }) };
   if (name === 'koennen') return { tab: '', screen: () => koennenScreen({ ...ctx, subject }) };
+  if (name === 'mega' && b === 'probe') return elternOffen() ? { full: true, screen: () => megaScreen({ ...ctx, subject, probe: true }) } : { tab: 'eltern', screen: () => parentsScreen(ctx) };
   if (name === 'mega' && megaRunden(p, subject)) return { full: true, screen: () => megaScreen({ ...ctx, subject }) };
   if (name === 'stadt' || name === 'mega') return { tab: '', screen: () => stadtScreen({ ...ctx, subject }) };
   if (name === 'tests') return { tab: 'tests', screen: () => testsScreen({ ...ctx, subject }) };

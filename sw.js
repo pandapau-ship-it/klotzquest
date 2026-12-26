@@ -1,5 +1,5 @@
 // Automatisch erzeugt von tools/build-sw.mjs. Nicht von Hand ändern.
-const CACHE = 'klotzquest-09c7d3cc1d97';
+const CACHE = 'klotzquest-9ab2d7b1b2c9';
 const FILES = [
  "./",
  "assets/arena.webp",

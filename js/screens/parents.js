@@ -7,6 +7,7 @@ import * as store from '../store.js';
 import { pruefen, version } from '../update.js';
 
 let unlocked = false;
+export const elternOffen = () => unlocked;
 const STATUS = { neu: 'Noch zu wenig geübt', sitzt: 'Sitzt', fast: 'Fast sicher', ueben: 'Weiter üben' };
 const datum = (ts) => new Date(ts).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
 const uhr = (ts) => new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -110,6 +111,7 @@ function dashboard({ go, refresh }) {
           h('section.karte', {}, h('h2', {}, 'Das fällt auf'), muster.length ? h('ul.muster', {}, muster.map((m) => h('li', {}, h('b', {}, `${m.n}×`), m.label))) : h('p.muted', {}, 'Noch kein Muster erkennbar. Sobald derselbe Denkfehler mehrmals vorkommt, steht er hier.')),
           h('section.karte', {}, h('h2', {}, 'Letzte 14 Tage'), h('div.tage', { role: 'img', 'aria-label': `Aufgaben pro Tag, am meisten ${beste.tasks} am ${datum(beste.ts)}` }, tage.map((d) => h('div', { title: `${datum(d.ts)}: ${d.tasks} Aufgaben, ${d.ok} richtig` }, h('small', {}, d.tasks && (d === beste || d === tage.at(-1)) ? d.tasks : ''), h('i', { style: { height: `${(d.tasks / max) * 100}%` } })))), h('div.tage-achse', {}, h('span', {}, new Date(tage[0].ts).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })), h('span', {}, 'heute'))))),
       h('section', {}, h('h2', {}, 'Verlauf'), verlauf),
+      h('section.karte.probe', {}, h('h2', {}, 'Mega-Spiel testen'), h('p.muted', {}, `Hier kannst du das Spiel ausprobieren, das ${p.name} erst als Master freischaltet. An Münzen, Rekorden und Master-Level ändert sich dabei nichts.`), h('div.reihe', {}, subjects.map((s) => h('button.btn.go', { type: 'button', onclick: () => go(`#/mega/${s.id}/probe`) }, icon('play'), subjects.length > 1 ? `Testrunde ${s.name}` : 'Testrunde starten')))),
       h('section.karte.einstellungen', {}, h('h2', {}, 'Einstellungen'),
         h('div', {}, h('label', { for: 'exam' }, 'Datum der nächsten Arbeit'), exam),
         h('div', {}, h('p', {}, h('b', {}, 'Lernstand sichern'), h('br'), `Alles liegt nur auf diesem Gerät (${store.sizeKB()} KB). Wer die Browserdaten löscht, löscht auch den Lernstand. Eine Datei als Sicherung hilft und bringt ihn auch auf ein anderes Gerät.`), h('div.reihe', {}, h('button.btn', { type: 'button', onclick: save }, icon('save'), 'Sichern'), h('button.btn', { type: 'button', onclick: () => file.click() }, 'Zurückholen'), file)),
