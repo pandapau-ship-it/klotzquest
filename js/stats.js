@@ -85,3 +85,28 @@ export function daysUntil(dateStr, now = Date.now()) {
   const a = new Date(now);
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
 }
+
+// Was klappt, was kommt als Nächstes? Für das Kind: höchstens zwei Tipps, jeder mit Level und passendem Grundprinzip.
+export function koennen(profile, subject) {
+  const stats = topicStats(profile, subject), runden = profile.sessions.filter((s) => s.subject === subject.id && s.items);
+  const themen = subject.worlds.map((world) => {
+    const letzte = runden.flatMap((s) => s.items.filter((i) => i.w === world.id)).slice(-FENSTER);
+    const quote = (l) => l.filter((i) => i.ok).length / l.length;
+    // Besser geworden: die letzten 8 Aufgaben gegen die davor
+    const besser = letzte.length >= 16 && quote(letzte.slice(-8)) - quote(letzte.slice(0, -8)) >= 0.15;
+    const zahl = {};
+    for (const i of letzte.slice(-20)) if (i.tag && subject.fehler[i.tag]) zahl[i.tag] = (zahl[i.tag] ?? 0) + 1;
+    const [tag] = Object.entries(zahl).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1])[0] ?? [null];
+    const lektionen = (subject.grund ?? []).filter((g) => (tag && g.tags.includes(tag)) || g.welt === world.id);
+    const trick = lektionen.find((g) => tag && g.tags.includes(tag)) ?? lektionen.find((g) => !profile.grund[`${subject.id}/${g.id}`]) ?? lektionen[0] ?? null;
+    // Level zum Üben: das schwächste, das schon offen ist
+    const sterne = world.levels.map((_, l) => profile.levels[`${subject.id}/${world.id}/${l + 1}`]?.stars ?? 0);
+    const offen = sterne.map((n, l) => ({ n, l })).filter(({ l }) => l === 0 || sterne[l - 1] > 0);
+    const level = offen.reduce((a, b) => (b.n < a.n ? b : a)).l + 1;
+    const { status, rate, total } = stats[world.id];
+    return { world, status, rate, total, besser, tag, tippText: tag && subject.fehler[tag].kind, trick, level, erstTrick: !!trick && (status === 'ueben' || (!!tag && !profile.grund[`${subject.id}/${trick.id}`])) };
+  });
+  const rang = { ueben: 0, fast: 1, neu: 2 };
+  const tipps = themen.filter((t) => t.status !== 'sitzt').sort((a, b) => rang[a.status] - rang[b.status] || (a.rate ?? 1) - (b.rate ?? 1)).slice(0, 2);
+  return { themen, tipps, gespielt: runden.some((s) => s.items.some((i) => i.w !== 'grund')) };
+}

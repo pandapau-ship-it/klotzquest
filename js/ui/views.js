@@ -27,6 +27,16 @@ const VIEWS = {
     [['− 10', 1, 2], ['− 1', 2, 1], ['Zahl', 2, 2], ['+ 1', 2, 3], ['+ 10', 3, 2]].map(([t, r, c]) => h('div.feld', { style: { 'grid-row': r, 'grid-column': c } }, h('span.num', {}, t)))),
   leporello: (v) => h('div.leporello', { 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => h('div', { class: i === v.an ? 'an' : '' }, h('b', {}, i * 100 + 1), h('i'), h('b', {}, i * 100 + 100)))),
   line: (v, slot, input) => line(v, slot, input),
+
+  // Große Ziffern einzeln. `an` hebt Stellen hervor, `namen` schreibt H, Z, E dazu. Mit `slot` wird jede Ziffer ein Knopf.
+  ziffern: (v, slot) => h('div.v-ziffern', {}, v.d.map((z, i) => {
+    const k = 'HZE'[i], b = slot !== nurText ? slot(k) : h('span', {});
+    b.classList.add('ziff', ...(v.an ? [v.an.includes(k) ? 'an' : 'leise'] : []));
+    b.append(String(z));
+    return h('div', {}, b, v.namen && h('small', {}, ['Hunderter', 'Zehner', 'Einer'][i]));
+  })),
+  aufab: (v) => h('div.v-aufab', {}, [['abrunden', [0, 1, 2, 3, 4]], ['aufrunden', [5, 6, 7, 8, 9]]].map(([name, l]) => h('div', { class: name }, h('b', {}, name), h('div', {}, l.map((z) => h('span', { class: v.an === undefined ? '' : v.an === z ? 'an' : 'leise' }, z)))))),
+  tausch: (v) => h('div.v-tausch', {}, VIEWS.bloecke({ h: 0, z: 0, e: 0, ...v.von }), h('span.num.big', {}, '='), VIEWS.bloecke({ h: 0, z: 0, e: 0, ...v.zu })),
 };
 
 const tabelle = (inhalt) => h('div.v-tabelle', {}, [['H', 'Hunderter'], ['Z', 'Zehner'], ['E', 'Einer']].map(([k, name], i) => h('div', {}, h('b', { title: name }, k), h('div.fach', {}, inhalt[i]))));
@@ -84,4 +94,5 @@ function line(v, slot, input) {
   return root;
 }
 
-export const drawView = (view, slot = () => h('span.num', {}, '?'), input) => VIEWS[view.v](view, slot, input);
+const nurText = () => h('span.num', {}, '?');
+export const drawView = (view, slot = nurText, input) => VIEWS[view.v](view, slot, input);

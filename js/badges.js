@@ -10,6 +10,7 @@ export const BADGES = [
   { id: 'dreitage', name: 'Drei am Stück', text: 'Übe 3 Tage hintereinander', ic: 'flame', color: '#ff4d4d', ok: (p) => streak(p) >= 3 },
   { id: 'welt', name: 'Weltmeister', text: 'Schaffe alle Level einer Welt', ic: 'cup', color: '#8d6bff', ok: (p) => subjects.some((s) => s.worlds.some((w) => w.levels.every((_, i) => p.levels[`${s.id}/${w.id}/${i + 1}`]?.stars > 0))) },
   { id: 'allewelten', name: 'Entdecker', text: 'Spiele in jeder Welt', ic: 'home', color: '#3b82ff', ok: (p) => subjects.some((s) => s.worlds.every((w) => topicStats(p, s)[w.id].all > 0)) },
+  { id: 'grund', name: 'Durchblick', text: 'Verstehe alle Grundprinzipien', ic: 'bulb', color: '#ffc533', ok: (p) => subjects.some((s) => s.grund?.every((g) => p.grund[`${s.id}/${g.id}`])) },
   { id: 'test', name: 'Testpilot', text: 'Mach deinen ersten Test', ic: 'test', color: '#5cc8ff', ok: (p) => tests(p).length > 0 },
   { id: 'test90', name: 'Testprofi', text: 'Schaffe 18 von 20 in einem Test', ic: 'check', color: '#2fc46b', ok: (p) => tests(p).some((t) => t.score / t.total >= 0.9) },
   { id: 'sicher', name: 'Alles sitzt', text: 'Alle Themen eines Fachs sitzen', ic: 'chart', color: '#ff6fb5', ok: (p) => subjects.some((s) => Object.values(topicStats(p, s)).every((t) => t.status === 'sitzt')) },

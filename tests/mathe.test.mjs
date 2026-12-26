@@ -8,6 +8,8 @@ import { zahlwort } from '../js/subjects/mathe/zahlwort.js';
 import { buildLevel, buildTest, buildMix, isCorrect, LEVEL_SIZE } from '../js/rounds.js';
 import { auswahl } from '../js/subjects/mathe/auswahl.js';
 import { MODES } from '../js/scenes.js';
+import { makeRng } from '../js/rng.js';
+import { koennen } from '../js/stats.js';
 
 const slotIds = (x) => (x && typeof x === 'object' ? ('s' in x ? [x.s] : Object.values(x).flatMap(slotIds)) : []);
 const each = (fn) => {
@@ -141,4 +143,47 @@ test('Nochmal rechnen: gleiche Aufgabenart, neue Zahlen', () => {
     assert.equal(n.world, w.id, wo);
     assert.notEqual(n.text, t.text, wo);
   });
+});
+
+test('Grundprinzipien: jede Mini-Aufgabe ist eindeutig und richtig', () => {
+  const hze = (n) => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
+  assert.equal(new Set(mathe.grund.map((g) => g.id)).size, mathe.grund.length);
+  for (const g of mathe.grund) {
+    assert.ok(g.merke && g.schritte.length >= 2 && mathe.worlds.find((w) => w.id === g.welt)?.levels[g.level - 1], g.id);
+    for (const t of g.tags) assert.ok(mathe.fehler[t], `${g.id}: ${t}`);
+    for (let seed = 0; seed < 200; seed++) for (const a of g.aufgaben(makeRng(seed))) {
+      const wo = `${g.id}: ${JSON.stringify(a)}`;
+      assert.ok(a.prompt && a.hint && a.explain && !/undefined|NaN/.test(wo), wo);
+      if (a.input === 'choice') {
+        assert.equal(new Set(a.options).size, a.options.length, wo);
+        assert.ok(a.options.includes(a.answer), wo);
+      } else assert.ok('HZE'.includes(a.answer) && new Set(a.view.d).size === 3, wo);
+      // Runden und Nachbarn unabhängig nachrechnen
+      let m = a.prompt.match(/^(\d+) auf (Zehner|Hunderter)/);
+      if (m) assert.equal(a.answer === 'aufrunden', runde(+m[1], m[2] === 'Zehner' ? 10 : 100) > +m[1], wo);
+      m = a.prompt.match(/vollen (Zehnern|Hundertern) liegt die (\d+)/);
+      if (m) for (const o of a.options) assert.equal(o === a.answer, +o.split(' und ')[0] < +m[2] && +m[2] < +o.split(' und ')[1], wo);
+      m = a.prompt.match(/rundest auf (Zehner|Hunderter)/);
+      if (m) assert.equal(a.answer, m[1] === 'Zehner' ? 'E' : 'Z', wo);
+      if (/voller Zehner\?/.test(a.prompt)) assert.deepEqual(a.options.filter((o) => o % 10 === 0), [a.answer], wo);
+      if (/voller Hunderter\?/.test(a.prompt)) assert.deepEqual(a.options.filter((o) => o % 100 === 0), [a.answer], wo);
+      if (/hier wert/.test(a.prompt)) assert.equal(+a.answer, hze(Number(a.view.d.join('')))['HZE'.indexOf(a.view.an)] * { H: 100, Z: 10, E: 1 }[a.view.an], wo);
+    }
+  }
+});
+
+test('Mein Können empfiehlt das Schwächste zuerst und passt den Trick an den Fehler an', () => {
+  const p = { levels: { 'mathe/zehner/1': { stars: 3 } }, grund: {}, sessions: [] };
+  const runde8 = (w, ok, tag) => p.sessions.push({ subject: 'mathe', items: Array.from({ length: 8 }, (_, i) => ({ w, s: 'x', ok: i < ok ? 1 : 0, tag: i < ok ? null : tag })) });
+  assert.deepEqual(koennen(p, mathe).tipps.map((t) => t.world.id), ['nachbarn', 'stellen']);
+  assert.equal(koennen(p, mathe).gespielt, false);
+  runde8('nachbarn', 8);
+  runde8('zehner', 3, 'runden5');
+  runde8('stellen', 6, null);
+  const k = koennen(p, mathe), [erster, zweiter] = k.tipps;
+  assert.deepEqual([erster.world.id, erster.trick.id, erster.level, erster.erstTrick], ['zehner', 'aufab', 2, true]);
+  assert.equal(zweiter.world.id, 'stellen');
+  assert.equal(k.themen[0].status, 'sitzt');
+  runde8('zehner', 8);
+  assert.ok(koennen(p, mathe).themen[4].besser);
 });

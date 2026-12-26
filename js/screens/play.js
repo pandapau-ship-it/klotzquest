@@ -280,6 +280,8 @@ export function playScreen({ subject, world, level, go }) {
     fx.zaehle(coinCount, coins);
     const gewinn = h('b', {}, '0'), sterne = stars(n);
     const falsch = items.filter((i) => !i.ok);
+    // Lief es nicht so gut, hilft vielleicht das Grundprinzip dahinter.
+    const trick = !mix && n < 2 && subject.grund && (subject.grund.find((g) => falsch.some((i) => g.tags.includes(i.tag))) ?? subject.grund.find((g) => g.welt === world.id));
     const hatNext = !mix && level < world.levels.length && n > 0;
     el.classList.add('fertig');
     el.classList.remove('drin'); // das Ergebnis steht wieder neben der Szene
@@ -295,6 +297,7 @@ export function playScreen({ subject, world, level, go }) {
       h('div.result-actions', {},
         hatNext ? h('button.btn.go', { type: 'button', onclick: () => go(`#/spiel/${subject.id}/${world.id}/${level + 1}`) }, 'Nächstes Level') : h('button.btn.go', { type: 'button', onclick: () => go(back()) }, 'Fertig'),
         h('button.btn', { type: 'button', onclick: () => go(location.hash, true) }, mix ? 'Noch eine Runde' : 'Nochmal'),
+        trick && h('button.btn', { type: 'button', onclick: () => go(`#/grund/${subject.id}/${trick.id}`) }, icon('bulb'), 'Trick ansehen'),
         hatNext && h('button.btn', { type: 'button', onclick: () => go(back()) }, 'Zur Welt'))));
     slot.querySelector('h1').focus({ preventScroll: true });
     siegerehrung(n, sterne, gewinn, coins);

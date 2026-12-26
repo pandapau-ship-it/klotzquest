@@ -10,6 +10,8 @@ import { nextLevel, streak, daysUntil, dayKey } from '../stats.js';
 import { LEVEL_SIZE, MIX_SIZE } from '../rounds.js';
 import { testRuns } from './test.js';
 import { introDialog } from './play.js';
+import { geschafft } from './grund.js';
+import { koennenZeile } from './koennen.js';
 import { SPIELE } from './bonus.js';
 import { BADGES, checkBadges } from '../badges.js';
 import { SKINS, COLORS, HATS, PETS } from '../items.js';
@@ -35,7 +37,10 @@ export function homeScreen({ subject, go }) {
         h('span.chip', {}, icon('check'), heute ? `Heute ${heute} Aufgaben` : 'Heute noch nichts gespielt'))),
       next && h('section.hero', {}, cover(next.world.theme, true), figur, h('div.hero-text', {}, h('small', {}, p.sessions.length ? 'Weiter geht’s' : 'Dein erstes Abenteuer'), h('h2', {}, next.world.name), h('p', {}, `Level ${next.level}: ${next.world.levels[next.level - 1].name}`),
         h('button.btn.go.gross', { type: 'button', onclick: () => go(`#/spiel/${subject.id}/${next.world.id}/${next.level}`) }, icon('play'), 'Spielen'))),
+      koennenZeile(p, subject, go),
       h('div.faecher', { role: 'tablist', 'aria-label': 'Fächer' }, subjects.map((s) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(s === subject), onclick: () => go(`#/fach/${s.id}`) }, h('b', {}, s.name), h('small', {}, s.about))), h('span.bald', {}, 'Weitere Fächer folgen')),
+      subject.grund && h('button.banner.grundlagen', { type: 'button', onclick: () => go(`#/grund/${subject.id}`) }, h('span.banner-ic', {}, icon('bulb')),
+        h('div', {}, h('b', {}, 'Grundprinzipien'), h('span', {}, 'Erst den Trick verstehen, dann losspielen.')), h('span.tile-stars', {}, icon('check'), `${geschafft(p, subject)} / ${subject.grund.length}`)),
       h('div.grid', {}, subject.worlds.map((w) => h('button.tile', { type: 'button', onclick: () => go(`#/welt/${subject.id}/${w.id}`) }, cover(w.theme), h('b', {}, w.name), h('span', {}, w.topic), h('span.tile-stars', {}, icon('star', 'on'), `${worldStars(p, subject, w)} / ${w.levels.length * 3}`)))),
       h('div.zwei', {},
         h('button.banner', { type: 'button', onclick: () => go(`#/mix/${subject.id}`) }, cover('arena'), h('div', {}, h('b', {}, 'Kniffel-Runde'), h('span', {}, hatFehler ? 'Hol dir Aufgaben zurück, die noch wackeln.' : `${MIX_SIZE} gemischte Aufgaben aus allen Welten.`))),

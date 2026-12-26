@@ -1,5 +1,5 @@
 // Automatisch erzeugt von tools/build-sw.mjs. Nicht von Hand ändern.
-const CACHE = 'klotzquest-eff714ae5cd4';
+const CACHE = 'klotzquest-c79bb34d17ab';
 const FILES = [
  "./",
  "assets/arena.webp",
@@ -51,7 +51,9 @@ const FILES = [
  "js/scenes-drin.js",
  "js/scenes.js",
  "js/screens/bonus.js",
+ "js/screens/grund.js",
  "js/screens/hub.js",
+ "js/screens/koennen.js",
  "js/screens/parents.js",
  "js/screens/play.js",
  "js/screens/test.js",
@@ -64,6 +66,7 @@ const FILES = [
  "js/subjects/mathe/beispiel.js",
  "js/subjects/mathe/diagnose.js",
  "js/subjects/mathe/generators.js",
+ "js/subjects/mathe/grund.js",
  "js/subjects/mathe/index.js",
  "js/subjects/mathe/zahlwort.js",
  "js/ui/dom.js",
