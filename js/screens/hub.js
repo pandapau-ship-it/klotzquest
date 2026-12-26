@@ -16,7 +16,7 @@ import { masterLevel, gehoertMeister, pruefeMaster, istMaster } from '../master.
 import { koennenZeile } from './koennen.js';
 import { SPIELE } from './bonus.js';
 import { BADGES, checkBadges } from '../badges.js';
-import { SKINS, COLORS, HAARE, WAREN } from '../items.js';
+import { SKINS, COLORS, HOSENFARBEN, HAARE, WAREN } from '../items.js';
 import * as store from '../store.js';
 
 export const cover = (theme, eager) => h('img.cover', { src: `assets/${theme}.webp`, alt: '', width: 640, height: 360, loading: eager ? 'eager' : 'lazy' });
@@ -114,7 +114,9 @@ export function avatarScreen({ refresh, teil }) {
   const kasse = h('div.kasse', { 'aria-live': 'polite' });
   const gehoert = (kind, it) => it.master ? gehoertMeister(p, it.master) : it.price === 0 || p.owned.includes(`${kind}:${it.id}`);
   const zeige = () => (view.update(probe ? { ...p.avatar, [probe.kind]: probe.it.id } : p.avatar), draw());
-  const set = (k, v) => ((p.avatar[k] = v), store.save(), snd('tap'), zeige());
+  const set = (k, v) => ((p.avatar[k] = v), hosenfarbe(k), store.save(), snd('tap'), zeige());
+  // Manche Outfits geben die Beine vor. Wer dann eine Hosenfarbe wählt, bekommt dazu die einfache lange Hose, sonst sähe man nichts.
+  const hosenfarbe = (k) => { if (k === 'pants' && p.avatar.hose === 'none') p.avatar.hose = 'lang'; };
   const waehle = (kind, it) => {
     const nochmal = probe?.it === it;
     probe = null;
@@ -167,7 +169,8 @@ export function avatarScreen({ refresh, teil }) {
     brillen: ['Brillen', () => waren('glasses')],
     huete: ['Hüte', () => waren('hat')],
     ohren: ['Ohren', () => waren('ears')],
-    kleidung: ['Kleidung', () => [waren('outfit', 'Coole T-Shirts', (it) => it.druck), farben('pants', COLORS, 'Hose'), farben('shirt', COLORS, 'Shirt'), waren('outfit', 'Outfits', (it) => !it.druck)]],
+    kleidung: ['Kleidung', () => [waren('outfit', 'Coole T-Shirts', (it) => it.druck), farben('shirt', COLORS, 'Shirt'), waren('outfit', 'Outfits', (it) => !it.druck)]],
+    hosen: ['Hosen', () => [farben('pants', HOSENFARBEN, 'Farbe der Hose'), waren('hose')]],
     hand: ['Ausrüstung', () => [waren('hand', 'Schwerter und mehr'), waren('shield', 'Schilde')]],
     ruecken: ['Flügel', () => waren('back')],
     tiere: ['Tiere', () => waren('pet')],

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as store from '../js/store.js';
 import { readFileSync, existsSync } from 'node:fs';
 import * as M from '../js/master.js';
-import { WAREN, HAARE } from '../js/items.js';
+import { WAREN, HAARE, COLORS, HOSENFARBEN } from '../js/items.js';
 import mathe from '../js/subjects/mathe/index.js';
 import { topicStats, streak, nextLevel, daysUntil, errorPatterns, perDay } from '../js/stats.js';
 
@@ -102,7 +102,7 @@ test('Bonusspiel erst nach allen Levels, danach eine Runde je geschafftem Level'
 test('Shop: jede Sache hat eine eindeutige Kennung, einen Bauplan und ein Bild', () => {
   const figur = readFileSync(new URL('../js/figur.js', import.meta.url), 'utf8');
   const druck = readFileSync(new URL('../js/druck.js', import.meta.url), 'utf8');
-  const plan = { hair: 'HAAR', beard: 'BART', glasses: 'BRILLE', hat: 'HAT', ears: 'OHR', outfit: 'KLEID', back: 'RUECKEN', hand: 'HAND', shield: 'SCHILD', pet: 'PET', glow: 'SCHIMMER' };
+  const plan = { hair: 'HAAR', beard: 'BART', glasses: 'BRILLE', hat: 'HAT', ears: 'OHR', outfit: 'KLEID', hose: 'HOSE', back: 'RUECKEN', hand: 'HAND', shield: 'SCHILD', pet: 'PET', glow: 'SCHIMMER' };
   for (const [kind, liste] of Object.entries(WAREN)) {
     assert.equal(new Set(liste.map((x) => x.id)).size, liste.length, kind);
     assert.equal(liste[0].id, 'none');
@@ -127,6 +127,8 @@ test('Figur von früher: Gekauftes, Münzen und Aussehen bleiben erhalten', () =
   for (const [k, v] of Object.entries(avatar)) assert.equal(p.avatar[k], v);
   for (const k of Object.keys(WAREN)) assert.ok(WAREN[k].some((x) => x.id === p.avatar[k]), k);
   assert.ok(HAARE[p.avatar.haircolor]);
+  // Jede frühere Hosenfarbe gibt es noch, im selben Ton.
+  for (const [k, c] of Object.entries(COLORS)) assert.equal(HOSENFARBEN[k], c);
   // Preise von früher Verkauftem bleiben, damit nichts plötzlich teurer wirkt.
   assert.equal(WAREN.hat.find((x) => x.id === 'viking').price, 180);
 });

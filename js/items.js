@@ -3,6 +3,8 @@
 // Gekauftes merkt sich der Lernstand als `kind:id`. Kennungen deshalb nie umbenennen.
 export const SKINS = { hell: '#ffe0c4', sand: '#f2c79b', honig: '#d99a5b', kakao: '#8a5a3b', nuss: '#5b3a28', mint: '#7fe0b8', lila: '#b79bff', himmel: '#8fd0ff' };
 export const COLORS = { blau: '#3b82ff', rot: '#ff4d4d', gruen: '#2fc46b', gelb: '#ffc533', pink: '#ff6fb5', orange: '#ff8a2b', lila: '#8d6bff', tuerkis: '#2bd4c4', weiss: '#eef1f6', nacht: '#2b3045' };
+// Hosen haben mehr Farben, darunter Jeansblau
+export const HOSENFARBEN = { nacht: '#2b3045', jeans: '#3f6fb5', blau: '#3b82ff', hellblau: '#8fcaff', tuerkis: '#2bd4c4', gruen: '#2fc46b', oliv: '#6f7f3a', gelb: '#ffc533', orange: '#ff8a2b', rot: '#ff4d4d', pink: '#ff6fb5', lila: '#8d6bff', braun: '#8a5a34', beige: '#dcc299', weiss: '#eef1f6', grau: '#8e96a8', schwarz: '#1d1e26' };
 export const HAARE = { schwarz: '#23212b', braun: '#6b4226', kastanie: '#9a4f24', blond: '#f2cf63', rot: '#d9562b', grau: '#c9ced9', pink: '#ff6fb5', lila: '#8d6bff', blau: '#3b9bff', tuerkis: '#2bd4c4', gruen: '#4fd06b' };
 
 const ohne = { id: 'none', name: 'Ohne', price: 0 };
@@ -46,6 +48,11 @@ export const OUTFITS = [
   it('held', 'Superheld', 250), it('anzug', 'Anzug mit Fliege', 260), it('ballkleid', 'Glitzer-Ballkleid', 320), it('ritter', 'Ritterrüstung', 360), it('astro', 'Raumanzug', 420), it('gold', 'Goldrüstung', 900),
   ...SHIRTS,
 ];
+// Hosen passen zu jedem Oberteil. „Passend zum Outfit“ lässt die Beine so, wie das Outfit sie vorgibt.
+export const HOSEN = [
+  it('none', 'Passend zum Outfit', 0), it('lang', 'Lange Hose', 0), it('kurz', 'Kurze Hose', 0), it('jeans', 'Jeans', 0), it('jogging', 'Jogginghose', 40), it('herzen', 'Herzchen-Hose', 60), it('cargo', 'Taschenhose', 70), it('schlag', 'Schlaghose', 80), it('karo', 'Karohose', 90), it('sterne', 'Sternen-Leggings', 100),
+  it('risse', 'Löcher-Jeans', 110), it('tarn', 'Tarnhose', 120), it('zebra', 'Zebrahose', 130), it('pirat', 'Piratenhose', 140), it('blitz', 'Blitzhose', 160), it('flammen', 'Flammenhose', 190), it('pluder', 'Prinzenhose', 200), it('neon', 'Neonhose', 240), it('ritter', 'Ritterbeine', 280), it('robo', 'Roboterbeine', 340), it('regenbogen', 'Regenbogenhose', 380), it('galaxie', 'Galaxiehose', 450),
+];
 export const BACKS = [
   ohne, it('ranzen', 'Rucksack', 80), it('umhang', 'Roter Umhang', 130), it('gitarre', 'Gitarre', 200), it('panzer', 'Schildkrötenpanzer', 210), it('schmetterling', 'Schmetterlingsflügel', 280), it('engel', 'Engelsflügel', 320), it('drache', 'Drachenflügel', 380), it('jetpack', 'Jetpack', 450), it('regenbogen', 'Regenbogenflügel', 700),
   { id: 'master', name: 'Master-Umhang', price: 0, master: 1 },
@@ -64,4 +71,4 @@ export const SHIELDS = [
   ohne, it('holz', 'Holzschild', 60), it('ritter', 'Ritterschild', 160), it('stern', 'Sternenschild', 220), it('eis', 'Eisschild', 290), it('drache', 'Drachenschild', 360), it('energie', 'Energieschild', 500),
 ];
 /** Alle Arten von Sachen: Schlüssel wie im Lernstand */
-export const WAREN = { hair: HAIR, face: FACES, beard: BEARDS, glasses: GLASSES, hat: HATS, ears: EARS, outfit: OUTFITS, back: BACKS, hand: HANDS, shield: SHIELDS, pet: PETS, glow: GLOWS };
+export const WAREN = { hair: HAIR, face: FACES, beard: BEARDS, glasses: GLASSES, hat: HATS, ears: EARS, outfit: OUTFITS, hose: HOSEN, back: BACKS, hand: HANDS, shield: SHIELDS, pet: PETS, glow: GLOWS };

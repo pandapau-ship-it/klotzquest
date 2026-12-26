@@ -3,7 +3,7 @@
 import * as T from '../vendor/three.js';
 import { box, cyl, group } from './stage.js';
 import { DRUCK, druckBild } from './druck.js';
-import { SKINS, COLORS, HAARE } from './items.js';
+import { SKINS, COLORS, HOSENFARBEN, HAARE } from './items.js';
 
 const REGENBOGEN = ['#ff4d4d', '#ff8a2b', '#ffd84a', '#2fc46b', '#3b9bff', '#8d6bff'];
 
@@ -268,6 +268,61 @@ for (const [id, { stoff, arm }] of Object.entries(DRUCK)) KLEID[id] = () => {
   return { bauch: stoff, arm, ohneBild: true, teile: [an(brust, 0, 1.125, 0.2335), box(0.5, 0.06, 0.3, arm, 0, 1.535, 0.06, 0.03)] };
 };
 
+/* ---------- Hosen ---------- */
+
+const misch = (a, b, k) => `#${new T.Color(a).lerp(new T.Color(b), k).getHexString()}`;
+// Jede Hose bekommt die gewählte Farbe und baut ein Bein. Das Bein hängt an der Hüfte: y von 0 (oben) bis -0.5 (Knöchel), 0.38 breit, 0.4 tief.
+// `s` zeigt nach außen (-1 links, 1 rechts). `bund` sitzt fest am Bauch, `bein` und `schuh` färben die Grundform.
+const rundum = (b, y, farbe, glow = 0) => box(0.395, b, 0.415, farbe, 0, y, 0, 0.03, glow);
+const HOSE = {
+  lang: () => ({}),
+  kurz: ({ farbe, dunkel, haut }) => ({ bein: haut, je: () => [box(0.42, 0.3, 0.44, farbe, 0, -0.13, 0, 0.05), box(0.425, 0.05, 0.445, dunkel, 0, -0.27, 0, 0.02)] }),
+  jeans: ({ dunkel, hell }) => ({ bund: [guertel('#8a5a34'), schnalle('#ffd84a')], je: (s) => [rundum(0.1, -0.45, hell), box(0.03, 0.4, 0.03, hell, s * 0.185, -0.22, 0, 0.01), dreh(box(0.17, 0.03, 0.03, hell, s * 0.08, -0.1, 0.2, 0.01), 0, 0, -s * 0.4), box(0.19, 0.17, 0.03, dunkel, 0, -0.12, -0.2, 0.02)] }),
+  jogging: ({ dunkel }) => ({ schuh: '#ffffff', bund: [guertel(dunkel), ...beide((s) => dreh(box(0.035, 0.16, 0.03, '#ffffff', s * 0.05, 0.68, 0.245, 0.01), 0, 0, s * 0.25))], je: (s) => [box(0.03, 0.46, 0.07, '#ffffff', s * 0.185, -0.25, 0.08, 0.01), box(0.03, 0.46, 0.07, '#ffffff', s * 0.185, -0.25, -0.08, 0.01), rundum(0.07, -0.47, dunkel)] }),
+  herzen: () => ({ je: (s) => [[-0.06, -0.12, '#ff4d88'], [0.08, -0.3, '#ffffff'], [-0.07, -0.43, '#ffffff']].map(([x, y, f]) => an(herz(0.15, f, 0.15), s * x, y, 0.2)).concat(dreh(an(herz(0.18, '#ff4d88', 0.15), s * 0.19, -0.26, 0), 0, Math.PI / 2)) }),
+  cargo: ({ farbe, dunkel, hell }) => ({ schuh: '#6b4226', bund: [guertel('#3a2a1c'), schnalle('#c9ced9')], je: (s) => [box(0.1, 0.22, 0.26, hell, s * 0.21, -0.27, 0, 0.03), box(0.12, 0.07, 0.28, dunkel, s * 0.21, -0.18, 0, 0.02), box(0.05, 0.04, 0.05, '#ffd84a', s * 0.265, -0.2, 0, 0.01), box(0.16, 0.13, 0.05, farbe, 0, -0.36, 0.2, 0.02), rundum(0.05, -0.47, dunkel)] }),
+  schlag: ({ farbe, hell }) => ({ bund: [guertel('#ffffff'), schnalle('#ff4d88')], je: (s) => [box(0.42, 0.13, 0.46, farbe, 0, -0.36, 0.01, 0.04), box(0.46, 0.15, 0.54, farbe, 0, -0.48, 0.02, 0.04), box(0.47, 0.05, 0.55, hell, 0, -0.55, 0.02, 0.02), an(blume(0.17, '#ffffff'), s * 0.03, -0.46, 0.3)] }),
+  karo: ({ dunkel, hell }) => ({ je: () => [...[-0.1, -0.26, -0.42].map((y) => rundum(0.055, y, dunkel)), ...[-0.09, 0.09].flatMap((x) => [box(0.045, 0.5, 0.42, hell, x, -0.25, 0, 0.01)]), box(0.4, 0.5, 0.045, hell, 0, -0.25, 0, 0.01)] }),
+  sterne: () => ({ je: (s) => [[-0.07, -0.1, 0.13], [0.08, -0.24, 0.1], [-0.06, -0.38, 0.15]].map(([x, y, g], i) => an(stern(g, i % 2 ? '#ffffff' : '#ffd84a', 0.4), s * x, y, 0.2)).concat([-0.14, -0.36].map((y) => dreh(an(stern(0.13, '#ffd84a', 0.4), s * 0.19, y, 0), 0, Math.PI / 2))) }),
+  risse: ({ hell, haut }) => ({ schuh: '#e0353b', bund: [guertel('#1c1a21'), schnalle('#c9ced9')], je: (s) => [[-0.1, 0.2, 0.05], [-0.24, 0.26, 0.09], [-0.39, 0.18, 0.05]].flatMap(([y, b, h], i) => (s > 0 || i !== 0 ? [box(b + 0.05, h + 0.04, 0.03, hell, 0, y, 0.19, 0.01), box(b, h, 0.03, haut, 0, y, 0.198, 0.01), box(b, 0.012, 0.03, '#ffffff', 0, y, 0.204, 0.005)] : [])) }),
+  tarn: ({ dunkel, hell }) => ({ schuh: '#3a2a1c', je: (s) => [[-0.1, -0.09, 0.2, 0.1, dunkel], [0.1, -0.2, 0.17, 0.12, hell], [-0.09, -0.3, 0.19, 0.09, misch(dunkel, '#14161c', 0.4)], [0.07, -0.42, 0.22, 0.1, dunkel]].flatMap(([x, y, b, h, f], i) => [box(b, h, 0.03, f, s * x, y, 0.19, 0.012), box(b, h, 0.03, f, -s * x, y, -0.19, 0.012), box(0.03, h, b, f, s * 0.18, y - 0.04, i % 2 ? 0.08 : -0.08, 0.012)]) }),
+  zebra: ({ farbe }) => ({ je: (s) => [-0.07, -0.18, -0.29, -0.4].map((y, i) => dreh(box(0.4, 0.05, 0.42, new T.Color(farbe).getHSL({}).l > 0.6 ? '#1d1e26' : '#ffffff', 0, y, 0, 0.015), 0, 0, s * (i % 2 ? 0.16 : -0.12))) }),
+  pirat: ({ farbe, dunkel, haut }) => ({ bein: haut, schuh: '#2a1c14', bund: [box(0.915, 0.16, 0.515, '#e0353b', 0, 0.74, 0, 0.04), dreh(box(0.13, 0.36, 0.05, '#e0353b', -0.33, 0.56, 0.27, 0.02), 0, 0, -0.15), schnalle('#ffd84a', 0.17)], je: () => [box(0.43, 0.34, 0.45, farbe, 0, -0.15, 0, 0.05), ...[-0.14, -0.05, 0.04, 0.13].map((x, i) => dreh(box(0.09, 0.09, 0.45, i % 2 ? farbe : dunkel, x, -0.31, 0, 0.01), 0, 0, Math.PI / 4))] }),
+  blitz: ({ dunkel }) => ({ schuh: '#ffd84a', bund: [guertel(dunkel), schnalle('#ffd84a')], je: (s) => [dreh(box(0.09, 0.24, 0.035, '#ffd84a', s * 0.03, -0.14, 0.195, 0.01, 0.5), 0, 0, -0.45), dreh(box(0.2, 0.06, 0.035, '#ffd84a', 0, -0.25, 0.195, 0.01, 0.5), 0, 0, 0.12), dreh(box(0.09, 0.24, 0.035, '#ffd84a', -s * 0.03, -0.36, 0.195, 0.01, 0.5), 0, 0, -0.45), dreh(box(0.035, 0.42, 0.08, '#ffd84a', s * 0.185, -0.25, 0, 0.01, 0.5), 0.3)] }),
+  flammen: () => ({ schuh: '#ff4d1f', je: (s, bewegt) => {
+    const f = [0, 1, 2, 3].flatMap((i) => { const w = (i * Math.PI) / 2; return [-0.1, 0.1].flatMap((x, k) => [['#ff4d1f', 0.17, 0.32 - (i + k) % 2 * 0.1, 0.185], ['#ffd84a', 0.09, 0.18 - (i + k) % 2 * 0.05, 0.2]].map(([c, b, h, r]) => { const m = cyl(0.005, b * 0.6, h, c, 0, h / 2, 0, 4, 0.5); m.scale.z = 0.3; const g = group(m); g.position.set(Math.cos(w) * x + Math.sin(w) * r, -0.5, -Math.sin(w) * x + Math.cos(w) * r); g.rotation.y = w; return g; })); });
+    bewegt.push((t) => f.forEach((m, i) => (m.scale.y = 1 + Math.sin(t * 8 + i * 1.7 + s) * 0.16)));
+    return f;
+  } }),
+  pluder: ({ farbe, hell, haut }) => ({ bein: '#ffffff', schuh: '#ffd84a', bund: [guertel('#ffd84a'), dreh(box(0.13, 0.13, 0.05, '#5cf2ff', 0, 0.76, 0.265, 0.02, 0.5), 0, 0, Math.PI / 4)], je: (s) => [box(0.46, 0.32, 0.54, farbe, s * 0.03, -0.17, 0, 0.13), ...[-0.12, 0.02, 0.16].map((x) => box(0.055, 0.29, 0.56, hell, s * x, -0.17, 0, 0.02)), box(0.41, 0.06, 0.43, '#ffd84a', 0, -0.35, 0, 0.02)] }),
+  neon: () => ({ schuh: '#14161c', bund: [guertel('#14161c'), box(0.905, 0.035, 0.505, '#5cf2ff', 0, 0.76, 0, 0.01, 0.9)], je: (s, bewegt) => {
+    const f = [box(0.04, 0.5, 0.04, '#5cf2ff', s * 0.185, -0.25, 0.13, 0.01, 0.9), box(0.04, 0.5, 0.04, '#ff4fd8', s * 0.185, -0.25, -0.03, 0.01, 0.9)], ringe = [-0.14, -0.3, -0.46].map((y, i) => rundum(0.04, y, i % 2 ? '#ff4fd8' : '#5cf2ff', 0.9));
+    bewegt.push((t) => ringe.forEach((m, i) => (m.scale.y = 0.55 + Math.max(0, Math.sin(t * 4 + i * 1.4)) * 0.9)));
+    return [...f, ...ringe];
+  } }),
+  ritter: ({ farbe }) => ({ bein: '#8b93a5', schuh: '#c3cad8', bund: [guertel('#c3cad8'), box(0.3, 0.3, 0.06, farbe, 0, 0.62, 0.25, 0.03), an(stern(0.15, '#ffd84a', 0.2), 0, 0.62, 0.29)], je: (s) => [box(0.4, 0.2, 0.42, '#c3cad8', 0, -0.1, 0, 0.05), box(0.24, 0.15, 0.1, farbe, 0, -0.25, 0.2, 0.05), dreh(box(0.1, 0.1, 0.05, '#ffd84a', 0, -0.25, 0.25, 0.01, 0.2), 0, 0, Math.PI / 4), box(0.4, 0.18, 0.42, '#c3cad8', 0, -0.41, 0, 0.05), box(0.05, 0.1, 0.14, farbe, s * 0.2, -0.25, 0, 0.02)] }),
+  robo: ({ farbe, dunkel }) => ({ bein: '#5a6275', schuh: '#2a2f3d', bund: [guertel('#2a2f3d'), box(0.2, 0.1, 0.05, '#5cf2ff', 0, 0.76, 0.25, 0.02, 0.9)], je: (s, bewegt) => {
+    const licht = box(0.13, 0.13, 0.04, '#5cf2ff', 0, -0.1, 0.225, 0.03, 0.9);
+    bewegt.push((t) => licht.scale.setScalar(0.8 + Math.sin(t * 5 + s) * 0.2));
+    return [box(0.42, 0.2, 0.44, farbe, 0, -0.1, 0, 0.05), licht, dreh(cyl(0.1, 0.1, 0.46, '#c3cad8', 0, -0.26, 0, 12), 0, 0, Math.PI / 2), box(0.42, 0.19, 0.44, farbe, 0, -0.42, 0, 0.05), ...[-0.38, -0.45].map((y) => box(0.22, 0.03, 0.03, dunkel, 0, y, 0.22, 0.01))];
+  } }),
+  regenbogen: ({ farbe }) => ({ schuh: farbe, bund: [guertel(farbe)], je: () => REGENBOGEN.map((f, i) => rundum(0.085, -0.042 - i * 0.083, f, 0.1)) }),
+  galaxie: ({ farbe }) => ({ bein: misch(farbe, '#120a33', 0.72), schuh: '#d9ccff', bund: [guertel(farbe, 0.4)], je: (s, bewegt) => {
+    const f = Array.from({ length: 14 }, (_, i) => { const seite = i % 3, y = -0.05 - ((i * 5) % 14) * 0.027, r = [-0.12, 0.06, 0.13, -0.04, 0.01][i % 5]; return i % 6 ? box(0.035, 0.035, 0.035, i % 2 ? '#ffffff' : '#ffe48a', seite === 1 ? s * 0.19 : r, y, seite === 1 ? r : seite ? -0.2 : 0.2, 0.01, 0.95) : an(stern(0.1, '#ffffff', 0.9), [-0.1, 0.11, -0.06][i / 6], [-0.1, -0.13, -0.36][i / 6], 0.2); });
+    const planet = group(cyl(0.05, 0.05, 0.05, '#ff9ed2', 0, 0, 0, 10, 0.5), dreh(box(0.17, 0.025, 0.03, '#ffe48a', 0, 0, 0.02, 0.01, 0.6), 0, 0, 0.4));
+    planet.children[0].rotation.x = Math.PI / 2;
+    bewegt.push((t) => f.forEach((m, i) => m.scale.setScalar(0.45 + Math.abs(Math.sin(t * 1.8 + i * 1.3)) * 0.8)));
+    return [...f, box(0.39, 0.07, 0.41, farbe, 0, -0.45, 0, 0.02, 0.35), an(planet, s * 0.05, -0.24, 0.21)];
+  } }),
+};
+const guertel = (farbe, glow = 0) => box(0.915, 0.09, 0.515, farbe, 0, 0.76, 0, 0.03, glow);
+const schnalle = (farbe, s = 0.13) => box(s, s * 0.85, 0.05, farbe, 0, 0.76, 0.255, 0.02, 0.15);
+function hose(a, haut, bewegt) {
+  if (!HOSE[a.hose]) return null;
+  const farbe = HOSENFARBEN[a.pants] ?? HOSENFARBEN.nacht, dunkel = misch(farbe, '#0c0d16', 0.42), hell = misch(farbe, '#ffffff', 0.38);
+  return { bein: farbe, ...HOSE[a.hose]({ farbe, dunkel, hell, haut }, bewegt) };
+}
+
 /* ---------- Rücken ---------- */
 
 const fluegel = (bewegt, bau, { y = 1.25, tempo = 3.2, weit = 0.35 } = {}) => beide((s) => {
@@ -459,16 +514,17 @@ PET.koenig = () => {
 /* ---------- Zusammenbauen ---------- */
 
 export function makeAvatar(a) {
-  const skin = SKINS[a.skin] ?? SKINS.sand, shirt = COLORS[a.shirt] ?? COLORS.blau, pants = COLORS[a.pants] ?? COLORS.nacht, haar = HAARE[a.haircolor] ?? HAARE.braun;
+  const skin = SKINS[a.skin] ?? SKINS.sand, shirt = COLORS[a.shirt] ?? COLORS.blau, pants = HOSENFARBEN[a.pants] ?? HOSENFARBEN.nacht, haar = HAARE[a.haircolor] ?? HAARE.braun;
   const bewegt = []; // alles, was sich von selbst bewegt: Flügel, Propeller, Schimmer
-  const kleid = (KLEID[a.outfit] ?? KLEID.none)({ shirt, pants, haut: skin }, bewegt), bauch = kleid.bauch ?? shirt;
+  const kleid = (KLEID[a.outfit] ?? KLEID.none)({ shirt, pants, haut: skin }, bewegt), bauch = kleid.bauch ?? shirt, unten = hose(a, skin, bewegt);
   const limb = (w, h, d, colorTop, colorEnd, x, y, z) => {
     const g = group(box(w, h * 0.7, d, colorTop, 0, -h * 0.35, 0, 0.07), box(w * 0.98, h * 0.32, d * 1.02, colorEnd, 0, -h * 0.84, 0.01, 0.06));
     g.position.set(x, y, z);
     return g;
   };
   const [armL, armR] = [-0.6, 0.6].map((x) => limb(0.3, 0.86, 0.32, kleid.arm ?? shirt, kleid.hand ?? skin, x, 1.5, 0));
-  const [legL, legR] = [-0.21, 0.21].map((x) => limb(0.38, 0.72, 0.4, kleid.bein ?? pants, kleid.schuh ?? '#f4f6fa', x, 0.72, 0));
+  const [legL, legR] = [-0.21, 0.21].map((x) => limb(0.38, 0.72, 0.4, unten?.bein ?? kleid.bein ?? pants, unten?.schuh ?? kleid.schuh ?? '#f4f6fa', x, 0.72, 0));
+  if (unten?.je) legL.add(...unten.je(-1, bewegt)), legR.add(...unten.je(1, bewegt));
   const face = new T.Mesh(faceGeo(), faceMat('calm', a.face));
   face.position.set(0, 0.4, 0.411);
   const kopf = box(0.8, 0.8, 0.8, skin, 0, 0.4, 0, 0.16), head = group(kopf, face);
@@ -498,7 +554,7 @@ export function makeAvatar(a) {
     head.add(ohren);
   }
 
-  const body = group(box(0.86, 0.84, 0.46, bauch, 0, 1.12, 0, 0.08), armL, armR, legL, legR, head, ...(kleid.teile ?? []));
+  const body = group(box(0.86, 0.84, 0.46, bauch, 0, 1.12, 0, 0.08), armL, armR, legL, legR, head, ...(kleid.teile ?? []), ...(unten?.bund ?? []));
   if (!kleid.ohneBild) body.add(box(0.3, 0.3, 0.03, '#ffffff', 0, 1.2, 0.225, 0.02), box(0.16, 0.16, 0.03, bauch, 0, 1.2, 0.24, 0.02));
   if (RUECKEN[a.back]) body.add(...RUECKEN[a.back](bewegt));
   // Rechts die Waffe oder das Werkzeug leicht nach außen geneigt, links der Schild vor dem Unterarm
