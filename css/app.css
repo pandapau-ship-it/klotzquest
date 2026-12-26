@@ -295,6 +295,17 @@ button.chip { min-height: 46px; }
 .lauf-tasten button { pointer-events: auto; width: 92px; height: 92px; border-radius: 20px; background: #0b0c10b3; display: grid; place-items: center; border: 3px solid #ffffff55; font-weight: 800; }
 .lauf-tasten button:active { background: #3b82ff; } .lauf-tasten .icon { width: 44px; height: 44px; } .lauf-tasten .hoch .icon { transform: rotate(90deg); }
 .lauf-mitte { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; padding: 20px; pointer-events: none; }
+.lauf [hidden] { display: none; } .lauf header { justify-content: space-between; }
+.lauf-los { display: grid; justify-items: center; gap: 4px; } .lauf-los p { background: #0b0c10c8; border-radius: 12px; padding: 10px 18px; font-weight: 750; font-size: 1.15rem; text-align: center; }
+.lauf-karte.auswahl { max-width: 720px; width: 100%; } .auswahl h1 { font-size: 1.6rem; } .spielwahl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.spielwahl button { display: grid; align-content: start; gap: 4px; text-align: left; background: var(--s2); border-radius: 16px; padding: 10px 10px 16px; border: 4px solid transparent; } .spielwahl button:hover, .spielwahl button:active { border-color: var(--gold); }
+.spielwahl img { width: 100%; height: auto; border-radius: 10px; margin-bottom: 6px; } .spielwahl b { font-size: 1.2rem; font-weight: 850; } .spielwahl small { color: var(--gold); font-weight: 700; } .spielwahl b, .spielwahl span, .spielwahl small { padding-inline: 6px; }
+.punktestand { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: center; background: #0b0c10d9; border-radius: var(--r); padding: 5px 12px; } .punktestand.doppelt { background: #c2307d; }
+.fliegt { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; } .fliegt span { position: absolute; translate: -50% -50%; font-weight: 900; font-size: 1.9rem; white-space: nowrap; color: #ffd84a; -webkit-text-stroke: 6px #20222b; paint-order: stroke fill; animation: steig .75s ease-out forwards; }
+.fliegt .voll { font-size: 2.7rem; color: #ff8a5c; } .fliegt .gross { font-size: 2.5rem; color: #fff; animation-duration: 1.5s; } .fliegt .extra { font-size: 1.9rem; color: #7dffb8; animation-duration: 1.8s; }
+@keyframes steig { 0% { transform: scale(.5); } 15% { transform: scale(1.15); } 60% { opacity: 1; } 100% { transform: translateY(-90px); opacity: 0; } }
+.baum-balken { position: absolute; z-index: 1; left: 50%; bottom: calc(28px + var(--safe-b)); translate: -50% 0; width: min(420px, 74vw); height: 22px; border-radius: 8px; background: #0b0c10b3; padding: 4px; pointer-events: none; } .baum-balken i { display: block; height: 100%; border-radius: 5px; background: #ff8a2b; }
+.holz-punkte b { font-size: 3rem; font-weight: 900; line-height: 1; }
 .lauf-zahl { font-size: 8rem; font-weight: 900; text-shadow: 0 6px 0 #0008; }
 .lauf-karte { pointer-events: auto; background: #111216f2; border-radius: 20px; padding: 28px; display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 440px; } .lauf-karte p { font-size: 1.1rem; }
 
@@ -381,6 +392,7 @@ label { font-weight: 750; } .welcome label { margin-bottom: -10px; }
   .grid { gap: 16px 12px; } .zwei, .welt, .avatar-grid { grid-template-columns: minmax(0, 1fr); }
   .avatar-box { height: 30dvh; } .anprobe { top: 64px; z-index: 2; background: var(--bg); padding-bottom: 10px; } .kasse { padding: 10px; }
   .hero { min-height: 380px; } .hero::after { background: linear-gradient(0deg, #0b0c10f0 0, #0b0c10c0 38%, #0b0c1000 62%); } .hero-text { padding: 18px; } .hero-text h2 { font-size: 1.7rem; }
+  .spielwahl { gap: 10px; } .spielwahl button { padding: 6px 6px 12px; } .spielwahl span { font-size: .92rem; } .lauf-karte.auswahl { padding: 20px 12px; }
   .levelbild { width: 84px; height: 62px; } .level { position: relative; } .level-text { hyphens: auto; overflow-wrap: anywhere; } .nr:has(+ .levelbild) { position: absolute; left: 6px; top: 6px; z-index: 1; width: 30px; height: 30px; font-size: 1rem; border-radius: 8px; }
   .level { gap: 10px; padding: 10px; } .level .stars .icon { width: 18px; height: 18px; } .level .playbtn, .level .stufe { display: none; }
   .panel { padding-inline: 14px; } .play { grid-template-rows: auto minmax(70px, 14dvh) minmax(0, 1fr) auto; }

@@ -6,6 +6,8 @@
   import { vorschau } from '../js/scenes.js';
   import { stage } from '../js/stage.js';
   import { makeWahl } from '../js/ui/wahl.js';
+  import { startRunner } from '../js/runner.js';
+  import { startChopper } from '../js/chopper.js';
   import mathe from '../js/subjects/mathe/index.js';
   const box = document.getElementById('box');
   const LOOK = { insel: { shirt: 'rot', hat: 'cap' }, fabrik: { shirt: 'blau', hat: 'phones' }, turm: { shirt: 'gelb', hat: 'wizard' }, eis: { shirt: 'orange', hat: 'beanie' }, zucker: { shirt: 'gruen', hat: 'party' }, vulkan: { shirt: 'weiss', hat: 'viking' }, arena: { shirt: 'pink', hat: 'crown' } };
@@ -22,6 +24,19 @@
     // Fertig gebaut sieht ein Bauwerk am besten aus.
     await vorschau(spiel, box, { skin: 'sand', pants: 'nacht', ...LOOK[theme] }, theme, { n: { haus: 7, burg: 8, rakete: 8, turm: 5, riese: 1, tiere: 3 }[spiel] ?? 4, wahl });
     stage.pause();
+  };
+  // Bilder für die Auswahl der Bonusspiele: `await bonus('lauf')` und `await bonus('holz')`, gespeichert als assets/bonus-*.webp
+  window.bonus = async (art) => {
+    box.style.width = '512px'; box.style.height = '288px';
+    box.replaceChildren();
+    stage.ratio = 1;
+    const look = { skin: 'sand', pants: 'nacht', ...LOOK.insel };
+    const g = art === 'lauf' ? startRunner(box, look, 'insel', { seed: 3 }) : startChopper(box, look, 'insel', { seed: 3 });
+    stage.pause();
+    g.go();
+    for (let i = 0; i < 24; i++) stage.step(0.05);
+    if (art === 'holz') for (let i = 0; i < 3; i++) g.hacke(), stage.step(0.05), stage.step(i < 2 ? 0.2 : 0.01);
+    stage.render();
   };
   window.bereit = true;
 </script>

@@ -85,6 +85,10 @@ test('Bonusspiel erst nach allen Levels, danach eine Runde je geschafftem Level'
   assert.equal(store.bonusRounds(p, mathe, w), 0);
   assert.ok(store.finishBonus(p, mathe, w, 30));
   assert.ok(!store.finishBonus(p, mathe, w, 20));
+  // Beim Baumhacken zählen die Punkte, der Rekord vom Münzen-Lauf bleibt.
+  assert.ok(store.finishBonus(p, mathe, w, 50, { was: 'holz', wert: 900 }));
+  assert.ok(!store.finishBonus(p, mathe, w, 60, { was: 'holz', wert: 800 }));
+  assert.deepEqual([p.bonus['mathe/' + w.id].best, p.bonus['mathe/' + w.id].holz], [30, 900]);
   spiel(1);
   assert.equal(store.bonusRounds(p, mathe, w), 1);
   // Wer die Welt schon vor diesem Update geschafft hat, bekommt seine erste Runde auch.

@@ -1,8 +1,10 @@
 // Automatisch erzeugt von tools/build-sw.mjs. Nicht von Hand ändern.
-const CACHE = 'klotzquest-13db2a44f72b';
+const CACHE = 'klotzquest-fa481cfd8cbc';
 const FILES = [
  "./",
  "assets/arena.webp",
+ "assets/bonus-holz.webp",
+ "assets/bonus-lauf.webp",
  "assets/eis.webp",
  "assets/fabrik.webp",
  "assets/icon-192.png",
@@ -39,6 +41,7 @@ const FILES = [
  "index.html",
  "js/app.js",
  "js/badges.js",
+ "js/chopper.js",
  "js/items.js",
  "js/rng.js",
  "js/rounds.js",

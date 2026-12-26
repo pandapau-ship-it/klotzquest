@@ -115,9 +115,10 @@ export function useBonus(p, subject, world) {
   save();
   return true;
 }
-export function finishBonus(p, subject, world, coins) {
-  const b = p.bonus[bonusKey(subject, world)], neu = coins > b.best;
-  b.best = Math.max(b.best, coins);
+// `was` nennt den Rekord des Spiels. Ohne Angabe sind es die Münzen im Münzen-Lauf.
+export function finishBonus(p, subject, world, coins, { was = 'best', wert = coins } = {}) {
+  const b = p.bonus[bonusKey(subject, world)], neu = wert > (b[was] ?? 0);
+  if (neu) b[was] = wert;
   p.coins += coins;
   save();
   return neu;
