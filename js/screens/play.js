@@ -8,6 +8,7 @@ import { stage } from '../stage.js';
 import { play as snd } from '../sound.js';
 import * as fx from '../effekte.js';
 import { exampleDialog } from '../ui/example.js';
+import { tricksFuer } from '../stats.js';
 import { buildLevel, buildMix, isCorrect } from '../rounds.js';
 import { checkBadges } from '../badges.js';
 import { ungesehen, verdieneMega, megaRunden } from '../master.js';
@@ -16,7 +17,7 @@ import * as store from '../store.js';
 const LOB = ['Stark!', 'Richtig!', 'Super!', 'Genau!', 'Klasse!', 'Volltreffer!'];
 const show = (v) => v.map(String).join(' · ');
 
-export function introDialog(world, onclose) {
+function introDialog(world, onclose) {
   dialog({
     title: world.topic, cls: 'intro',
     body: h('div', {}, h('div.intro-view', {}, drawView(world.intro.view)), h('ul', {}, world.intro.text.map((t) => h('li', {}, t)))),
@@ -147,7 +148,8 @@ export function playScreen({ subject, world, level, go }) {
     if (done) return;
     clearTimeout(timer);
     const entry = entries[pos];
-    exampleDialog(subject, entry.task, () => { if (!entry.tries) entry.example = true; });
+    const { tag } = entry.item ?? {}, tricks = tricksFuer(subject, entry.task.world), g = tricks.find((x) => tag && x.tags.includes(tag)) ?? tricks[0];
+    exampleDialog(subject, entry.task, g && { name: g.name, merke: g.merke, view: g.schritte[g.bild ?? 0].view }, () => { if (!entry.tries) entry.example = true; });
   }
 
   // Nach der Lösung gleich noch einmal, aber mit neuen Zahlen. Dafür kommt die Wiederholung vom Ende der Runde nach vorne.
@@ -283,7 +285,7 @@ export function playScreen({ subject, world, level, go }) {
     const gewinn = h('b', {}, '0'), sterne = stars(n);
     const falsch = items.filter((i) => !i.ok);
     // Lief es nicht so gut, hilft vielleicht das Grundprinzip dahinter.
-    const trick = !mix && n < 2 && subject.grund && (subject.grund.find((g) => falsch.some((i) => g.tags.includes(i.tag))) ?? subject.grund.find((g) => g.welt === world.id));
+    const trick = !mix && n < 2 && subject.grund && (subject.grund.find((g) => falsch.some((i) => g.tags.includes(i.tag))) ?? tricksFuer(subject, world.id)[0]);
     const hatNext = !mix && level < world.levels.length && n > 0;
     el.classList.add('fertig');
     el.classList.remove('drin'); // das Ergebnis steht wieder neben der Szene
@@ -301,7 +303,7 @@ export function playScreen({ subject, world, level, go }) {
       h('div.result-actions', {},
         hatNext ? h('button.btn.go', { type: 'button', onclick: () => go(`#/spiel/${subject.id}/${world.id}/${level + 1}`) }, 'Nächstes Level') : h('button.btn.go', { type: 'button', onclick: () => go(back()) }, 'Fertig'),
         h('button.btn', { type: 'button', onclick: () => go(location.hash, true) }, mix ? 'Noch eine Runde' : 'Nochmal'),
-        trick && h('button.btn', { type: 'button', onclick: () => go(`#/grund/${subject.id}/${trick.id}`) }, icon('bulb'), 'Trick ansehen'),
+        trick && h('button.btn', { type: 'button', onclick: () => go(`#/grund/${subject.id}/${trick.id}/${world.id}`) }, icon('bulb'), 'Trick ansehen'),
         hatNext && h('button.btn', { type: 'button', onclick: () => go(back()) }, 'Zur Welt'))));
     slot.querySelector('h1').focus({ preventScroll: true });
     siegerehrung(n, sterne, gewinn, coins);
@@ -342,7 +344,8 @@ export function playScreen({ subject, world, level, go }) {
       if (!mix && !p.intro[`${subject.id}/${world.id}`]) {
         p.intro[`${subject.id}/${world.id}`] = 1;
         store.save();
-        introDialog(world);
+        // Wer den Trick schon kennt, braucht keine zweite Erklärung.
+        if (!tricksFuer(subject, world.id).some((g) => p.grund[`${subject.id}/${g.id}`])) introDialog(world);
       }
     },
     leave() {

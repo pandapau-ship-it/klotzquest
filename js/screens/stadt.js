@@ -42,7 +42,7 @@ export function stadtScreen({ subject, go }) {
     da ? h('button.btn', { type: 'button', onclick: () => go('#/figur/master') }, icon('shirt'), 'Anziehen') : h('small', {}, 'Das gibt es nur für Master. Kaufen kann man es nicht.'));
   const mega = megaKarte(p, subject, go);
 
-  const el = h('main.page.stadtseite', {}, h('button.zurueck', { type: 'button', onclick: () => go('#/') }, icon('back'), 'Alle Welten'),
+  const el = h('main.page.stadtseite', {}, h('button.zurueck', { type: 'button', onclick: () => go('#/') }, icon('back'), 'Start'),
     h('div.hello', {}, h('h1', {}, `Deine ${subject.name}-Stadt`), h('div.chips', {}, h('span.chip', { class: master ? 'wichtig' : '' }, icon('cup'), M.masterLevel(p) ? `Master-Level ${M.masterLevel(p)}` : 'Noch kein Master'), h('span.chip', {}, stand(teile, master)))),
     h('div.stadt-rahmen', {}, buehne, schilder, karte), mega,
     h('div.stufen', {}, stufe(1, 1, master, `${subject.name}-Master`, master ? 'Geschafft! Du hast die ganze Stadt gebaut.' : 'Baue alle Stadtteile. Dafür brauchst du in jedem Level einen Stern.', n, teile.length),

@@ -10,7 +10,7 @@ Die App ist eine reine Web-App ohne Server und ohne Datenbank. Der Lernstand lie
 | Ort | Inhalt |
 |---|---|
 | `js/subjects/` | Fächer. `index.js` meldet sie an, `mathe/` enthält Welten, Aufgaben-Generatoren und Fehler-Erkennung |
-| `js/subjects/mathe/grund.js`, `js/screens/grund.js` | Grundprinzipien: kurze Lektionen mit Mini-Aufgaben, optional je Fach (`grund`) |
+| `js/subjects/mathe/grund.js`, `js/screens/grund.js` | Tricks (Grundprinzipien): kurze Lektionen mit Mini-Aufgaben, optional je Fach (`grund`) |
 | `js/screens/koennen.js` | „Mein Können“: was klappt, was als Nächstes dran ist |
 | `js/rounds.js` | Stellt Level, Tests und die Kniffel-Runde zusammen |
 | `js/stats.js` | Auswertungen für Kinder- und Elternansicht |

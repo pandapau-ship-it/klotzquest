@@ -410,9 +410,18 @@ label { font-weight: 750; } .welcome label { margin-bottom: -10px; }
 .toast { position: fixed; z-index: 20; left: 50%; bottom: calc(28px + var(--safe-b)); transform: translateX(-50%); background: #fff; color: #14161c; font-weight: 750; padding: 14px 20px; border-radius: var(--r); display: flex; gap: 10px; align-items: center; width: max-content; max-width: calc(100vw - 32px); box-shadow: 0 8px 30px #000a; }
 
 /* Grundprinzipien und Mein Können */
-.koennen-zeile { display: flex; align-items: center; gap: 16px; text-align: left; background: var(--s1); border-radius: var(--r); padding: 10px 16px; min-height: 62px; margin-top: -8px; } .koennen-zeile:hover { background: var(--s2); } .koennen-zeile > span:nth-child(2) { flex: 1; display: grid; } .koennen-zeile b { font-weight: 800; } .koennen-zeile small { color: var(--muted); font-size: .92rem; }
+.koennen-block { background: var(--s1); border-radius: 18px; padding: 14px 16px; display: grid; gap: 12px; }
+.koennen-kopf { display: flex; align-items: center; gap: 10px; } .koennen-kopf h2 { flex: 1; } .koennen-kopf .btn { min-height: 46px; padding: 0 .9em; }
+.koennen-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .koennen-spalten > div { border-radius: 14px; padding: 12px; background: #12372a; } .koennen-spalten > .uebe { background: #43290f; }
+.koennen-spalten h3 { display: flex; align-items: center; gap: .45em; font-size: 1.1rem; font-weight: 850; color: #6ff0a8; margin-bottom: 8px; } .koennen-spalten .uebe h3 { color: #ffb066; } .koennen-spalten h3 .icon { fill: currentColor; }
+.koennen-spalten ul { display: grid; gap: 6px; } .koennen-spalten li button { width: 100%; min-height: 46px; text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 6px 12px; border-radius: 10px; background: #ffffff14; } .koennen-spalten li button:hover { background: #ffffff24; } .koennen-spalten li b { font-weight: 750; } .koennen-spalten small { color: #ffe0a3; font-size: .88rem; } .koennen-spalten p { color: #dfe5ee; }
+.btn.gelb { background: var(--gold); color: #2a1d00; box-shadow: 0 4px 0 #b57f10; } .schrittnr { width: 1.6em; height: 1.6em; border-radius: 50%; background: #0000002e; display: grid; place-items: center; font-size: .9em; flex: none; }
+.start { gap: 18px; } .start .stadt-banner { height: 170px; margin-bottom: 18px; } .start .hero-text { padding: 20px 24px; } .start .hero-text .btn { margin-top: 4px; } .start .tile .cover { margin-bottom: 4px; } .welten-titel { margin-bottom: 10px; }
+.vorher { display: grid; gap: 10px; } .vorher > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; } .level.trick { border: 2px solid var(--gold); }
+.welten-titel { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; } .fuer-eltern { justify-content: flex-start; gap: 14px; margin-top: 8px; text-align: left; } .fuer-eltern span { display: grid; } .fuer-eltern small { font-weight: 500; opacity: .8; }
+.merke { font-size: 1.2rem; font-weight: 700; line-height: 1.45; margin-bottom: 6px; } .beispiel .modal-actions { flex-wrap: wrap; }
 .kloetze { display: flex; gap: 5px; flex: none; } .kloetze i { width: 20px; height: 24px; border-radius: 5px; background: var(--s3); } .kloetze .sitzt { background: var(--ok); } .kloetze .fast { background: var(--gold); } .kloetze .ueben { background: #ff8a2b; }
-.banner.grundlagen .banner-ic { background: var(--gold); color: #2a1d00; } .banner.grundlagen > div { flex: 1; } .grundlagen .tile-stars .icon { fill: var(--ok); }
+.banner.grundlagen { border: 3px solid var(--gold); min-height: 84px; } .banner.grundlagen .banner-ic { background: var(--gold); color: #2a1d00; } .banner.grundlagen > div { flex: 1; } .grundlagen .tile-stars .icon { fill: var(--ok); }
 .grundliste { grid-template-columns: 1fr 1fr; } .zeichen { width: 104px; height: 62px; flex: none; border-radius: 10px; background: #fff; color: #14161c; display: grid; place-items: center; font-weight: 900; font-size: 1.2rem; white-space: nowrap; }
 .haken { width: 50px; height: 50px; border-radius: 10px; background: #0d5a37; display: grid; place-items: center; flex: none; } .haken .icon { fill: #9ff3c6; } .haken.gross { width: 92px; height: 92px; border-radius: 20px; } .haken.gross .icon { width: 60px; height: 60px; }
 .tipps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; margin-top: 12px; } .tippkarte { background: var(--s1); border-radius: 16px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; } .tippkarte .cover { height: 130px; aspect-ratio: auto; } .tippkarte > div { padding: 16px 18px 20px; display: grid; gap: 10px; align-content: space-between; } .tippkarte h3 { font-size: 1.25rem; font-weight: 850; } .tippkarte .reihe { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
@@ -437,6 +446,8 @@ button.ziff { box-shadow: 0 6px 0 #6b7183; } button.ziff:active { transform: tra
 .slot.ok, .option.ok, .stein.ok { animation: sitzt .4s cubic-bezier(.3, 1.6, .5, 1); } @keyframes sitzt { 40% { scale: 1.18; } }
 .tile, .banner, .level, .ware, .spielwahl button, .option { transition: transform .1s; } .tile:active, .banner:active, .level:active, .ware:active, .spielwahl button:active, .option:active { transform: scale(.96); }
 
+/* Der Knopf in der Leiste ist nur fürs Handy, sonst steht „Beispiel“ schon bei der Aufgabe. */
+@media (min-width: 621px) { .playbar .info { display: none; } }
 /* Hochformat und Handy */
 @media (orientation: portrait), (max-width: 760px) {
   .rahmen { grid-template: 'top' 64px 'page' 1fr / minmax(0, 1fr); padding-bottom: calc(80px + var(--safe-b)); }
@@ -444,7 +455,7 @@ button.ziff { box-shadow: 0 6px 0 #6b7183; } button.ziff:active { transform: tra
   .menu a { padding: 8px 2px; }
   .page { padding: 12px 20px 32px; }
   .topbar { padding: 0 16px; }
-  .grid { grid-template-columns: 1fr 1fr; }
+  .start .hero { min-height: 280px; }
   .play { grid-template: 'bar' auto 'scene' minmax(110px, 30dvh) 'panel' minmax(0, 1fr) 'nav' auto / minmax(0, 1fr); }
   .scene { border-radius: 0; }
   .spalten { grid-template-columns: minmax(0, 1fr); }
@@ -452,7 +463,7 @@ button.ziff { box-shadow: 0 6px 0 #6b7183; } button.ziff:active { transform: tra
 @media (max-width: 620px) {
   html { font-size: 16px; }
   .topbar .marke { font-size: 1.1rem; } .pill { padding: 0 .7em; max-width: 6.5em; }
-  .grid { gap: 16px 12px; } .zwei, .welt, .avatar-grid { grid-template-columns: minmax(0, 1fr); }
+  .grid { grid-template-columns: 1fr 1fr; gap: 16px 12px; } .koennen-spalten { grid-template-columns: minmax(0, 1fr); } .start .hero { min-height: 430px; } .start .hero::after { background: linear-gradient(0deg, #0b0c10 0, #0b0c10e6 48%, #0b0c1000 68%); } .zwei, .welt, .avatar-grid { grid-template-columns: minmax(0, 1fr); }
   .waren { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; } .ware b { font-size: .88rem; }
   .avatar-box { height: 30dvh; } .avatar .avatar-box { height: 25dvh; } .avatar .tabs { top: 66px; } .anprobe { top: 128px; z-index: 2; background: var(--bg); padding-bottom: 10px; } .kasse { padding: 10px; }
   .stufen { grid-template-columns: 1fr; } .stadt-banner { height: 210px; } .stadt-buehne { height: 52dvh; } .schild small { display: none; } .schild { padding: 4px 8px; min-height: 36px; grid-template-columns: auto; } .schild b { font-size: .74rem; } .schild .icon { display: none; } .schild:not(.da) b { color: #c3ccdc; } .stadt-text b { font-size: 1rem; }

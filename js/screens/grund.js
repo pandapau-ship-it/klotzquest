@@ -4,6 +4,7 @@ import { drawView } from '../ui/views.js';
 import { stage } from '../stage.js';
 import { play as snd, canSpeak, speak, hush } from '../sound.js';
 import { makeRng } from '../rng.js';
+import { koennen } from '../stats.js';
 import { getWorld } from '../subjects/index.js';
 import { checkBadges } from '../badges.js';
 import * as fx from '../effekte.js';
@@ -17,9 +18,8 @@ export function grundScreen({ subject, go }) {
   const p = store.profile(), n = geschafft(p, subject);
   return {
     el: h('main.page', {},
-      h('button.zurueck', { type: 'button', onclick: () => go('#/') }, icon('back'), 'Alle Welten'),
-      h('div.hello', {}, h('h1', {}, 'Grundprinzipien'), h('span.chip', {}, icon('check'), `${n} von ${subject.grund.length} verstanden`)),
-      h('p.lead', {}, 'Hier lernst du die Tricks hinter den Aufgaben. Jeder dauert nur etwa zwei Minuten.'),
+      h('div.hello', {}, h('h1', {}, 'Tricks'), h('span.chip', {}, icon('check'), `${n} von ${subject.grund.length} verstanden`)),
+      h('p.lead', {}, 'Hier lernst du, wie die Aufgaben funktionieren. Jeder Trick dauert nur etwa zwei Minuten.'),
       h('ol.levels.grundliste', {}, subject.grund.map((g) => {
         const da = p.grund[grundKey(subject, g)];
         return h('li', {}, h('button.level', { type: 'button', onclick: () => go(`#/grund/${subject.id}/${g.id}`) }, h('span.zeichen', { 'aria-hidden': 'true' }, g.zeichen),
@@ -28,7 +28,8 @@ export function grundScreen({ subject, go }) {
   };
 }
 
-export function lektionScreen({ subject, lektion: g, go }) {
+// `von`: die Welt, aus der das Kind kommt. Dorthin geht es danach auch wieder zurück, gleich ins passende Level.
+export function lektionScreen({ subject, lektion: g, von, go }) {
   const p = store.profile(), start = Date.now(), aufgaben = g.aufgaben(makeRng(start));
   const total = g.schritte.length + aufgaben.length;
   const box = h('div.scene.lehrer'), blase = h('p.blase', { 'aria-live': 'polite' }), panel = h('div.panel');
@@ -37,7 +38,7 @@ export function lektionScreen({ subject, lektion: g, go }) {
   const zurueck = h('button.btn', { type: 'button', onclick: () => zeige(pos - 1) }, icon('back'), 'Zurück');
   const weiter = h('button.btn.go', { type: 'button', onclick: () => (snd('tap'), zeige(pos + 1)) }, 'Weiter', icon('next'));
   const nav = h('nav.blaettern', { 'aria-label': 'Blättern' }, zurueck, weiter);
-  const el = h('main.play.lektion', {}, h('header.playbar', {}, h('button.iconbtn', { type: 'button', 'aria-label': 'Beenden', onclick: () => go(`#/grund/${subject.id}`) }, icon('close')), steps, pille), box, panel, nav);
+  const el = h('main.play.lektion', {}, h('header.playbar', {}, h('button.iconbtn', { type: 'button', 'aria-label': 'Beenden', onclick: () => go(von ? `#/welt/${subject.id}/${von.id}` : `#/grund/${subject.id}`) }, icon('close')), steps, pille), box, panel, nav);
   box.append(blase);
   const uebersicht = `#/grund/${subject.id}`, items = [], fertig = new Set();
   let pos = 0, figur = null, timer = 0, t0 = 0;
@@ -118,7 +119,7 @@ export function lektionScreen({ subject, lektion: g, go }) {
 
   function ende() {
     const key = grundKey(subject, g), neu = !p.grund[key], coins = neu ? 15 : 3;
-    const welt = getWorld(subject, g.welt), offen = g.level === 1 || p.levels[`${subject.id}/${welt.id}/${g.level - 1}`]?.stars > 0;
+    const welt = von ?? getWorld(subject, g.welt), level = von ? koennen(p, subject).themen.find((t) => t.world === von).level : g.level, offen = level === 1 || p.levels[`${subject.id}/${welt.id}/${level - 1}`]?.stars > 0;
     p.grund[key] = { n: (p.grund[key]?.n ?? 0) + 1, t: Date.now() };
     store.addSession(p, { kind: 'grund', subject: subject.id, grund: g.id, start, ms: Date.now() - start, score: items.filter((x) => x.ok).length, total: items.length, coins, items });
     const erfolge = checkBadges(p);
@@ -131,7 +132,7 @@ export function lektionScreen({ subject, lektion: g, go }) {
       h('div.merksatz', {}, h('small', {}, 'Merke dir'), h('p', {}, g.merke), canSpeak() && vorlesen(g.merke)),
       h('p.gewinn', {}, coin(), h('span', {}, '+ ', gewinn, ' Münzen')), erfolge.map((b) => h('p.gewinn.erfolg', {}, icon(b.ic), `Neuer Erfolg: ${b.name}`)),
       h('div.result-actions', {},
-        h('button.btn.go', { type: 'button', onclick: () => go(offen ? `#/spiel/${subject.id}/${welt.id}/${g.level}` : `#/welt/${subject.id}/${welt.id}`) }, `Jetzt üben: ${welt.name}`),
+        h('button.btn.go', { type: 'button', onclick: () => go(offen ? `#/spiel/${subject.id}/${welt.id}/${level}` : `#/welt/${subject.id}/${welt.id}`) }, offen ? `Level ${level} spielen` : `Jetzt üben: ${welt.name}`),
         naechste && h('button.btn', { type: 'button', onclick: () => go(`#/grund/${subject.id}/${naechste.id}`) }, 'Nächster Trick'),
         h('button.btn', { type: 'button', onclick: () => go(uebersicht) }, 'Zur Übersicht'))));
     panel.querySelector('h1').focus({ preventScroll: true });

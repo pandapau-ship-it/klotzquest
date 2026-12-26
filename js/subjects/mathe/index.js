@@ -42,7 +42,7 @@ const worlds = [
     ],
   },
   {
-    id: 'tafel', name: 'Tafel-Turm', topic: 'Hundertertafel und Tausenderfeld', theme: 'turm', titel: 'turm',
+    id: 'tafel', name: 'Tafel-Turm', topic: 'Hundertertafel und Tausenderfeld', kurz: 'Hundertertafel', theme: 'turm', titel: 'turm',
     about: 'Klettere durch die Hundertertafeln bis 1000.',
     intro: {
       text: ['Ein Feld nach unten: 10\u00a0mehr. Ein Feld nach oben: 10\u00a0weniger.', 'Ein Feld nach rechts: 1\u00a0mehr. Ein Feld nach links: 1\u00a0weniger.', 'Merke: Unten sind die größeren Zahlen!'],

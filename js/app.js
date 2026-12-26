@@ -40,21 +40,21 @@ function resolve() {
   if (name === 'test' && test) return { full: true, screen: () => testScreen({ ...ctx, subject, test }) };
   if (name === 'welt' && world) return { tab: '', screen: () => worldScreen({ ...ctx, subject, world }) };
   const lektion = subject.grund?.find((g) => g.id === b);
-  if (name === 'grund' && lektion) return { full: true, screen: () => lektionScreen({ ...ctx, subject, lektion }) };
-  if (name === 'grund' && subject.grund) return { tab: '', screen: () => grundScreen({ ...ctx, subject }) };
-  if (name === 'koennen') return { tab: '', screen: () => koennenScreen({ ...ctx, subject }) };
+  if (name === 'grund' && lektion) return { full: true, screen: () => lektionScreen({ ...ctx, subject, lektion, von: getWorld(subject, c) }) };
+  if (name === 'grund' && subject.grund) return { tab: 'grund', screen: () => grundScreen({ ...ctx, subject }) };
+  if (name === 'koennen') return { tab: 'erfolge', screen: () => koennenScreen({ ...ctx, subject }) };
   if (name === 'mega' && b === 'probe') return elternOffen() ? { full: true, screen: () => megaScreen({ ...ctx, subject, probe: true }) } : { tab: 'eltern', screen: () => parentsScreen(ctx) };
   if (name === 'mega' && megaRunden(p, subject)) return { full: true, screen: () => megaScreen({ ...ctx, subject }) };
   if (name === 'stadt' || name === 'mega') return { tab: '', screen: () => stadtScreen({ ...ctx, subject }) };
   if (name === 'tests') return { tab: 'tests', screen: () => testsScreen({ ...ctx, subject }) };
   if (name === 'figur') return { tab: 'figur', screen: () => avatarScreen({ ...ctx, teil: a }) };
-  if (name === 'erfolge') return { tab: 'erfolge', screen: () => badgesScreen(ctx) };
+  if (name === 'erfolge') return { tab: 'erfolge', screen: () => badgesScreen({ ...ctx, subject }) };
   if (name === 'eltern') return { tab: 'eltern', screen: () => parentsScreen(ctx) };
   if (name === 'fach') fach = subject;
   return { tab: '', screen: () => homeScreen({ ...ctx, subject: fach }) };
 }
 
-const MENU = [['', 'Welten', 'home'], ['tests', 'Tests', 'test'], ['figur', 'Figur', 'shirt'], ['erfolge', 'Erfolge', 'cup'], ['eltern', 'Eltern', 'chart']];
+const MENU = [['', 'Start', 'home'], ['grund', 'Tricks', 'bulb'], ['tests', 'Tests', 'test'], ['figur', 'Figur', 'shirt'], ['erfolge', 'Erfolge', 'cup']];
 const bar = h('header.topbar'), menu = h('nav.menu', { 'aria-label': 'Hauptmenü' });
 let tab = '', gezeigt = null; // zuletzt gezeigter Münzstand, damit neue Münzen sichtbar dazukommen
 
@@ -66,14 +66,14 @@ function frame() {
   bar.replaceChildren(h('a.marke', { href: '#/' }, 'KlotzQuest'),
     h('div.rechts', {}, h('a.pill', { href: '#/figur', 'aria-label': `${p.coins} Münzen, zum Shop` }, coin(), muenzen),
       h('button.iconbtn', { type: 'button', 'aria-label': s.sound ? 'Ton ausschalten' : 'Ton einschalten', onclick: () => ((s.sound = !s.sound), store.save(), frame()) }, icon(s.sound ? 'sound' : 'mute')),
-      h('button.pill', { type: 'button', 'aria-label': `Spieler: ${p.name}, wechseln`, onclick: players }, icon('users'), h('b', {}, p.name))));
+      h('button.pill', { type: 'button', 'aria-label': `Spieler: ${p.name}, wechseln oder zum Elternbereich`, onclick: players }, icon('users'), h('b', {}, p.name))));
   if (gezeigt?.p === p && gezeigt.coins !== p.coins) zaehlstand(muenzen, gezeigt.coins), zaehle(muenzen, p.coins, { ms: 900 }), puls(muenzen.parentElement);
   gezeigt = { p, coins: p.coins };
   menu.replaceChildren(...MENU.map(([id, name, ic]) => h('a', { href: `#/${id}`, 'aria-current': id === tab ? 'page' : null }, icon(ic), h('span', {}, name))));
 }
 
 function players() {
-  const d = dialog({ title: 'Wer spielt?', body: h('div.spieler', {}, store.profiles().map((x) => h('button.btn', { type: 'button', class: x === store.profile() ? 'go' : '', onclick: () => (store.setActive(x.id), d.close(), go('#/', true)) }, x.name)), h('button.btn', { type: 'button', onclick: () => (d.close(), go('#/neu')) }, 'Neuer Spieler')), actions: [{ label: 'Schließen' }] });
+  const d = dialog({ title: 'Wer spielt?', body: h('div.spieler', {}, store.profiles().map((x) => h('button.btn', { type: 'button', class: x === store.profile() ? 'go' : '', onclick: () => (store.setActive(x.id), d.close(), go('#/', true)) }, x.name)), h('button.btn', { type: 'button', onclick: () => (d.close(), go('#/neu')) }, 'Neuer Spieler'), h('button.btn.fuer-eltern', { type: 'button', onclick: () => (d.close(), go('#/eltern')) }, icon('chart'), h('span', {}, h('b', {}, 'Für Eltern'), h('small', {}, 'Ergebnisse und Einstellungen')))), actions: [{ label: 'Schließen' }] });
 }
 
 function render() {

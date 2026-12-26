@@ -19,7 +19,7 @@ const strahl = (n, base, extra = {}) => {
 
 export const grund = [
   {
-    id: 'plaetze', name: 'Jede Ziffer hat ihren Platz', zeichen: 'H Z E', welt: 'stellen', level: 2, tags: ['stellenVertauscht', 'nullStelle'],
+    id: 'plaetze', bild: 2, name: 'Jede Ziffer hat ihren Platz', zeichen: 'H Z E', welt: 'stellen', level: 2, tags: ['stellenVertauscht', 'nullStelle'],
     merke: 'Vorne die Hunderter, in der Mitte die Zehner, hinten die Einer.',
     schritte: [
       { text: 'Das ist die 347. Sie hat drei Ziffern: 3, 4 und 7. Jede Ziffer hat ihren festen Platz.', view: ziffern(347) },
@@ -106,7 +106,7 @@ export const grund = [
     },
   },
   {
-    id: 'tafel', name: 'Wege auf der Hundertertafel', zeichen: '▾ +10', welt: 'tafel', level: 2, tags: ['tafelRichtung'],
+    id: 'tafel', bild: 1, name: 'Wege auf der Hundertertafel', zeichen: '▾ +10', welt: 'tafel', level: 2, tags: ['tafelRichtung'],
     merke: 'Nach unten 10 mehr, nach oben 10 weniger. Nach rechts 1 mehr, nach links 1 weniger.',
     schritte: [
       { text: 'Ein Feld nach rechts ist 1 mehr. Ein Feld nach links ist 1 weniger.', view: { v: 'tafel', cells: [{ r: 0, c: 0, n: 344 }, { r: 0, c: 1, n: 345 }, { r: 0, c: 2, n: 346 }] } },
@@ -117,7 +117,7 @@ export const grund = [
       : wahl(`Du gehst ein Feld ${wo}. Was passiert?`, { v: 'gross', text: { unten: '▼', oben: '▲', rechts: '▶', links: '◀' }[wo.slice(5)] }, ['1 mehr', '1 weniger', '10 mehr', '10 weniger'], was, 'Unten stehen die größeren Zahlen.', `Ein Feld ${wo} ist ${was}.`))),
   },
   {
-    id: 'schau', name: 'Runden: Auf welche Ziffer schaue ich?', zeichen: '34[7]', welt: 'zehner', level: 2, tags: ['rundenStelle'],
+    id: 'schau', bild: 2, name: 'Runden: Auf welche Ziffer schaue ich?', zeichen: '34[7]', welt: 'zehner', auch: ['hunderter'], level: 2, tags: ['rundenStelle'],
     merke: 'Zehner runden: Schau auf die Einer. Hunderter runden: Schau auf die Zehner. Immer eine Stelle weiter hinten.',
     schritte: [
       { text: 'Du rundest auf Zehner? Dann schau auf die Einer. Hier ist das die 7.', view: ziffern(347, { namen: true, an: 'E' }) },
@@ -130,7 +130,7 @@ export const grund = [
     }),
   },
   {
-    id: 'aufab', name: 'Runden: Rauf oder runter?', zeichen: '4 ▾  5 ▴', welt: 'zehner', level: 3, tags: ['runden5', 'rundenRichtung'],
+    id: 'aufab', name: 'Runden: Rauf oder runter?', zeichen: '4 ▾  5 ▴', welt: 'zehner', auch: ['hunderter'], level: 3, tags: ['runden5', 'rundenRichtung'],
     merke: 'Bei 0, 1, 2, 3, 4 rundest du ab. Bei 5, 6, 7, 8, 9 rundest du auf.',
     schritte: [
       { text: 'Bei 0, 1, 2, 3 und 4 rundest du ab. Bei 5, 6, 7, 8 und 9 rundest du auf.', view: { v: 'aufab' } },

@@ -86,6 +86,17 @@ export function daysUntil(dateStr, now = Date.now()) {
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
 }
 
+/** Die Tricks (Grundprinzipien), die in einer Welt helfen. */
+export const tricksFuer = (subject, worldId) => (subject.grund ?? []).filter((g) => g.welt === worldId || g.auch?.includes(worldId));
+
+/** Der eine nächste Schritt fürs Kind, überall derselbe: erst was wackelt, dann Neues, zuletzt fehlende Sterne. */
+export function naechsterSchritt(profile, subject) {
+  const [t] = koennen(profile, subject).tipps;
+  if (t) return { world: t.world, level: t.level, trick: t.trick, trickNeu: !!t.trick && !profile.grund[`${subject.id}/${t.trick.id}`], status: t.status };
+  const n = nextLevel(profile, subject);
+  return n && { world: n.world, level: n.level, trick: null, trickNeu: false, status: 'sitzt' };
+}
+
 // Was klappt, was kommt als Nächstes? Für das Kind: höchstens zwei Tipps, jeder mit Level und passendem Grundprinzip.
 export function koennen(profile, subject) {
   const stats = topicStats(profile, subject), runden = profile.sessions.filter((s) => s.subject === subject.id && s.items);
@@ -97,7 +108,7 @@ export function koennen(profile, subject) {
     const zahl = {};
     for (const i of letzte.slice(-20)) if (i.tag && subject.fehler[i.tag]) zahl[i.tag] = (zahl[i.tag] ?? 0) + 1;
     const [tag] = Object.entries(zahl).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1])[0] ?? [null];
-    const lektionen = (subject.grund ?? []).filter((g) => (tag && g.tags.includes(tag)) || g.welt === world.id);
+    const lektionen = (subject.grund ?? []).filter((g) => (tag && g.tags.includes(tag)) || tricksFuer(subject, world.id).includes(g));
     const trick = lektionen.find((g) => tag && g.tags.includes(tag)) ?? lektionen.find((g) => !profile.grund[`${subject.id}/${g.id}`]) ?? lektionen[0] ?? null;
     // Level zum Üben: das schwächste, das schon offen ist
     const sterne = world.levels.map((_, l) => profile.levels[`${subject.id}/${world.id}/${l + 1}`]?.stars ?? 0);

@@ -6,14 +6,13 @@ import { makeWahl } from '../ui/wahl.js';
 import { play as snd } from '../sound.js';
 import * as fx from '../effekte.js';
 import { subjects } from '../subjects/index.js';
-import { nextLevel, streak, daysUntil, dayKey } from '../stats.js';
+import { naechsterSchritt, tricksFuer, streak, daysUntil } from '../stats.js';
 import { LEVEL_SIZE, MIX_SIZE } from '../rounds.js';
 import { testRuns } from './test.js';
-import { introDialog } from './play.js';
-import { geschafft } from './grund.js';
+import { geschafft, grundKey } from './grund.js';
 import { stadtBanner } from './stadt.js';
 import { masterLevel, gehoertMeister, pruefeMaster, istMaster } from '../master.js';
-import { koennenZeile } from './koennen.js';
+import { koennenBlock } from './koennen.js';
 import { SPIELE } from './bonus.js';
 import { BADGES, checkBadges } from '../badges.js';
 import { SKINS, COLORS, HOSENFARBEN, HAARE, WAREN } from '../items.js';
@@ -29,30 +28,28 @@ const worldStars = (p, s, w) => w.levels.reduce((sum, _, i) => sum + (p.levels[`
 export function homeScreen({ subject, go }) {
   const p = store.profile();
   pruefeMaster(p);
-  const next = nextLevel(p, subject), stadt = stadtBanner(p, subject, go), rang = masterLevel(p);
-  const heute = p.sessions.filter((s) => dayKey(s.start) === dayKey(Date.now())).reduce((n, s) => n + s.total, 0);
+  const next = naechsterSchritt(p, subject), stadt = stadtBanner(p, subject, go), rang = masterLevel(p);
   const tage = daysUntil(store.get().settings.examDate);
-  const serie = streak(p);
+  const serie = streak(p), n = subject.grund ? geschafft(p, subject) : 0;
   const figur = h('div.hero-figur');
   const hatFehler = p.mistakes.filter((m) => m.subject === subject.id).length;
+  const spielen = (nr) => h('button.btn.go.gross', { type: 'button', onclick: () => go(`#/spiel/${subject.id}/${next.world.id}/${next.level}`) }, nr && h('span.schrittnr', {}, nr), icon('play'), `Level ${next.level} spielen`);
+  const trick = (cls, nr, text) => h('button.btn', { type: 'button', class: cls, onclick: () => go(`#/grund/${subject.id}/${next.trick.id}/${next.world.id}`) }, nr && h('span.schrittnr', {}, nr), icon('bulb'), text);
   return {
-    el: h('main.page', {},
+    el: h('main.page.start', {},
       h('div.hello', {}, h('h1', {}, `Hallo ${p.name}!`), h('div.chips', {},
         rang > 0 && h('span.chip.master', {}, icon('cup'), `${istMaster(p, subject) ? `${subject.name}-Master` : 'Master'}, Level ${rang}`),
-        tage !== null && tage >= 0 && h('span.chip.wichtig', {}, icon('test'), tage === 0 ? 'Heute ist die Arbeit!' : tage === 1 ? 'Morgen ist die Arbeit' : `Noch ${tage} Tage bis zur Arbeit`),
         serie > 1 && h('span.chip', {}, icon('flame'), `${serie} Tage in Folge`),
-        h('span.chip', {}, icon('check'), heute ? `Heute ${heute} Aufgaben` : 'Heute noch nichts gespielt'))),
-      stadt.el,
-      next && h('section.hero', {}, cover(next.world.theme, true), figur, h('div.hero-text', {}, h('small', {}, p.sessions.length ? 'Weiter geht’s' : 'Dein erstes Abenteuer'), h('h2', {}, next.world.name), h('p', {}, `Level ${next.level}: ${next.world.levels[next.level - 1].name}`),
-        h('button.btn.go.gross', { type: 'button', onclick: () => go(`#/spiel/${subject.id}/${next.world.id}/${next.level}`) }, icon('play'), 'Spielen'))),
-      koennenZeile(p, subject, go),
-      h('div.faecher', { role: 'tablist', 'aria-label': 'Fächer' }, subjects.map((s) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(s === subject), onclick: () => go(`#/fach/${s.id}`) }, h('b', {}, s.name), h('small', {}, s.about))), h('span.bald', {}, 'Weitere Fächer folgen')),
+        tage !== null && tage >= 0 && h('span.chip.wichtig', {}, icon('test'), tage === 0 ? 'Heute ist die Arbeit!' : tage === 1 ? 'Morgen ist die Arbeit' : `Noch ${tage} Tage bis zur Arbeit`))),
+      // Eine einzige Empfehlung: erst der Trick, falls noch neu, dann das Level.
+      next && h('section.hero', {}, cover(next.world.theme, true), figur, h('div.hero-text', {}, h('small', {}, p.sessions.length ? 'Dein nächster Schritt' : 'Dein erstes Abenteuer'), h('h2', {}, next.world.kurz ?? next.world.topic), h('p', {}, `${next.world.name}: ${next.world.levels[next.level - 1].name}`),
+        next.trickNeu ? [trick('gelb gross', '1', 'Trick ansehen'), spielen('2')] : [spielen(), next.trick && trick('', null, 'Trick nochmal ansehen')])),
+      koennenBlock(p, subject, go),
+      subjects.length > 1 && h('div.faecher', { role: 'tablist', 'aria-label': 'Fächer' }, subjects.map((s) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(s === subject), onclick: () => go(`#/fach/${s.id}`) }, h('b', {}, s.name), h('small', {}, s.about)))),
       subject.grund && h('button.banner.grundlagen', { type: 'button', onclick: () => go(`#/grund/${subject.id}`) }, h('span.banner-ic', {}, icon('bulb')),
-        h('div', {}, h('b', {}, 'Grundprinzipien'), h('span', {}, 'Erst den Trick verstehen, dann losspielen.')), h('span.tile-stars', {}, icon('check'), `${geschafft(p, subject)} / ${subject.grund.length}`)),
-      h('div.grid', {}, subject.worlds.map((w) => h('button.tile', { type: 'button', onclick: () => go(`#/welt/${subject.id}/${w.id}`) }, cover(w.theme), h('b', {}, w.name), h('span', {}, w.topic), h('span.tile-stars', {}, icon('star', 'on'), `${worldStars(p, subject, w)} / ${w.levels.length * 3}`)))),
-      h('div.zwei', {},
-        h('button.banner', { type: 'button', onclick: () => go(`#/mix/${subject.id}`) }, cover('arena'), h('div', {}, h('b', {}, 'Kniffel-Runde'), h('span', {}, hatFehler ? 'Hol dir Aufgaben zurück, die noch wackeln.' : `${MIX_SIZE} gemischte Aufgaben aus allen Welten.`))),
-        h('button.banner.tests', { type: 'button', onclick: () => go(`#/tests/${subject.id}`) }, h('span.banner-ic', {}, icon('test')), h('div', {}, h('b', {}, 'Tests'), h('span', {}, `${subject.tests.length} Tests wie in der Schule.`))))),
+        h('div', {}, h('b', {}, `Die ${subject.grund.length} Tricks`), h('span', {}, 'So funktionieren die Aufgaben.')), h('span.tile-stars', {}, icon('check'), `${n} von ${subject.grund.length}`)),
+      h('section', {}, h('div.welten-titel', {}, h('h2', {}, 'Welten und deine Stadt'), h('p.muted', {}, 'Jede fertige Welt baut einen Stadtteil.')), stadt.el, h('div.grid', {}, subject.worlds.map((w) => h('button.tile', { type: 'button', onclick: () => go(`#/welt/${subject.id}/${w.id}`) }, cover(w.theme), h('b', {}, w.kurz ?? w.topic), h('span', {}, w.name), h('span.tile-stars', {}, icon('star', 'on'), `${worldStars(p, subject, w)} / ${w.levels.length * 3}`))))),
+      h('button.banner', { type: 'button', onclick: () => go(`#/mix/${subject.id}`) }, cover('arena'), h('div', {}, h('b', {}, 'Kniffel-Runde'), h('span', {}, hatFehler ? 'Hol dir Aufgaben zurück, die noch wackeln.' : `${MIX_SIZE} gemischte Aufgaben aus allen Welten.`)))),
     // Die eigene Figur mitten im nächsten Level. Der Text liegt links, auf schmalen Geräten unten.
     async ready() {
       stadt.zeichne();
@@ -61,7 +58,7 @@ export function homeScreen({ subject, go }) {
       wahl.el.inert = true;
       figur.append(wahl.el);
       figur.classList.add('laedt');
-      await vorschau(next.world.levels[next.level - 1].spiel, figur, p.avatar, next.world.theme, { n: 3, wahl, rand: schmal ? [10, figur.clientHeight * 0.48, 0] : [14, 14, figur.clientWidth * 0.36] });
+      await vorschau(next.world.levels[next.level - 1].spiel, figur, p.avatar, next.world.theme, { n: 3, wahl, rand: schmal ? [10, figur.parentElement.querySelector('.hero-text').offsetHeight - 6, 0] : [14, 14, figur.clientWidth * 0.36] });
       figur.classList.remove('laedt');
     },
   };
@@ -70,11 +67,13 @@ export function homeScreen({ subject, go }) {
 export function worldScreen({ subject, world, go }) {
   const p = store.profile();
   const runden = store.bonusRounds(p, subject, world), fertig = store.worldDone(p, subject, world), rekorde = Object.values(SPIELE).map((s) => s.rekord(p.bonus[`${subject.id}/${world.id}`]) && `${s.name}, ${s.rekord(p.bonus[`${subject.id}/${world.id}`])}`).filter(Boolean).join('. ');
-  const st = world.levels.map((_, i) => p.levels[`${subject.id}/${world.id}/${i + 1}`]);
+  const st = world.levels.map((_, i) => p.levels[`${subject.id}/${world.id}/${i + 1}`]), tricks = tricksFuer(subject, world.id);
   return {
     el: h('main.page', {},
-      h('button.zurueck', { type: 'button', onclick: () => go('#/') }, icon('back'), 'Alle Welten'),
-      h('section.welt', {}, cover(world.theme, true), h('div', {}, h('h1', {}, world.name), h('p', {}, world.about), h('button.btn', { type: 'button', onclick: () => introDialog(world) }, icon('bulb'), 'So geht’s'))),
+      h('button.zurueck', { type: 'button', onclick: () => go('#/') }, icon('back'), 'Start'),
+      h('section.welt', {}, cover(world.theme, true), h('div', {}, h('h1', {}, world.topic), h('p', {}, h('b', {}, world.name), `. ${world.about}`))),
+      tricks.length > 0 && h('section.vorher', {}, h('h2', {}, tricks.length > 1 ? 'Zuerst die Tricks' : 'Zuerst der Trick'), h('div', {}, tricks.map((g) => h('button.level.trick', { type: 'button', onclick: () => go(`#/grund/${subject.id}/${g.id}/${world.id}`) }, h('span.zeichen', { 'aria-hidden': 'true' }, g.zeichen), h('span.level-text', {}, h('b', {}, g.name), h('small', {}, p.grund[grundKey(subject, g)] ? 'Verstanden. Du kannst ihn jederzeit nochmal ansehen.' : 'Etwa zwei Minuten')), p.grund[grundKey(subject, g)] ? h('span.haken', { role: 'img', 'aria-label': 'Verstanden' }, icon('check')) : h('span.playbtn', {}, icon('play')))))),
+      tricks.length > 0 && h('h2', {}, 'Dann losspielen'),
       h('ol.levels', {}, world.levels.map((l, i) => {
         const offen = i === 0 || st[i - 1]?.stars > 0 || st[i];
         return h('li', {}, h('button.level', { type: 'button', disabled: !offen, onclick: () => go(`#/spiel/${subject.id}/${world.id}/${i + 1}`) },
@@ -203,10 +202,10 @@ export function avatarScreen({ refresh, teil }) {
   } };
 }
 
-export function badgesScreen() {
+export function badgesScreen({ subject, go }) {
   const p = store.profile();
   const n = BADGES.filter((b) => p.badges[b.id]).length;
-  return { el: h('main.page', {}, h('h1', {}, 'Erfolge'), h('p.lead', {}, `${n} von ${BADGES.length} gesammelt`), h('ul.badges', {}, BADGES.map((b) => h('li', { class: p.badges[b.id] ? 'da' : '', style: { '--c': b.color } }, h('span', {}, icon(p.badges[b.id] ? b.ic : 'lock')), h('div', {}, h('b', {}, b.name), h('small', {}, b.text)))))) };
+  return { el: h('main.page', {}, h('h1', {}, 'Erfolge'), koennenBlock(p, subject, go), h('div.hello', {}, h('h2', {}, 'Abzeichen'), h('span.chip', {}, icon('cup'), `${n} von ${BADGES.length} gesammelt`)), h('ul.badges', {}, BADGES.map((b) => h('li', { class: p.badges[b.id] ? 'da' : '', style: { '--c': b.color } }, h('span', {}, icon(p.badges[b.id] ? b.ic : 'lock')), h('div', {}, h('b', {}, b.name), h('small', {}, b.text)))))) };
 }
 
 export function welcomeScreen({ go, first }) {

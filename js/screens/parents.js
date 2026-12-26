@@ -17,7 +17,7 @@ const titel = (s) => {
   const f = getSubject(s.subject);
   if (s.kind === 'test') return f?.tests.find((t) => t.id === s.test)?.name ?? 'Test';
   if (s.kind === 'mix') return 'Kniffel-Runde';
-  if (s.kind === 'grund') return `Grundprinzip: ${f?.grund?.find((g) => g.id === s.grund)?.name ?? ''}`;
+  if (s.kind === 'grund') return `Trick: ${f?.grund?.find((g) => g.id === s.grund)?.name ?? ''}`;
   const w = getWorld(f, s.world);
   return w ? `${w.topic}, Level ${s.level}` : 'Runde';
 };

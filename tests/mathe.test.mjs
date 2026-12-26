@@ -9,7 +9,7 @@ import { buildLevel, buildTest, buildMix, isCorrect, LEVEL_SIZE } from '../js/ro
 import { auswahl } from '../js/subjects/mathe/auswahl.js';
 import { MODES } from '../js/scenes.js';
 import { makeRng } from '../js/rng.js';
-import { koennen } from '../js/stats.js';
+import { koennen, naechsterSchritt, tricksFuer } from '../js/stats.js';
 
 const slotIds = (x) => (x && typeof x === 'object' ? ('s' in x ? [x.s] : Object.values(x).flatMap(slotIds)) : []);
 const each = (fn) => {
@@ -186,4 +186,26 @@ test('Mein Können empfiehlt das Schwächste zuerst und passt den Trick an den F
   assert.equal(k.themen[0].status, 'sitzt');
   runde8('zehner', 8);
   assert.ok(koennen(p, mathe).themen[4].besser);
+});
+
+test('Es gibt genau einen nächsten Schritt, und er passt zu Mein Können', () => {
+  const p = { levels: {}, grund: {}, sessions: [] }, items = (w, ok, n = 10) => Array.from({ length: n }, (_, i) => ({ w, ok: i < ok ? 1 : 0, tag: null }));
+  assert.equal(naechsterSchritt(p, mathe).world.id, 'nachbarn');
+  assert.equal(naechsterSchritt(p, mathe).trickNeu, true);
+  p.levels['mathe/tafel/1'] = { stars: 1, best: 5, plays: 1 };
+  p.sessions.push({ subject: 'mathe', kind: 'level', items: [...items('nachbarn', 10), ...items('tafel', 5)] });
+  const s = naechsterSchritt(p, mathe);
+  assert.deepEqual([s.world.id, s.level, s.trick.id], ['tafel', 2, 'tafel']);
+  assert.equal(s.world.id, koennen(p, mathe).tipps[0].world.id);
+  p.grund['mathe/tafel'] = { n: 1 };
+  assert.equal(naechsterSchritt(p, mathe).trickNeu, false);
+  // Wenn alle Themen sitzen, fehlen nur noch Sterne
+  p.sessions.push({ subject: 'mathe', kind: 'level', items: mathe.worlds.flatMap((w) => items(w.id, 30, 30)) });
+  assert.ok(naechsterSchritt(p, mathe).world);
+  for (const w of mathe.worlds) for (let i = 1; i <= 4; i++) p.levels[`mathe/${w.id}/${i}`] = { stars: 3, best: 8, plays: 1 };
+  assert.equal(naechsterSchritt(p, mathe), null);
+});
+
+test('Zu jeder Welt gehört mindestens ein Trick', () => {
+  for (const w of mathe.worlds) assert.ok(tricksFuer(mathe, w.id).length, w.id);
 });
