@@ -1,0 +1,37 @@
+// Kurze Töne aus dem Synthesizer des Browsers, dazu Vorlesen mit der Gerätestimme.
+import * as store from './store.js';
+let ctx;
+const on = () => store.get()?.settings.sound;
+function tone(freq, at, dur, type = 'square', vol = 0.05) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(t);
+  o.stop(t + dur);
+}
+const SOUNDS = {
+  tap: () => tone(520, 0, 0.05, 'triangle', 0.05),
+  good: () => [660, 880, 1175].forEach((f, i) => tone(f, i * 0.08, 0.16)),
+  bad: () => [240, 190].forEach((f, i) => tone(f, i * 0.12, 0.2, 'triangle', 0.09)),
+  win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.24)),
+  buy: () => [988, 1319].forEach((f, i) => tone(f, i * 0.09, 0.25)),
+};
+export function play(name) {
+  if (!on()) return;
+  try {
+    ctx ??= new AudioContext();
+    ctx.resume();
+    SOUNDS[name]();
+  } catch { /* kein Ton verfügbar */ }
+}
+export const canSpeak = () => 'speechSynthesis' in globalThis;
+export function speak(text) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'de-DE';
+  u.rate = 0.9;
+  speechSynthesis.speak(u);
+}

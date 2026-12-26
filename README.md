@@ -1,0 +1,35 @@
+# KlotzQuest
+
+Lern-App im Block-Stil für die Grundschule. Erstes Fach: Mathe im Zahlenraum bis 1000 (3. Klasse).
+Sechs Welten mit je vier Levels, fünf Tests, eine gemischte Kniffel-Runde und ein Elternbereich mit Verlauf.
+
+Die App ist eine reine Web-App ohne Server und ohne Datenbank. Der Lernstand liegt nur auf dem Gerät und lässt sich im Elternbereich als Datei sichern. Nach dem ersten Öffnen läuft sie auch offline.
+
+## Aufbau
+
+| Ort | Inhalt |
+|---|---|
+| `js/subjects/` | Fächer. `index.js` meldet sie an, `mathe/` enthält Welten, Aufgaben-Generatoren und Fehler-Erkennung |
+| `js/rounds.js` | Stellt Level, Tests und die Kniffel-Runde zusammen |
+| `js/stats.js` | Auswertungen für Kinder- und Elternansicht |
+| `js/store.js` | Speichern, Sichern, Zurückholen |
+| `js/stage.js` | 3D-Figur und Welten (three.js) |
+| `js/ui/`, `js/screens/` | Aufgabenkarte, Anschauungen, Bildschirme |
+
+## Neues Fach hinzufügen
+
+1. `js/subjects/deutsch/index.js` anlegen, mit derselben Form wie `mathe/index.js`: `id`, `name`, `about`, `worlds`, `tests`, `diagnose`, `fehler`.
+2. In `js/subjects/index.js` in die Liste `subjects` eintragen. Start, Tests und Elternbereich zeigen es dann von selbst.
+3. Aufgaben nutzen die Eingaben `slots` (Zahlenfeld), `choice` (Auswahl) oder `line` (Zahlenstrahl). Neue Anschauungen kommen in `js/ui/views.js`. Für Wörter zum Eintippen braucht `js/ui/task.js` noch eine Buchstaben-Eingabe.
+
+## Entwickeln
+
+```
+npm start     # http://localhost:8080
+npm test      # Aufgaben, Speicher und Offline-Liste prüfen
+npm run sw    # nach jeder Änderung: Offline-Liste neu schreiben, sonst sehen Geräte die alte Version
+```
+
+Titelbilder: `tools/bilder.html`. three.js neu bündeln: `npx esbuild tools/three-entry.js --bundle --minify --format=esm --outfile=vendor/three.js`.
+
+Eigene Grafiken. KlotzQuest gehört nicht zu Roblox und steht nicht damit in Verbindung. three.js (MIT) und Montserrat (OFL), Lizenzen in `vendor/`.

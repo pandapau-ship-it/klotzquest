@@ -1,0 +1,136 @@
+// Start, Welt, Tests, Figur und Erfolge
+import { h, icon, coin, stars, toast, dialog } from '../ui/dom.js';
+import { stage } from '../stage.js';
+import { play as snd } from '../sound.js';
+import { subjects } from '../subjects/index.js';
+import { nextLevel, streak, daysUntil, dayKey } from '../stats.js';
+import { LEVEL_SIZE, MIX_SIZE } from '../rounds.js';
+import { testRuns } from './test.js';
+import { introDialog } from './play.js';
+import { BADGES, checkBadges } from '../badges.js';
+import { SKINS, COLORS, HATS, PETS } from '../items.js';
+import * as store from '../store.js';
+
+export const cover = (theme, eager) => h('img.cover', { src: `assets/${theme}.webp`, alt: '', width: 640, height: 360, loading: eager ? 'eager' : 'lazy' });
+const worldStars = (p, s, w) => w.levels.reduce((sum, _, i) => sum + (p.levels[`${s.id}/${w.id}/${i + 1}`]?.stars ?? 0), 0);
+
+export function homeScreen({ subject, go }) {
+  const p = store.profile();
+  const next = nextLevel(p, subject);
+  const heute = p.sessions.filter((s) => dayKey(s.start) === dayKey(Date.now())).reduce((n, s) => n + s.total, 0);
+  const tage = daysUntil(store.get().settings.examDate);
+  const serie = streak(p);
+  const figur = h('div.hero-figur');
+  const hatFehler = p.mistakes.filter((m) => m.subject === subject.id).length;
+  return {
+    el: h('main.page', {},
+      h('div.hello', {}, h('h1', {}, `Hallo ${p.name}!`), h('div.chips', {},
+        tage !== null && tage >= 0 && h('span.chip.wichtig', {}, icon('test'), tage === 0 ? 'Heute ist die Arbeit!' : tage === 1 ? 'Morgen ist die Arbeit' : `Noch ${tage} Tage bis zur Arbeit`),
+        serie > 1 && h('span.chip', {}, icon('flame'), `${serie} Tage in Folge`),
+        h('span.chip', {}, icon('check'), heute ? `Heute ${heute} Aufgaben` : 'Heute noch nichts gespielt'))),
+      next && h('section.hero', {}, cover(next.world.theme, true), figur, h('div.hero-text', {}, h('small', {}, p.sessions.length ? 'Weiter geht’s' : 'Dein erstes Abenteuer'), h('h2', {}, next.world.name), h('p', {}, `Level ${next.level}: ${next.world.levels[next.level - 1].name}`),
+        h('button.btn.go.gross', { type: 'button', onclick: () => go(`#/spiel/${subject.id}/${next.world.id}/${next.level}`) }, icon('play'), 'Spielen'))),
+      h('div.faecher', { role: 'tablist', 'aria-label': 'Fächer' }, subjects.map((s) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(s === subject), onclick: () => go(`#/fach/${s.id}`) }, h('b', {}, s.name), h('small', {}, s.about))), h('span.bald', {}, 'Weitere Fächer folgen')),
+      h('div.grid', {}, subject.worlds.map((w) => h('button.tile', { type: 'button', onclick: () => go(`#/welt/${subject.id}/${w.id}`) }, cover(w.theme), h('b', {}, w.name), h('span', {}, w.topic), h('span.tile-stars', {}, icon('star', 'on'), `${worldStars(p, subject, w)} / ${w.levels.length * 3}`)))),
+      h('div.zwei', {},
+        h('button.banner', { type: 'button', onclick: () => go(`#/mix/${subject.id}`) }, cover('arena'), h('div', {}, h('b', {}, 'Kniffel-Runde'), h('span', {}, hatFehler ? 'Hol dir Aufgaben zurück, die noch wackeln.' : `${MIX_SIZE} gemischte Aufgaben aus allen Welten.`))),
+        h('button.banner.tests', { type: 'button', onclick: () => go(`#/tests/${subject.id}`) }, h('span.banner-ic', {}, icon('test')), h('div', {}, h('b', {}, 'Tests'), h('span', {}, `${subject.tests.length} Tests wie in der Schule.`))))),
+    ready() { if (next) stage.hero(figur, p.avatar, next.world.theme); },
+  };
+}
+
+export function worldScreen({ subject, world, go }) {
+  const p = store.profile();
+  const st = world.levels.map((_, i) => p.levels[`${subject.id}/${world.id}/${i + 1}`]);
+  return {
+    el: h('main.page', {},
+      h('button.zurueck', { type: 'button', onclick: () => go('#/') }, icon('back'), 'Alle Welten'),
+      h('section.welt', {}, cover(world.theme, true), h('div', {}, h('h1', {}, world.name), h('p', {}, world.about), h('button.btn', { type: 'button', onclick: () => introDialog(world) }, icon('bulb'), 'So geht’s'))),
+      h('ol.levels', {}, world.levels.map((l, i) => {
+        const offen = i === 0 || st[i - 1]?.stars > 0 || st[i];
+        return h('li', {}, h('button.level', { type: 'button', disabled: !offen, onclick: () => go(`#/spiel/${subject.id}/${world.id}/${i + 1}`) },
+          h('span.nr', {}, offen ? i + 1 : icon('lock')), h('span.level-text', {}, h('b', {}, l.name), h('small', {}, !offen ? `Hol zuerst einen Stern in Level ${i}` : st[i] ? `Bestes Ergebnis: ${st[i].best} von ${LEVEL_SIZE}` : `${LEVEL_SIZE} Aufgaben`)), stars(st[i]?.stars ?? 0), offen && h('span.playbtn', {}, icon('play'))));
+      }))),
+  };
+}
+
+export function testsScreen({ subject, go }) {
+  const p = store.profile();
+  const run = p.running?.subject === subject.id ? p.running : null;
+  const start = (t) => {
+    if (run && run.test !== t.id) {
+      const alt = subject.tests.find((x) => x.id === run.test);
+      dialog({ title: 'Anderer Test läuft noch', body: h('p', {}, `„${alt.name}“ ist noch nicht abgegeben. Wenn du einen neuen Test startest, gehen diese Antworten verloren.`), actions: [{ label: `${alt.name} fortsetzen`, cls: 'go', run: () => go(`#/test/${subject.id}/${alt.id}`) }, { label: 'Neu starten', run: () => ((p.running = null), store.save(), go(`#/test/${subject.id}/${t.id}`)) }] });
+    } else go(`#/test/${subject.id}/${t.id}`);
+  };
+  return {
+    el: h('main.page', {}, h('h1', {}, 'Tests'), h('p.lead', {}, 'Jeder Test hat 20 Aufgaben aus allen Themen. Ohne Tipps und ohne Zeitdruck. Dein Ergebnis siehst du am Ende.'),
+      h('ol.levels', {}, subject.tests.map((t) => {
+        const runs = testRuns(p, subject, t), best = runs.length ? Math.max(...runs.map((r) => r.score)) : null, laeuft = run?.test === t.id;
+        return h('li', {}, h('button.level', { type: 'button', onclick: () => start(t) }, h('span.nr', {}, t.id), h('span.level-text', {}, h('b', {}, t.name), h('small', {}, laeuft ? 'Angefangen, mach einfach weiter' : t.about)),
+          h('span.stufe', { role: 'img', 'aria-label': `Schwierigkeit ${t.stufe} von 3` }, [1, 2, 3].map((i) => h('i', { class: i <= t.stufe ? 'an' : '' }))), h('span.best', {}, best === null ? 'Neu' : `${best} / 20`), h('span.playbtn', {}, icon('play'))));
+      }))),
+  };
+}
+
+export function avatarScreen({ refresh }) {
+  const p = store.profile();
+  const box = h('div.avatar-box'), shop = h('div.shop');
+  let view, tab = 'hat';
+  const set = (k, v) => ((p.avatar[k] = v), store.save(), view.update(p.avatar), snd('tap'), draw());
+  const buy = (kind, it) => {
+    const key = `${kind}:${it.id}`;
+    if (it.price === 0 || p.owned.includes(key)) return set(kind, it.id);
+    if (p.coins < it.price) return toast(`Dir fehlen noch ${it.price - p.coins} Münzen.`, 'lock');
+    p.coins -= it.price;
+    p.owned.push(key);
+    checkBadges(p);
+    set(kind, it.id);
+    snd('buy');
+    refresh();
+  };
+  const farben = (k, map, name) => h('fieldset.farben', {}, h('legend', {}, name), Object.entries(map).map(([id, c]) => h('button', { type: 'button', style: { '--c': c }, 'aria-label': `${name}: ${id}`, 'aria-pressed': String(p.avatar[k] === id), onclick: () => set(k, id) })));
+  const waren = (kind, list) => h('div.waren', {}, list.map((it) => {
+    const hat = it.price === 0 || p.owned.includes(`${kind}:${it.id}`), an = p.avatar[kind] === it.id;
+    return h('button.ware', { type: 'button', 'aria-pressed': String(an), class: !hat && p.coins < it.price ? 'teuer' : '', onclick: () => buy(kind, it) }, h('b', {}, it.name), h('span', {}, an ? 'Angezogen' : hat ? 'Gehört dir' : [coin(), it.price]));
+  }));
+  const TABS = { hat: ['Hüte', () => waren('hat', HATS)], pet: ['Tiere', () => waren('pet', PETS)], farbe: ['Farben', () => [farben('shirt', COLORS, 'Shirt'), farben('pants', COLORS, 'Hose'), farben('skin', SKINS, 'Haut')]] };
+  function draw() {
+    shop.replaceChildren(h('div.tabs', { role: 'tablist' }, Object.entries(TABS).map(([k, [name]]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === tab), onclick: () => ((tab = k), draw()) }, name))), ...[TABS[tab][1]()].flat());
+  }
+  draw();
+  return { el: h('main.page.avatar', {}, h('h1', {}, 'Deine Figur'), h('div.avatar-grid', {}, box, shop)), ready() { view = stage.avatar(box, p.avatar); } };
+}
+
+export function badgesScreen() {
+  const p = store.profile();
+  const n = BADGES.filter((b) => p.badges[b.id]).length;
+  return { el: h('main.page', {}, h('h1', {}, 'Erfolge'), h('p.lead', {}, `${n} von ${BADGES.length} gesammelt`), h('ul.badges', {}, BADGES.map((b) => h('li', { class: p.badges[b.id] ? 'da' : '', style: { '--c': b.color } }, h('span', {}, icon(p.badges[b.id] ? b.ic : 'lock')), h('div', {}, h('b', {}, b.name), h('small', {}, b.text)))))) };
+}
+
+export function welcomeScreen({ go, first }) {
+  const look = { shirt: 'blau', skin: 'sand', pants: 'nacht' };
+  const box = h('div.avatar-box');
+  let view;
+  const name = h('input.name', { id: 'name', maxlength: '20', autocomplete: 'off', placeholder: 'Zum Beispiel Blitz', required: '' });
+  const farben = (k, map, label) => {
+    const f = h('fieldset.farben', {}, h('legend', {}, label));
+    const draw = () => f.replaceChildren(h('legend', {}, label), ...Object.entries(map).map(([id, c]) => h('button', { type: 'button', style: { '--c': c }, 'aria-label': `${label}: ${id}`, 'aria-pressed': String(look[k] === id), onclick: () => ((look[k] = id), view.update({ ...store.DEFAULT_AVATAR, ...look }), draw()) })));
+    draw();
+    return f;
+  };
+  return {
+    el: h('main.page.welcome', {}, h('div.avatar-grid', {}, box, h('form', {
+      onsubmit: (e) => {
+        e.preventDefault();
+        if (!name.value.trim()) return name.focus();
+        store.addProfile(name.value, look);
+        // Bittet den Browser, den Lernstand nicht von selbst aufzuräumen.
+        navigator.storage?.persist?.().catch(() => {});
+        snd('win');
+        go('#/', true);
+      },
+    }, h('p.marke', {}, 'KlotzQuest'), h('h1', {}, first ? 'Wie heißt dein Held?' : 'Neuer Spieler'), h('label', { for: 'name' }, 'Spielername'), name, farben('shirt', COLORS, 'Shirt'), farben('skin', SKINS, 'Haut'), h('button.btn.go.gross', { type: 'submit' }, icon('play'), 'Los geht’s'), !first && h('button.btn', { type: 'button', onclick: () => go('#/') }, 'Abbrechen')))),
+    ready() { view = stage.avatar(box, { ...store.DEFAULT_AVATAR, ...look }); },
+  };
+}

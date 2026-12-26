@@ -1,0 +1,83 @@
+// Start der App: Navigation über die Adresse nach dem #, Rahmen mit Menü und Münzen
+import { h, icon, coin, dialog } from './ui/dom.js';
+import { stage } from './stage.js';
+import { subjects, getSubject, getWorld } from './subjects/index.js';
+import { homeScreen, worldScreen, testsScreen, avatarScreen, badgesScreen, welcomeScreen } from './screens/hub.js';
+import { playScreen } from './screens/play.js';
+import { testScreen } from './screens/test.js';
+import { parentsScreen } from './screens/parents.js';
+import * as store from './store.js';
+
+store.load();
+const root = document.getElementById('app');
+let current = null;
+let fach = subjects[0];
+
+const go = (hash, force) => (location.hash === hash || (hash === '#/' && !location.hash) ? force !== false && render() : (location.hash = hash));
+
+function resolve() {
+  const [name = '', a, b, c] = location.hash.replace(/^#\/?/, '').split('/');
+  const p = store.profile();
+  const ctx = { go, refresh: frame };
+  if (!p) return { full: true, screen: () => welcomeScreen({ ...ctx, first: true }) };
+  const subject = getSubject(a) ?? fach;
+  const world = getWorld(subject, b);
+  if (name === 'neu') return { full: true, screen: () => welcomeScreen(ctx) };
+  if (name === 'spiel' && world?.levels[c - 1]) return { full: true, screen: () => playScreen({ ...ctx, subject, world, level: Number(c) }) };
+  if (name === 'mix') return { full: true, screen: () => playScreen({ ...ctx, subject }) };
+  const test = subject.tests.find((t) => t.id === b);
+  if (name === 'test' && test) return { full: true, screen: () => testScreen({ ...ctx, subject, test }) };
+  if (name === 'welt' && world) return { tab: '', screen: () => worldScreen({ ...ctx, subject, world }) };
+  if (name === 'tests') return { tab: 'tests', screen: () => testsScreen({ ...ctx, subject }) };
+  if (name === 'figur') return { tab: 'figur', screen: () => avatarScreen(ctx) };
+  if (name === 'erfolge') return { tab: 'erfolge', screen: () => badgesScreen(ctx) };
+  if (name === 'eltern') return { tab: 'eltern', screen: () => parentsScreen(ctx) };
+  if (name === 'fach') fach = subject;
+  return { tab: '', screen: () => homeScreen({ ...ctx, subject: fach }) };
+}
+
+const MENU = [['', 'Welten', 'home'], ['tests', 'Tests', 'test'], ['figur', 'Figur', 'shirt'], ['erfolge', 'Erfolge', 'cup'], ['eltern', 'Eltern', 'chart']];
+const bar = h('header.topbar'), menu = h('nav.menu', { 'aria-label': 'Hauptmenü' });
+let tab = '';
+
+function frame() {
+  const p = store.profile();
+  if (!p) return;
+  const s = store.get().settings;
+  bar.replaceChildren(h('a.marke', { href: '#/' }, 'KlotzQuest'),
+    h('div.rechts', {}, h('a.pill', { href: '#/figur', 'aria-label': `${p.coins} Münzen, zum Shop` }, coin(), h('b', {}, p.coins)),
+      h('button.iconbtn', { type: 'button', 'aria-label': s.sound ? 'Ton ausschalten' : 'Ton einschalten', onclick: () => ((s.sound = !s.sound), store.save(), frame()) }, icon(s.sound ? 'sound' : 'mute')),
+      h('button.pill', { type: 'button', 'aria-label': `Spieler: ${p.name}, wechseln`, onclick: players }, icon('users'), h('b', {}, p.name))));
+  menu.replaceChildren(...MENU.map(([id, name, ic]) => h('a', { href: `#/${id}`, 'aria-current': id === tab ? 'page' : null }, icon(ic), h('span', {}, name))));
+}
+
+function players() {
+  const d = dialog({ title: 'Wer spielt?', body: h('div.spieler', {}, store.profiles().map((x) => h('button.btn', { type: 'button', class: x === store.profile() ? 'go' : '', onclick: () => (store.setActive(x.id), d.close(), go('#/', true)) }, x.name)), h('button.btn', { type: 'button', onclick: () => (d.close(), go('#/neu')) }, 'Neuer Spieler')), actions: [{ label: 'Schließen' }] });
+}
+
+function render() {
+  current?.leave?.();
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  stage.unmount();
+  const r = resolve();
+  tab = r.tab;
+  current = r.screen();
+  root.className = r.full ? 'voll' : 'rahmen';
+  if (r.full) root.replaceChildren(current.el);
+  else frame(), root.replaceChildren(bar, menu, current.el);
+  scrollTo(0, 0);
+  current.ready?.();
+}
+
+// Einmalige Voreinstellung über den Link, zum Beispiel ?arbeit=2027-03-01
+const params = new URLSearchParams(location.search);
+if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('arbeit') ?? '')) {
+  store.get().settings.examDate = params.get('arbeit');
+  store.save();
+  history.replaceState(null, '', location.pathname + location.hash);
+}
+
+addEventListener('hashchange', render);
+addEventListener('pagehide', () => store.save());
+render();
+if ('serviceWorker' in navigator && !params.has('ohne-sw')) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Titelbilder erzeugen</title>
+<div id="box" style="width:640px;height:360px"></div>
+<script type="module">
+  import { stage, THEMES } from '../js/stage.js';
+  const box = document.getElementById('box');
+  const LOOK = { insel: { shirt: 'rot', hat: 'cap' }, fabrik: { shirt: 'blau', hat: 'phones' }, turm: { shirt: 'gelb', hat: 'wizard' }, eis: { shirt: 'orange', hat: 'beanie' }, zucker: { shirt: 'gruen', hat: 'party' }, vulkan: { shirt: 'weiss', hat: 'viking' }, arena: { shirt: 'pink', hat: 'crown' } };
+  window.themes = Object.keys(THEMES);
+  window.draw = (theme, w, h, type, q) => {
+    box.style.width = w + 'px'; box.style.height = h + 'px';
+    stage.ratio = 1;
+    stage.cover(box, { skin: 'sand', pants: 'nacht', ...LOOK[theme] }, theme);
+    return stage.canvas.toDataURL(type, q);
+  };
+</script>
