@@ -44,7 +44,7 @@ export function normalize(data) {
 
 const newProfile = (id, name) => ({
   id, name, avatar: { ...DEFAULT_AVATAR }, owned: [], coins: 0, created: Date.now(),
-  levels: {}, bonus: {}, grund: {}, sessions: [], mistakes: [], intro: {}, running: null, badges: {},
+  levels: {}, bonus: {}, master: {}, stadt: {}, mega: {}, grund: {}, sessions: [], mistakes: [], intro: {}, running: null, badges: {},
 });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 

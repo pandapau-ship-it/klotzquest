@@ -10,6 +10,7 @@ import * as fx from '../effekte.js';
 import { exampleDialog } from '../ui/example.js';
 import { buildLevel, buildMix, isCorrect } from '../rounds.js';
 import { checkBadges } from '../badges.js';
+import { ungesehen } from '../master.js';
 import * as store from '../store.js';
 
 const LOB = ['Stark!', 'Richtig!', 'Super!', 'Genau!', 'Klasse!', 'Volltreffer!'];
@@ -273,7 +274,7 @@ export function playScreen({ subject, world, level, go }) {
     record(false);
     if (!mix && n) store.earnBonus(p, subject, world);
     const bonus = !mix && n > 0 && store.bonusRounds(p, subject, world) > 0;
-    const neu = checkBadges(p);
+    const neu = checkBadges(p), stadtteil = !mix && ungesehen(p, subject).includes(world.id);
     store.save();
     stage.abstand(0);
     course.finish(n > 0);
@@ -293,6 +294,7 @@ export function playScreen({ subject, world, level, go }) {
       h('p.gewinn', {}, coin(), h('span', {}, '+ ', gewinn, ' Münzen')),
       neu.map((b) => h('p.gewinn.erfolg', {}, icon(b.ic), `Neuer Erfolg: ${b.name}`)),
       falsch.length > 0 && h('details.nachlese', {}, h('summary', {}, `${falsch.length} ${falsch.length === 1 ? 'Aufgabe' : 'Aufgaben'} zum Anschauen`), h('ul', {}, falsch.map((i) => h('li', {}, h('span', {}, i.t), h('b', {}, i.a))))),
+      stadtteil && h('button.btn.stadt-btn.gross', { type: 'button', onclick: () => go(`#/stadt/${subject.id}`) }, icon('home'), 'Neuer Stadtteil! Jetzt ansehen'),
       bonus && h('button.btn.bonus-btn.gross', { type: 'button', onclick: () => go(`#/bonus/${subject.id}/${world.id}`) }, icon('bolt'), 'Bonusspiel starten'),
       h('div.result-actions', {},
         hatNext ? h('button.btn.go', { type: 'button', onclick: () => go(`#/spiel/${subject.id}/${world.id}/${level + 1}`) }, 'Nächstes Level') : h('button.btn.go', { type: 'button', onclick: () => go(back()) }, 'Fertig'),

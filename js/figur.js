@@ -149,7 +149,7 @@ const BRILLE = {
 
 /* ---------- Hüte ---------- */
 
-const OFFEN = new Set(['phones', 'crown', 'tiara', 'diamant', 'blumen', 'schleife', 'astro']); // hier bleiben die Haare oben sichtbar
+const OFFEN = new Set(['phones', 'crown', 'tiara', 'diamant', 'master', 'blumen', 'schleife', 'astro']); // hier bleiben die Haare oben sichtbar
 const HAT = {
   cap: () => group(box(0.86, 0.24, 0.86, '#ff4d4d', 0, 0.1, 0, 0.1), box(0.7, 0.07, 0.4, '#d93636', 0, 0.02, 0.55, 0.03)),
   beanie: () => group(box(0.88, 0.36, 0.88, '#2fc46b', 0, 0.12, 0, 0.14), box(0.92, 0.14, 0.92, '#eef1f6', 0, -0.04, 0, 0.05), box(0.22, 0.22, 0.22, '#eef1f6', 0, 0.4, 0, 0.09)),
@@ -200,6 +200,12 @@ const HAT = {
     bewegt.push((t) => steine.forEach((s, i) => ((s.rotation.y = t * 1.6 + i), (s.position.y = 0.52 + Math.sin(t * 3 + i * 0.8) * 0.03))));
     return g;
   },
+};
+
+HAT.master = (bewegt) => {
+  const st = an(stern(0.46, '#fff6cf', 0.8), 0, 0.82, 0.1);
+  bewegt.push((t) => ((st.rotation.y = t * 1.8), (st.position.y = 0.82 + Math.sin(t * 2.6) * 0.05)));
+  return group(box(0.94, 0.26, 0.94, '#ffc533', 0, 0.06, 0, 0.04, 0.35), box(0.98, 0.09, 0.98, '#7a3ff0', 0, -0.03, 0, 0.03, 0.2), ...[[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1], [1, 0], [-1, 0]].flatMap(([x, z]) => [cyl(0.02, 0.13, x && z ? 0.42 : 0.3, '#ffd84a', x * 0.38, x && z ? 0.38 : 0.32, z * 0.38, 6, 0.4), box(0.11, 0.11, 0.11, x && z ? '#ff4d88' : '#5cf2ff', x * 0.38, x && z ? 0.62 : 0.5, z * 0.38, 0.04, 0.8)]), ...[-0.28, 0, 0.28].map((x, i) => dreh(box(0.13, 0.13, 0.06, ['#5cf2ff', '#ff4d88', '#5cf2ff'][i], x, 0.08, 0.48, 0.02, 0.7), 0, 0, Math.PI / 4)), st);
 };
 
 /* ---------- Ohren und Hörner ---------- */
@@ -283,6 +289,12 @@ const RUECKEN = {
   regenbogen: (bewegt) => fluegel(bewegt, (s) => REGENBOGEN.map((f, i) => dreh(box(1.2 - i * 0.13, 0.17, 0.07, f, s * (0.62 - i * 0.06), 0.56 - i * 0.18, -i * 0.012, 0.06, 0.35), 0, 0, s * (0.62 - i * 0.15)))),
 };
 
+RUECKEN.master = (bewegt) => {
+  const u = group(...[0, 1, 2, 3].map((i) => box(0.9 + i * 0.12, 0.4, 0.06, '#7a3ff0', 0, -0.18 - i * 0.36, -i * 0.05, 0.03)), ...[0, 1, 2, 3].flatMap((i) => beide((s) => box(0.09, 0.4, 0.075, '#ffc533', s * (0.43 + i * 0.06), -0.18 - i * 0.36, -i * 0.05, 0.02, 0.35))), box(1.3, 0.1, 0.1, '#ffc533', 0, -1.46, -0.15, 0.03, 0.35), an(dreh(stern(0.5, '#ffd84a', 0.6), 0, Math.PI, 0), 0, -0.6, -0.1));
+  bewegt.push((t) => (u.rotation.x = 0.18 + Math.sin(t * 2.6) * 0.08));
+  return [an(u, 0, 1.54, -0.27), box(1.06, 0.16, 0.62, '#ffffff', 0, 1.53, -0.01, 0.07), dreh(box(0.16, 0.16, 0.08, '#5cf2ff', 0, 1.5, 0.32, 0.02, 0.8), 0, 0, Math.PI / 4)];
+};
+
 /* ---------- Ausrüstung: Der Griff liegt bei 0, nach oben (y) zeigt die Klinge ---------- */
 
 const griff = (farbe, knauf, glow = 0) => [box(0.1, 0.26, 0.1, farbe, 0, -0.02, 0, 0.03), box(0.14, 0.1, 0.14, knauf, 0, -0.18, 0, 0.04, glow), box(0.42, 0.09, 0.14, knauf, 0, 0.14, 0, 0.03, glow)];
@@ -310,6 +322,7 @@ const HAND = {
   hammer: (bewegt) => [box(0.11, 0.84, 0.11, '#6b4226', 0, 0.18, 0, 0.03), box(0.66, 0.36, 0.36, '#7c8699', 0, 0.74, 0, 0.05), ...beide((s) => box(0.09, 0.4, 0.4, '#c3cad8', s * 0.3, 0.74, 0, 0.03)), ...flackern(bewegt, [group(dreh(box(0.07, 0.2, 0.04, '#ffe48a', 0.03, 0.8, 0.2, 0.01, 1), 0, 0, -0.5), dreh(box(0.07, 0.2, 0.04, '#ffe48a', -0.03, 0.68, 0.2, 0.01, 1), 0, 0, -0.5))], 3)],
   zepter: () => [box(0.09, 0.9, 0.09, '#ffc533', 0, 0.2, 0, 0.03, 0.2), box(0.2, 0.08, 0.2, '#fff0b8', 0, 0.64, 0, 0.03, 0.2), box(0.26, 0.26, 0.26, '#e0353b', 0, 0.82, 0, 0.1, 0.4), box(0.05, 0.2, 0.05, '#ffc533', 0, 1.04, 0, 0.01, 0.3), box(0.16, 0.05, 0.05, '#ffc533', 0, 1.06, 0, 0.01, 0.3)],
 };
+HAND.master = (bewegt) => [box(0.11, 0.3, 0.11, '#7a3ff0', 0, -0.02, 0, 0.03), dreh(box(0.18, 0.18, 0.14, '#5cf2ff', 0, -0.22, 0, 0.03, 0.8), 0, 0, Math.PI / 4), box(0.62, 0.11, 0.16, '#ffc533', 0, 0.16, 0, 0.03, 0.5), ...beide((s) => dreh(box(0.2, 0.1, 0.14, '#ffc533', s * 0.32, 0.24, 0, 0.03, 0.5), 0, 0, s * 0.8)), ...klinge('#ffe48a', 0.7, 0.26, 1.05), box(0.08, 0.95, 0.09, '#ffffff', 0, 0.66, 0, 0.02, 1), ...flackern(bewegt, [an(stern(0.24, '#ffffff', 1), 0.16, 0.6, 0.06), an(stern(0.2, '#ffffff', 1), -0.14, 1, 0.06)], 4)];
 // Schilde zeigen mit der Vorderseite nach vorne (z)
 const wappen = (rand, flaeche, glow = 0) => [box(0.72, 0.6, 0.08, rand, 0, 0.12, 0, 0.05, glow), dreh(box(0.51, 0.51, 0.08, rand, 0, -0.18, 0, 0.05, glow), 0, 0, Math.PI / 4), box(0.6, 0.5, 0.1, flaeche, 0, 0.12, 0.01, 0.04, glow), dreh(box(0.42, 0.42, 0.1, flaeche, 0, -0.16, 0.01, 0.04, glow), 0, 0, Math.PI / 4)];
 const SCHILD = {
@@ -337,6 +350,7 @@ const SCHIMMER = {
   feuer: { n: 16, bau: (i) => box(0.12, 0.12, 0.12, ['#ff5a1f', '#ff8a2b', '#ffd84a'][i % 3], 0, 0, 0, 0.02, 1), weg: 'hoch', tempo: 0.9 },
   regenbogen: { n: 24, bau: (i) => box(0.15, 0.15, 0.15, REGENBOGEN[i % 6], 0, 0, 0, 0.04, 0.7), weg: 'kreis', tempo: 1.6 },
 };
+SCHIMMER.master = { n: 18, bau: (i) => (i % 3 ? stern(0.17, i % 2 ? '#ffd84a' : '#ffffff', 0.9) : dreh(box(0.13, 0.13, 0.13, ['#ff4d88', '#5cf2ff', '#8d6bff'][(i / 3) % 3], 0, 0, 0, 0.02, 0.8), 0.6, 0.6, 0)), weg: 'spirale', tempo: 0.5 };
 function schimmer(art, bewegt) {
   if (art === 'heilig') {
     const ring = new T.Mesh(new T.TorusGeometry(0.4, 0.055, 8, 28), box(0.1, 0.1, 0.1, '#ffe48a', 0, 0, 0, 0.01, 1).material);
@@ -352,6 +366,12 @@ function schimmer(art, bewegt) {
       const a = (i / s.n) * Math.PI * 2 + t * s.tempo;
       m.position.set(Math.cos(a) * 1.05, 1.15 + Math.sin(a * 2 + t) * 0.18, Math.sin(a) * 1.05);
       m.rotation.y = -a + Math.PI / 2;
+    } else if (s.weg === 'spirale') {
+      // Zwei Bänder winden sich um die Figur nach oben.
+      const a = k * Math.PI * 4 + (i % 2) * Math.PI;
+      m.position.set(Math.cos(a) * 1.02, 0.1 + k * 2.8, Math.sin(a) * 1.02);
+      m.rotation.y = -a + Math.PI / 2;
+      m.scale.setScalar(Math.max(0.01, Math.min(1, Math.sin(k * Math.PI) * 2.5)));
     } else {
       const y = s.weg === 'hoch' ? k : 1 - k, r = 0.75 + (i % 3) * 0.16;
       m.position.set(Math.cos(w + t * 0.4) * r, 0.15 + y * 2.6, Math.sin(w + t * 0.4) * r);
@@ -416,6 +436,12 @@ export const PET = {
     g.children[2].rotation.x = Math.PI / 2;
     return wippe(g, (t) => ((g.position.y += 0.2 + Math.sin(t * 3) * 0.1), f.forEach((x, i) => (x.rotation.z = (i ? -1 : 1) * Math.sin(t * 8) * 0.5))));
   },
+};
+
+PET.master = () => {
+  const f = beide((s) => an(group(dreh(box(0.62, 0.08, 0.3, '#ffe48a', s * 0.3, 0.08, 0, 0.03, 0.5), 0, 0, s * 0.3), dreh(box(0.4, 0.07, 0.24, '#ffffff', s * 0.24, -0.04, 0.02, 0.03, 0.4), 0, 0, s * 0.2)), s * 0.18, 0.62, -0.05));
+  const g = group(box(0.44, 0.44, 0.56, '#ffc533', 0, 0.42, 0, 0.12, 0.3), box(0.3, 0.3, 0.06, '#fff0b8', 0, 0.4, 0.28, 0.06, 0.3), box(0.46, 0.4, 0.42, '#ffd84a', 0, 0.86, 0.16, 0.1, 0.3), box(0.34, 0.2, 0.2, '#ffc533', 0, 0.78, 0.42, 0.06, 0.3), ...augen(0.13, 0.94, 0.375), ...beide((s) => dreh(cyl(0.01, 0.07, 0.26, '#ffffff', s * 0.14, 1.16, 0.06, 6, 0.5), -0.3)), ...[0, 1, 2].map((i) => dreh(box(0.24 - i * 0.05, 0.2 - i * 0.04, 0.24, '#ffc533', 0, 0.32 + i * 0.05, -0.36 - i * 0.2, 0.05, 0.3), 0.2)), dreh(box(0.16, 0.16, 0.05, '#ff4d88', 0, 0.5, -0.9, 0.02, 0.7), 0, 0, Math.PI / 4), ...beide((s) => box(0.14, 0.18, 0.16, '#e0a01c', s * 0.14, 0.14, 0.12, 0.04)), ...f);
+  return wippe(g, (t) => ((g.position.y += 0.22 + Math.sin(t * 2.6) * 0.1), f.forEach((x, i) => (x.rotation.z = (i ? -1 : 1) * Math.sin(t * 7) * 0.45))));
 };
 
 /* ---------- Zusammenbauen ---------- */

@@ -1,3 +1,4 @@
+// Sachen mit `master: n` kann man nicht kaufen: Es gibt sie ab Master-Level n (js/master.js).
 // Alles, was man für die Spielfigur anziehen oder mit Münzen freischalten kann. Wie es aussieht, steht in js/figur.js.
 // Gekauftes merkt sich der Lernstand als `kind:id`. Kennungen deshalb nie umbenennen.
 export const SKINS = { hell: '#ffe0c4', sand: '#f2c79b', honig: '#d99a5b', kakao: '#8a5a3b', nuss: '#5b3a28', mint: '#7fe0b8', lila: '#b79bff', himmel: '#8fd0ff' };
@@ -10,10 +11,12 @@ export const HATS = [
   ohne, it('cap', 'Kappe', 40), it('schleife', 'Schleife', 40), it('beanie', 'Mütze', 60), it('blumen', 'Blumenkranz', 80), it('phones', 'Kopfhörer', 90), it('koch', 'Kochmütze', 110), it('party', 'Partyhut', 120),
   it('winter', 'Weihnachtsmütze', 130), it('cowboy', 'Cowboyhut', 150), it('propeller', 'Propellermütze', 170), it('viking', 'Wikingerhelm', 180), it('zylinder', 'Zylinder', 190), it('pirat', 'Piratenhut', 220), it('wizard', 'Zauberhut', 240),
   it('tiara', 'Diadem', 260), it('ritter', 'Ritterhelm', 300), it('astro', 'Astronautenhelm', 350), it('crown', 'Krone', 400), it('diamant', 'Diamantkrone', 800),
+  { id: 'master', name: 'Master-Krone', price: 0, master: 1 },
 ];
 export const PETS = [
   ohne, it('hund', 'Klotzhund', 80), it('cat', 'Würfelkatze', 100), it('hase', 'Hoppelhase', 120), it('chick', 'Klotzküken', 150), it('schleim', 'Wackelschleim', 170), it('pinguin', 'Pinguin', 190), it('fuchs', 'Fuchs', 210), it('robot', 'Mini-Robo', 220),
   it('panda', 'Panda', 240), it('axolotl', 'Axolotl', 280), it('geist', 'Kleiner Geist', 300), it('dragon', 'Baby-Drache', 350), it('hai', 'Landhai', 400), it('einhorn', 'Einhorn', 450), it('ufo', 'Mini-Ufo', 520), it('phoenix', 'Feuervogel', 650),
+  { id: 'master', name: 'Goldener Drache', price: 0, master: 2 },
 ];
 // Frisuren, Gesichter und einfache Kleidung kosten nichts: Jedes Kind soll gleich so aussehen können, wie es mag.
 export const HAIR = [
@@ -38,14 +41,17 @@ export const OUTFITS = [
 ];
 export const BACKS = [
   ohne, it('ranzen', 'Rucksack', 80), it('umhang', 'Roter Umhang', 130), it('gitarre', 'Gitarre', 200), it('panzer', 'Schildkrötenpanzer', 210), it('schmetterling', 'Schmetterlingsflügel', 280), it('engel', 'Engelsflügel', 320), it('drache', 'Drachenflügel', 380), it('jetpack', 'Jetpack', 450), it('regenbogen', 'Regenbogenflügel', 700),
+  { id: 'master', name: 'Master-Umhang', price: 0, master: 1 },
 ];
 export const GLOWS = [
   ohne, it('blasen', 'Seifenblasen', 120), it('schnee', 'Schneeflocken', 140), it('herzen', 'Herzchen', 180), it('schimmer', 'Goldschimmer', 250), it('sterne', 'Sternenkreis', 280), it('heilig', 'Heiligenschein', 300), it('noten', 'Musiknoten', 220), it('feuer', 'Feuerfunken', 380), it('regenbogen', 'Regenbogenring', 550),
+  { id: 'master', name: 'Master-Glanz', price: 0, master: 1 },
 ];
 // Ausrüstung für die rechte und die linke Hand
 export const HANDS = [
   ohne, it('holz', 'Holzschwert', 60), it('stab', 'Zauberstab', 100), it('fackel', 'Fackel', 110), it('mikro', 'Mikrofon', 120), it('hacke', 'Spitzhacke', 140), it('lolli', 'Riesenlolli', 150), it('schwert', 'Ritterschwert', 180), it('bogen', 'Bogen', 210), it('dreizack', 'Dreizack', 260),
   it('hammer', 'Donnerhammer', 300), it('eis', 'Eisschwert', 340), it('leucht', 'Leuchtschwert', 380), it('feuer', 'Flammenschwert', 440), it('zepter', 'Königszepter', 480), it('diamant', 'Diamantschwert', 600), it('regenbogen', 'Regenbogenschwert', 850),
+  { id: 'master', name: 'Master-Schwert', price: 0, master: 2 },
 ];
 export const SHIELDS = [
   ohne, it('holz', 'Holzschild', 60), it('ritter', 'Ritterschild', 160), it('stern', 'Sternenschild', 220), it('eis', 'Eisschild', 290), it('drache', 'Drachenschild', 360), it('energie', 'Energieschild', 500),

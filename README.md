@@ -16,6 +16,8 @@ Die App ist eine reine Web-App ohne Server und ohne Datenbank. Der Lernstand lie
 | `js/stats.js` | Auswertungen für Kinder- und Elternansicht |
 | `js/store.js` | Speichern, Sichern, Zurückholen |
 | `js/figur.js` | Aussehen der Spielfigur: Haare, Kleidung, Ausrüstung, Tiere. Neue Sache: Eintrag in `js/items.js`, Bauplan in `js/figur.js`, Bild mit `tools/bilder.html` (`ware(...)`) nach `assets/shop/` |
+| `js/stadt.js`, `js/screens/stadt.js` | Die Stadt: ein Stadtteil je Welt (`TEILE`, nach `theme`). Neues `theme` braucht dort einen Bauplan |
+| `js/master.js` | Master-Level: zwei je Fach, für die fertige Stadt und für alle Sterne |
 | `js/stage.js` | 3D-Figur und Welten (three.js) |
 | `js/update.js` | Holt neue Versionen von selbst und lädt sie, aber nie mitten in einer Runde |
 | `js/scenes.js` | Spielszenen je Level: Hüpfen, Turm, Rakete, Rennen, Tiere, Riese |

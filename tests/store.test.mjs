@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as store from '../js/store.js';
 import { readFileSync, existsSync } from 'node:fs';
+import * as M from '../js/master.js';
 import { WAREN, HAARE } from '../js/items.js';
 import mathe from '../js/subjects/mathe/index.js';
 import { topicStats, streak, nextLevel, daysUntil, errorPatterns, perDay } from '../js/stats.js';
@@ -107,7 +108,8 @@ test('Shop: jede Sache hat eine eindeutige Kennung, einen Bauplan und ein Bild',
     assert.equal(liste[0].price, 0);
     const teil = plan[kind] && figur.split(`const ${plan[kind]} = {`)[1].split('\n};')[0];
     for (const { id } of liste.slice(1)) {
-      if (teil && id !== 'heilig') assert.match(teil, new RegExp(`^  ${id}: `, 'm'), `${kind}:${id}`);
+      if (id === 'master') assert.ok(figur.includes(`\n${plan[kind]}.master = `), kind);
+      else if (teil && id !== 'heilig') assert.match(teil, new RegExp(`^  ${id}: `, 'm'), `${kind}:${id}`);
       if (kind === 'face') assert.ok(figur.includes(`art === '${id}'`), `${kind}:${id}`);
       assert.ok(existsSync(new URL(`../assets/shop/${kind}-${id}.webp`, import.meta.url)), `Bild ${kind}-${id}`);
     }
@@ -125,4 +127,40 @@ test('Figur von früher: Gekauftes, Münzen und Aussehen bleiben erhalten', () =
   assert.ok(HAARE[p.avatar.haircolor]);
   // Preise von früher Verkauftem bleiben, damit nichts plötzlich teurer wirkt.
   assert.equal(WAREN.hat.find((x) => x.id === 'viking').price, 180);
+});
+
+test('Stadt und Master: fertige Welten zählen sofort, einmal Master bleibt Master', () => {
+  globalThis.localStorage = new Mem();
+  store.load();
+  const p = store.addProfile('M');
+  const schaffe = (w, sterne) => w.levels.forEach((_, i) => (p.levels[`mathe/${w.id}/${i + 1}`] = { stars: sterne, best: 8, plays: 1 }));
+  schaffe(mathe.worlds[0], 1);
+  assert.deepEqual(M.stadtteile(p, mathe).map((t) => t.fertig), [true, false, false, false, false, false]);
+  assert.deepEqual(M.ungesehen(p, mathe), [mathe.worlds[0].id]);
+  M.gesehen(p, mathe, mathe.worlds[0].id);
+  assert.deepEqual(M.ungesehen(p, mathe), []);
+  assert.deepEqual(M.pruefeMaster(p), []);
+  assert.equal(M.masterLevel(p), 0);
+  assert.equal(M.megaRunden(p, mathe), 0);
+  mathe.worlds.forEach((w) => schaffe(w, 1));
+  assert.deepEqual(M.pruefeMaster(p), ['mathe/stadt']);
+  assert.deepEqual(M.pruefeMaster(p), []);
+  assert.equal(M.masterLevel(p), 1);
+  assert.equal(M.megaRunden(p, mathe), 1);
+  M.nutzeMega(p, mathe);
+  assert.equal(M.megaRunden(p, mathe), 0);
+  M.verdieneMega(p, mathe);
+  assert.equal(M.megaRunden(p, mathe), 1);
+  assert.equal(M.beendeMega(p, mathe, 900, 40), true);
+  assert.equal(M.beendeMega(p, mathe, 500, 10), false);
+  assert.equal(p.coins, 50);
+  mathe.worlds.forEach((w) => schaffe(w, 3));
+  M.pruefeMaster(p);
+  assert.equal(M.masterLevel(p), 2);
+  p.levels = {};
+  assert.equal(M.istMaster(store.load().profiles[p.id], mathe), true);
+  // Meisterstücke gibt es für jedes Master-Level, und keins davon hat einen Preis.
+  const stuecke = Object.values(WAREN).flat().filter((x) => x.master);
+  for (const l of [1, 2]) assert.ok(stuecke.some((x) => x.master === l));
+  assert.ok(stuecke.every((x) => x.price === 0));
 });

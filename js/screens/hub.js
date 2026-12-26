@@ -11,6 +11,8 @@ import { LEVEL_SIZE, MIX_SIZE } from '../rounds.js';
 import { testRuns } from './test.js';
 import { introDialog } from './play.js';
 import { geschafft } from './grund.js';
+import { stadtBanner } from './stadt.js';
+import { masterLevel, pruefeMaster, istMaster } from '../master.js';
 import { koennenZeile } from './koennen.js';
 import { SPIELE } from './bonus.js';
 import { BADGES, checkBadges } from '../badges.js';
@@ -26,7 +28,8 @@ const worldStars = (p, s, w) => w.levels.reduce((sum, _, i) => sum + (p.levels[`
 
 export function homeScreen({ subject, go }) {
   const p = store.profile();
-  const next = nextLevel(p, subject);
+  pruefeMaster(p);
+  const next = nextLevel(p, subject), stadt = stadtBanner(p, subject, go), rang = masterLevel(p);
   const heute = p.sessions.filter((s) => dayKey(s.start) === dayKey(Date.now())).reduce((n, s) => n + s.total, 0);
   const tage = daysUntil(store.get().settings.examDate);
   const serie = streak(p);
@@ -35,9 +38,11 @@ export function homeScreen({ subject, go }) {
   return {
     el: h('main.page', {},
       h('div.hello', {}, h('h1', {}, `Hallo ${p.name}!`), h('div.chips', {},
+        rang > 0 && h('span.chip.master', {}, icon('cup'), `${istMaster(p, subject) ? `${subject.name}-Master` : 'Master'}, Level ${rang}`),
         tage !== null && tage >= 0 && h('span.chip.wichtig', {}, icon('test'), tage === 0 ? 'Heute ist die Arbeit!' : tage === 1 ? 'Morgen ist die Arbeit' : `Noch ${tage} Tage bis zur Arbeit`),
         serie > 1 && h('span.chip', {}, icon('flame'), `${serie} Tage in Folge`),
         h('span.chip', {}, icon('check'), heute ? `Heute ${heute} Aufgaben` : 'Heute noch nichts gespielt'))),
+      stadt.el,
       next && h('section.hero', {}, cover(next.world.theme, true), figur, h('div.hero-text', {}, h('small', {}, p.sessions.length ? 'Weiter geht’s' : 'Dein erstes Abenteuer'), h('h2', {}, next.world.name), h('p', {}, `Level ${next.level}: ${next.world.levels[next.level - 1].name}`),
         h('button.btn.go.gross', { type: 'button', onclick: () => go(`#/spiel/${subject.id}/${next.world.id}/${next.level}`) }, icon('play'), 'Spielen'))),
       koennenZeile(p, subject, go),
@@ -50,6 +55,7 @@ export function homeScreen({ subject, go }) {
         h('button.banner.tests', { type: 'button', onclick: () => go(`#/tests/${subject.id}`) }, h('span.banner-ic', {}, icon('test')), h('div', {}, h('b', {}, 'Tests'), h('span', {}, `${subject.tests.length} Tests wie in der Schule.`))))),
     // Die eigene Figur mitten im nächsten Level. Der Text liegt links, auf schmalen Geräten unten.
     async ready() {
+      stadt.zeichne();
       if (!next || !stage.ok) return;
       const wahl = makeWahl(() => {}), schmal = figur.clientWidth < 620;
       wahl.el.inert = true;
@@ -99,14 +105,14 @@ export function testsScreen({ subject, go }) {
   };
 }
 
-export function avatarScreen({ refresh }) {
+export function avatarScreen({ refresh, teil }) {
   const p = store.profile();
   const box = h('div.avatar-box'), shop = h('div.shop');
-  let view, tab = 'haare';
+  let view, tab = teil === 'master' ? 'master' : 'haare';
   // Erst anprobieren, dann kaufen: `probe` trägt die Figur nur zur Ansicht, bezahlt wird erst mit dem Knopf darunter.
   let probe = null;
   const kasse = h('div.kasse', { 'aria-live': 'polite' });
-  const gehoert = (kind, it) => it.price === 0 || p.owned.includes(`${kind}:${it.id}`);
+  const gehoert = (kind, it) => it.master ? masterLevel(p) >= it.master : it.price === 0 || p.owned.includes(`${kind}:${it.id}`);
   const zeige = () => (view.update(probe ? { ...p.avatar, [probe.kind]: probe.it.id } : p.avatar), draw());
   const set = (k, v) => ((p.avatar[k] = v), store.save(), snd('tap'), zeige());
   const waehle = (kind, it) => {
@@ -136,6 +142,7 @@ export function avatarScreen({ refresh }) {
     fx.spritz(x, y, { n: 36, art: 'konfetti', farben: fx.BUNT, kraft: 760, r: 17, dauer: 1.7 });
   };
   function kassieren() {
+    if (probe?.it.master) return kasse.replaceChildren(h('div', {}, h('b', {}, probe.it.name), h('span', {}, 'Nur anprobiert')), h('p', {}, icon('lock'), probe.it.master === 1 ? ' Baue die ganze Stadt, dann gehört das dir.' : ' Hol alle Sterne, dann gehört das dir.'));
     if (!probe) return kasse.replaceChildren(h('p', {}, 'Tippe etwas an, um es anzuprobieren.'));
     const { it } = probe, fehlt = it.price - p.coins;
     kasse.replaceChildren(
@@ -144,10 +151,16 @@ export function avatarScreen({ refresh }) {
       h('button.btn.go', { type: 'button', disabled: fehlt > 0, onclick: kaufen }, 'Jetzt kaufen', coin(), it.price));
   }
   const farben = (k, map, name) => h('fieldset.farben', {}, h('legend', {}, name), Object.entries(map).map(([id, c]) => h('button', { type: 'button', style: { '--c': c }, 'aria-label': `${name}: ${id}`, 'aria-pressed': String(p.avatar[k] === id), onclick: () => set(k, id) })));
-  const waren = (kind, titel) => h('section', {}, titel && h('h2', {}, titel), h('div.waren', {}, WAREN[kind].map((it) => {
+  const waren = (kind, titel) => h('section', {}, titel && h('h2', {}, titel), h('div.waren', {}, WAREN[kind].filter((it) => !it.master).map((it) => ware(kind, it))));
+  const ware = (kind, it) => {
     const hat = gehoert(kind, it), dran = probe?.it === it, an = probe?.kind === kind ? dran : p.avatar[kind] === it.id;
-    return h('button.ware', { type: 'button', 'aria-pressed': String(an), class: dran ? 'probe' : !hat && p.coins < it.price ? 'teuer' : '', onclick: () => waehle(kind, it) }, warenbild(kind, it), h('b', {}, silbe(it.name)), h('span', {}, an && !dran ? 'Angezogen' : !hat ? [coin(), it.price] : it.price ? [icon('check'), 'Gehört dir'] : 'Kostenlos'));
-  })));
+    return h('button.ware', { type: 'button', 'aria-pressed': String(an), class: dran ? 'probe' : !hat && (it.master || p.coins < it.price) ? 'teuer' : '', onclick: () => waehle(kind, it) }, warenbild(kind, it), h('b', {}, silbe(it.name)), h('span', {}, an && !dran ? 'Angezogen' : it.master ? (hat ? [icon('cup'), 'Nur für Master'] : [icon('lock'), `Master-Level ${it.master}`]) : !hat ? [coin(), it.price] : it.price ? [icon('check'), 'Gehört dir'] : 'Kostenlos'));
+  };
+  const meister = () => {
+    const l = masterLevel(p);
+    return [h('p.lead', {}, l ? `Du hast Master-Level ${l}. Diese Sachen haben nur Master.` : 'Diese Sachen kann man nicht kaufen. Man bekommt sie, wenn man Master wird.'),
+      h('div.waren', {}, Object.entries(WAREN).flatMap(([kind, liste]) => liste.filter((it) => it.master).map((it) => ({ kind, it }))).sort((a, b) => a.it.master - b.it.master).map(({ kind, it }) => ware(kind, it)))];
+  };
   const TABS = {
     haare: ['Haare', () => [farben('haircolor', HAARE, 'Haarfarbe'), waren('hair')]],
     gesicht: ['Gesicht', () => [farben('skin', SKINS, 'Haut'), waren('face', 'Gesicht'), waren('beard', 'Bart')]],
@@ -159,6 +172,7 @@ export function avatarScreen({ refresh }) {
     ruecken: ['Flügel', () => waren('back')],
     tiere: ['Tiere', () => waren('pet')],
     schimmer: ['Schimmer', () => waren('glow')],
+    master: ['Master', meister],
   };
   // Was auf dem Rücken sitzt, sieht man nur von hinten.
   const oeffne = (k) => {
@@ -180,7 +194,10 @@ export function avatarScreen({ refresh }) {
     shop.replaceChildren(...[TABS[tab][1]()].flat());
   }
   draw();
-  return { el: h('main.page.avatar', {}, h('h1', {}, 'Deine Figur'), tabs, seite), ready() { view = stage.avatar(box, p.avatar); } };
+  return { el: h('main.page.avatar', {}, h('h1', {}, 'Deine Figur'), tabs, seite), ready() {
+    view = stage.avatar(box, p.avatar);
+    tabs.children[Object.keys(TABS).indexOf(tab)].scrollIntoView({ inline: 'center', block: 'nearest' });
+  } };
 }
 
 export function badgesScreen() {

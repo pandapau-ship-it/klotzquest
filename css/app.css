@@ -311,6 +311,21 @@ button.chip { min-height: 46px; }
 .lauf-zahl { font-size: 8rem; font-weight: 900; text-shadow: 0 6px 0 #0008; }
 .lauf-karte { pointer-events: auto; background: #111216f2; border-radius: 20px; padding: 28px; display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 440px; } .lauf-karte p { font-size: 1.1rem; }
 
+/* Stadt und Master */
+.stadt-banner { position: relative; display: block; width: 100%; height: 190px; border-radius: 18px; overflow: hidden; background: linear-gradient(#38a6f5, #c9ecff); text-align: left; } .stadt-banner:hover { filter: brightness(1.05); }
+.stadt-bild, .stadt-bild canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stadt-text { position: absolute; left: 14px; top: 12px; display: grid; background: #0b1424d9; border-radius: 12px; padding: 8px 14px; max-width: calc(100% - 28px); } .stadt-text b { font-weight: 850; font-size: 1.1rem; } .stadt-text span { font-size: .9rem; color: #d6deee; }
+.stadt-pfeil, .stadt-neu { position: absolute; right: 14px; top: 12px; min-height: 44px; min-width: 44px; border-radius: 12px; background: #0b1424d9; display: inline-flex; align-items: center; justify-content: center; gap: .4em; font-weight: 800; } .stadt-neu { top: auto; bottom: 14px; background: var(--gold); color: #2a1d00; padding: 0 14px; animation: wink 1.4s infinite; } @keyframes wink { 50% { box-shadow: 0 0 0 7px #ffc53366; } }
+.chip.master { background: linear-gradient(#ffd84a, #ff9f1c); color: #2a1d00; }
+.stadt-rahmen { position: relative; border-radius: 18px; overflow: hidden; background: #38a6f5; } .stadt-buehne { height: min(62dvh, 640px); cursor: grab; }
+.schilder { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } .schild { pointer-events: auto; position: absolute; left: 0; top: 0; background: #0b1424d9; border-radius: 11px; padding: 6px 11px; display: grid; grid-template-columns: auto auto; column-gap: .45em; align-items: center; text-align: left; line-height: 1.2; white-space: nowrap; min-height: 44px; } .schild .icon { grid-row: 1 / 3; fill: #b9c4da; } .schild.da .icon { fill: var(--gold); } .schild b { font-weight: 800; font-size: .92rem; } .schild small { font-size: .8rem; color: #d6deee; }
+.schilder.liste { position: static; display: grid; gap: 8px; padding: 12px; } .liste .schild { position: static; } .baut .schilder { opacity: 0; } .schilder { transition: opacity .3s; }
+.stadt-karte:not(:empty) { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; padding: 12px; overflow: auto; background: #0b142480; }
+.stufen { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .stufe-karte { background: var(--s1); border-radius: 16px; padding: 18px; display: grid; gap: 14px; align-content: start; justify-items: start; border: 3px solid transparent; } .stufe-karte.da { border-color: var(--gold); } .stufe-karte p, .stufe-karte > small { color: var(--muted); } .stufe-karte .balken { width: 100%; } .stufe-karte .balken i { background: var(--gold); }
+.stufe-kopf { display: flex; gap: 14px; align-items: center; } .medaille { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--s3); font-weight: 900; font-size: 1.5rem; } .da .medaille, .medaille.gross { background: radial-gradient(circle at 35% 30%, #fff0b8, #ffc533 55%, #e08a12); color: #5a3500; } .medaille .icon { width: 34px; height: 34px; } .medaille.gross { width: 84px; height: 84px; } .medaille.gross .icon { width: 52px; height: 52px; }
+.preise { display: flex; flex-wrap: wrap; gap: 10px; justify-content: inherit; } .preise li { width: 96px; display: grid; gap: 4px; text-align: center; font-weight: 750; font-size: .84rem; line-height: 1.2; } .preise img { width: 100%; height: auto; border-radius: 10px; background: #bfe3ff; } .stufe-karte:not(.da) .preise img { filter: grayscale(.85) brightness(.75); }
+.stadt-btn { background: var(--gold); color: #2a1d00; box-shadow: 0 4px 0 #b57d0c; }
+
 /* Figur */
 .avatar-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .anprobe { position: sticky; top: 142px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -426,6 +441,7 @@ button.ziff { box-shadow: 0 6px 0 #6b7183; } button.ziff:active { transform: tra
   .grid { gap: 16px 12px; } .zwei, .welt, .avatar-grid { grid-template-columns: minmax(0, 1fr); }
   .waren { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; } .ware b { font-size: .88rem; }
   .avatar-box { height: 30dvh; } .avatar .avatar-box { height: 25dvh; } .avatar .tabs { top: 66px; } .anprobe { top: 128px; z-index: 2; background: var(--bg); padding-bottom: 10px; } .kasse { padding: 10px; }
+  .stufen { grid-template-columns: 1fr; } .stadt-banner { height: 210px; } .stadt-buehne { height: 52dvh; } .schild small { display: none; } .schild { padding: 4px 8px; min-height: 36px; grid-template-columns: auto; } .schild b { font-size: .74rem; } .schild .icon { display: none; } .schild:not(.da) b { color: #c3ccdc; } .stadt-text b { font-size: 1rem; }
   .hero { min-height: 380px; } .hero::after { background: linear-gradient(0deg, #0b0c10f0 0, #0b0c10c0 38%, #0b0c1000 62%); } .hero-text { padding: 18px; } .hero-text h2 { font-size: 1.7rem; }
   .spielwahl { gap: 10px; } .spielwahl button { padding: 6px 6px 12px; } .spielwahl span { font-size: .92rem; } .lauf-karte.auswahl { padding: 20px 12px; }
   .grundliste { grid-template-columns: 1fr; } .haken.gross { display: none; } .lektion .bloecke { --q: 5px; } .lektion .options { gap: 8px; } .lektion .option { min-height: 62px; font-size: 1.1rem; padding-inline: 4px; } .lektion .view { padding: 8px 0; } .blase { top: 8px; font-size: 1rem; padding: 6px 14px; } .zeichen { width: 82px; height: 54px; font-size: 1rem; } .themenliste button { flex-wrap: wrap; gap: 4px 12px; } .themenliste b { flex-basis: 100%; } .stand { flex: 1; text-align: left; }
@@ -447,7 +463,7 @@ button.ziff { box-shadow: 0 6px 0 #6b7183; } button.ziff:active { transform: tra
 }
 /* Flache Querformate (kleine Tablets): alles etwas kompakter */
 @media (orientation: landscape) and (max-height: 760px) {
-  .task { gap: 10px; } .key { height: 52px; } .key-go { min-height: 52px; } .playbar { padding-block: 6px; } .v-tafel { --hoch: 48px; } .hero { min-height: 260px; }
+  .task { gap: 10px; } .key { height: 52px; } .key-go { min-height: 52px; } .playbar { padding-block: 6px; } .v-tafel { --hoch: 48px; } .hero { min-height: 240px; } .stadt-banner { height: 165px; }
 }
 @media (orientation: landscape) and (min-width: 761px) and (max-height: 640px) { .feedback.kurz { display: none; } .bloecke { --q: 3.6px; gap: 8px 18px; } .plaettchen { grid-template-columns: repeat(3, 17px); gap: 5px; min-height: 61px; } .plaettchen i { width: 17px; height: 17px; } .fach { min-height: 70px; } .v-stapel { gap: 10px; } .key { height: 44px; } .key-go { min-height: 44px; } .panel { padding-bottom: 6px; } .blaettern { padding-block: 2px 8px; } .blaettern .btn { min-height: 44px; } .prompt h1 { font-size: 1.2rem; } .v-line.mit-pfeil { padding-top: 84px; } .slot { height: 52px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

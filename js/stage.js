@@ -230,7 +230,7 @@ class Stage {
     this.pause();
     this.observer.disconnect();
     this.canvas.remove();
-    this.scene?.traverse((o) => o.isInstancedMesh && o.dispose());
+    this.scene?.traverse((o) => (o.isInstancedMesh ? o.dispose() : o.eigen && o.geometry.dispose()));
     this.el = this.scene = this.tick = null;
   }
 

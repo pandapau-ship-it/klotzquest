@@ -1,5 +1,6 @@
 import { totals, streak, topicStats } from './stats.js';
 import { subjects } from './subjects/index.js';
+import { istMaster, istGold, pruefeMaster } from './master.js';
 
 const levels = (p) => Object.values(p.levels);
 const tests = (p) => p.sessions.filter((s) => s.kind === 'test');
@@ -14,9 +15,12 @@ export const BADGES = [
   { id: 'test', name: 'Testpilot', text: 'Mach deinen ersten Test', ic: 'test', color: '#5cc8ff', ok: (p) => tests(p).length > 0 },
   { id: 'test90', name: 'Testprofi', text: 'Schaffe 18 von 20 in einem Test', ic: 'check', color: '#2fc46b', ok: (p) => tests(p).some((t) => t.score / t.total >= 0.9) },
   { id: 'sicher', name: 'Alles sitzt', text: 'Alle Themen eines Fachs sitzen', ic: 'chart', color: '#ff6fb5', ok: (p) => subjects.some((s) => Object.values(topicStats(p, s)).every((t) => t.status === 'sitzt')) },
+  { id: 'master', name: 'Stadtmeister', text: 'Baue eine ganze Stadt und werde Master', ic: 'cup', color: '#ffc533', ok: (p) => subjects.some((s) => istMaster(p, s)) },
+  { id: 'gold', name: 'Goldener Master', text: 'Hol alle Sterne in allen Levels', ic: 'star', color: '#ff8a2b', ok: (p) => subjects.some((s) => istGold(p, s)) },
   { id: 'style', name: 'Neuer Look', text: 'Hol dir etwas im Shop', ic: 'shirt', color: '#ff8a2b', ok: (p) => p.owned.length > 0 },
 ];
 export function checkBadges(p) {
+  pruefeMaster(p);
   const neu = BADGES.filter((b) => !p.badges[b.id] && b.ok(p));
   for (const b of neu) p.badges[b.id] = Date.now();
   return neu;
