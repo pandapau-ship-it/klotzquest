@@ -1,5 +1,6 @@
-// Kurze Töne aus dem Synthesizer des Browsers, dazu Vorlesen mit der Gerätestimme.
+// Kurze Töne aus dem Synthesizer des Browsers, dazu Vorlesen (Aufnahmen in js/stimme.js, zur Not die Gerätestimme).
 import * as store from './store.js';
+import { sprich, still, ersatz } from './stimme.js';
 let ctx, aus, rauschen;
 const on = () => store.get()?.settings.sound;
 function tone(freq, at, dur, type = 'square', vol = 0.05) {
@@ -59,15 +60,18 @@ const SOUNDS = {
   buy: () => [784, 988, 1319, 1568].forEach((f, i) => (tone(f, i * 0.07, 0.25), tone(f * 2, i * 0.07, 0.3, 'sine', 0.03))),
 };
 // `stufe` macht den Ton höher, zum Beispiel bei einer Serie.
+function bereit() {
+  if (!ctx) {
+    ctx = new AudioContext();
+    aus = ctx.createDynamicsCompressor(); // viele Töne auf einmal sollen nicht kratzen
+    aus.connect(ctx.destination);
+  }
+  ctx.resume();
+}
 export function play(name, stufe = 0) {
   if (!on()) return;
   try {
-    if (!ctx) {
-      ctx = new AudioContext();
-      aus = ctx.createDynamicsCompressor(); // viele Töne auf einmal sollen nicht kratzen
-      aus.connect(ctx.destination);
-    }
-    ctx.resume();
+    bereit();
     SOUNDS[name](stufe);
   } catch { /* kein Ton verfügbar */ }
 }
@@ -95,34 +99,45 @@ export function musik(name) {
     } catch { /* kein Ton verfügbar */ }
   }, takt * 1000);
 }
-export const canSpeak = () => 'speechSynthesis' in globalThis;
+const geraet = () => 'speechSynthesis' in globalThis;
+export const canSpeak = () => 'AudioContext' in globalThis || geraet();
 // Die Gerätestimme ist je nach Tablet launisch. Was hier schiefgeht, darf nie die App aufhalten.
-let sagen = 0, reden = []; // reden hält die Sätze fest, sonst räumt Chrome sie mitten im Vorlesen weg
+let sagen = 0, reden = [], dran = 0; // reden hält die Sätze fest, sonst räumt Chrome sie mitten im Vorlesen weg
 export function hush() {
+  dran++;
+  still();
   clearTimeout(sagen);
   reden = [];
   try {
-    if (canSpeak()) speechSynthesis.cancel();
+    if (geraet()) speechSynthesis.cancel();
   } catch { /* keine Stimme verfügbar */ }
 }
 // Liest einen Text oder mehrere nacheinander. onpart(i) meldet, welcher gerade dran ist, am Ende -1.
-export function speak(text, onpart) {
+export async function speak(text, onpart) {
   hush();
-  const parts = [text].flat();
+  const ich = dran, parts = [text].flat().map((t) => t ?? '');
+  try {
+    bereit();
+    await sprich(parts, ctx, aus, onpart);
+  } catch {
+    if (ich === dran) mitGeraet(parts, onpart);
+  }
+}
+function mitGeraet(parts, onpart) {
+  if (!geraet()) return;
+  const da = parts.map((t, i) => [ersatz(t), i]).filter(([t]) => t);
   // Direkt nach dem Abbrechen verschluckt Android den nächsten Satz, deshalb eine kleine Pause.
   sagen = setTimeout(() => {
     try {
-      parts.forEach((t, i) => satz(t, i));
+      da.forEach(([t, i], n) => {
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = 'de-DE';
+        u.rate = 0.9;
+        u.onstart = () => onpart?.(i);
+        if (n === da.length - 1) u.onend = () => onpart?.(-1);
+        reden.push(u);
+        speechSynthesis.speak(u);
+      });
     } catch { /* keine Stimme verfügbar */ }
   }, 80);
-  function satz(t, i) {
-    // Rechenzeichen so aussprechen, wie Kinder sie kennen
-    const u = new SpeechSynthesisUtterance(t.replaceAll('≈', 'ist ungefähr').replaceAll('−', 'minus').replaceAll('+', 'plus').replaceAll('=', 'gleich'));
-    u.lang = 'de-DE';
-    u.rate = 0.9;
-    u.onstart = () => onpart?.(i);
-    if (i === parts.length - 1) u.onend = () => onpart?.(-1);
-    reden.push(u);
-    speechSynthesis.speak(u);
-  }
 }

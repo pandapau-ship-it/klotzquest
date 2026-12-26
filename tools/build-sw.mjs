@@ -1,4 +1,5 @@
 // Schreibt sw.js mit der Liste aller App-Dateien und einer Version aus deren Inhalt.
+// Die Sprachpakete (assets/stimme/*.bin) lädt js/stimme.js selbst nach.
 // Nach jeder Änderung an der App ausführen: npm run sw
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,7 +9,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 export function build() {
   const files = ['index.html', 'manifest.webmanifest'];
   for (const dir of ['css', 'js', 'assets', 'vendor']) for (const f of readdirSync(root + dir, { recursive: true, withFileTypes: true })) {
-    if (f.isFile() && !f.name.includes('LICENSE')) files.push(`${f.parentPath}/${f.name}`.slice(root.length));
+    if (f.isFile() && !f.name.includes('LICENSE') && !f.name.endsWith('.bin')) files.push(`${f.parentPath}/${f.name}`.slice(root.length));
   }
   files.sort();
   const hash = createHash('sha256');

@@ -116,6 +116,7 @@ function dashboard({ go, refresh }) {
         h('div', {}, h('label', { for: 'exam' }, 'Datum der nächsten Arbeit'), exam),
         h('div', {}, h('p', {}, h('b', {}, 'Lernstand sichern'), h('br'), `Alles liegt nur auf diesem Gerät (${store.sizeKB()} KB). Wer die Browserdaten löscht, löscht auch den Lernstand. Eine Datei als Sicherung hilft und bringt ihn auch auf ein anderes Gerät.`), h('div.reihe', {}, h('button.btn', { type: 'button', onclick: save }, icon('save'), 'Sichern'), h('button.btn', { type: 'button', onclick: () => file.click() }, 'Zurückholen'), file)),
         h('div', {}, h('p', {}, h('b', {}, 'Version der App'), h('br'), stand), h('div.reihe', {}, h('button.btn', { type: 'button', onclick: nachschauen }, 'Nach Update suchen'))),
+        h('p.muted', {}, 'Die Stimme zum Vorlesen ist am Computer erzeugt (Supertonic 3) und keine Aufnahme eines echten Menschen.'),
         h('div.reihe', {}, h('button.btn', { type: 'button', onclick: () => go('#/neu') }, icon('users'), 'Spieler hinzufügen'), h('button.btn.rot', { type: 'button', onclick: remove }, `${p.name} löschen`)))),
   };
 }

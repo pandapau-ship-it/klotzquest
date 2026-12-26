@@ -1,5 +1,5 @@
 // Automatisch erzeugt von tools/build-sw.mjs. Nicht von Hand ändern.
-const CACHE = 'klotzquest-239983068abe';
+const CACHE = 'klotzquest-334a04a43e20';
 const FILES = [
  "./",
  "assets/arena.webp",
@@ -230,6 +230,7 @@ const FILES = [
  "assets/shop/shield-none.webp",
  "assets/shop/shield-ritter.webp",
  "assets/shop/shield-stern.webp",
+ "assets/stimme/index.json",
  "assets/turm.webp",
  "assets/vulkan.webp",
  "assets/zucker.webp",
@@ -260,9 +261,11 @@ const FILES = [
  "js/screens/stadt.js",
  "js/screens/test.js",
  "js/sound.js",
+ "js/sprache.js",
  "js/stadt.js",
  "js/stage.js",
  "js/stats.js",
+ "js/stimme.js",
  "js/store.js",
  "js/subjects/index.js",
  "js/subjects/mathe/auswahl.js",

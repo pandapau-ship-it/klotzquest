@@ -112,7 +112,7 @@ export function taskCard(task, o = {}) {
   const el = h('section.task', { 'data-input': task.input },
     h('div.prompt', {}, h('h1', { tabindex: '-1' }, task.prompt), h('div.hilfen', {},
       o.onexample && h('button.btn.beispiel-knopf', { type: 'button', onclick: () => o.onexample() }, icon('bulb'), 'Beispiel'),
-      canSpeak() && h('button.iconbtn', { type: 'button', 'aria-label': 'Aufgabe vorlesen', onclick: () => speak(`${task.prompt} ${task.view.text ?? ''}`) }, icon('speak')))),
+      canSpeak() && h('button.iconbtn', { type: 'button', 'aria-label': 'Aufgabe vorlesen', onclick: () => speak([task.prompt, task.view.text]) }, icon('speak')))),
     h('div.view', {}, view), pad);
   function setWrong(values) {
     wrong = values;

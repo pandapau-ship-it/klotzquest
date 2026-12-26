@@ -19,6 +19,7 @@ Die App ist eine reine Web-App ohne Server und ohne Datenbank. Der Lernstand lie
 | `js/stadt.js`, `js/screens/stadt.js` | Die Stadt: ein Stadtteil je Welt (`TEILE`, nach `theme`). Neues `theme` braucht dort einen Bauplan |
 | `js/master.js` | Master-Level: drei je Fach, für die fertige Stadt, für alle Sterne und für den besiegten Klotz-König |
 | `js/mega.js`, `js/screens/mega.js` | Mega-Spiel für Master: freie 3D-Wiese mit der eigenen Stadt. Regeln, Punkte und Dauer stehen oben in `js/mega.js`, Steuerung und Anzeigen im Bildschirm |
+| `js/stimme.js`, `js/sprache.js`, `assets/stimme/` | Vorlesen mit aufgenommener Stimme. `sprache.js` macht aus angezeigtem Text gesprochenen, `stimme.js` spielt die Aufnahmen ab. Nach jeder Textänderung neu aufnehmen: `tools/stimme.py` (Anleitung steht oben in der Datei). Ohne Aufnahme spricht die Gerätestimme |
 | `js/druck.js` | T-Shirts mit Sprüchen: Motiv und Schrift |
 | `js/stage.js` | 3D-Figur und Welten (three.js) |
 | `js/update.js` | Holt neue Versionen von selbst und lädt sie, aber nie mitten in einer Runde |

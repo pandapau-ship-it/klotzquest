@@ -105,7 +105,7 @@ test('Kniffel-Runde nimmt alte Fehler auf', () => {
 
 test('zu jeder Aufgabe gibt es ein Beispiel, das die Lösung nicht verrät', () => {
   each((t, w, l) => {
-    const b = mathe.beispiel(t, `${t.text}${l}`), wo = `${w.id}/${l}: ${JSON.stringify([t, b])}`;
+    const b = mathe.beispiel(t, (t.text.length * 7 % 10) / 10), wo = `${w.id}/${l}: ${JSON.stringify([t, b])}`;
     assert.ok(b && b.schritte.length >= 2 && !/undefined|NaN|null,|Infinity/.test(JSON.stringify(b)), wo);
     assert.equal(b.input, t.input, wo);
     assert.notEqual(JSON.stringify([b.prompt, b.view]), JSON.stringify([t.prompt, t.view]), wo);

@@ -26,7 +26,8 @@ export function koennenScreen({ subject, go }) {
     if (t.tag) return t.tippText;
     return { ueben: 'Hier gehen noch viele Aufgaben daneben. Schau dir erst den Trick an.', fast: 'Fast! Noch ein paar richtige Aufgaben, dann sitzt es.', neu: t.total ? 'Davon hast du erst wenige Aufgaben gemacht.' : 'Das kennst du noch nicht. Probier es aus!' }[t.status];
   };
-  const text = [satz, ...k.tipps.map((t) => `Übe als Nächstes: ${t.world.topic}. ${grund(t)}`)];
+  // Themen einzeln, damit jede Mischung mit denselben Aufnahmen auskommt
+  const text = [...(gut.length && gut.length < k.themen.length ? ['Das kannst du schon richtig gut!', ...gut.map((t) => `${t}.`)] : [satz]), ...k.tipps.flatMap((t) => ['Und das übst du als Nächstes:', `${t.world.topic}.`, grund(t)])];
   return {
     el: h('main.page', {},
       h('button.zurueck', { type: 'button', onclick: () => go('#/') }, icon('back'), 'Alle Welten'),

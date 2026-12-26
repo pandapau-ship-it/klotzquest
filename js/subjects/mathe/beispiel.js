@@ -41,18 +41,18 @@ const hze = (n) => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
 const zahl = (n, ein, viele) => `${n === 1 ? 'einen' : n} ${n === 1 ? ein : viele}`;
 const stellenSatz = (n) => {
   const [h, z, e] = hze(n);
-  return `Hintereinander geschrieben: ${h}, ${z}, ${e}. Die Zahl heißt ${n}.`;
+  return `Schreib die Ziffern hintereinander: ${h}, ${z}, ${e}. Fertig ist die ${n}!`;
 };
 const leer = (n) => {
   const [, z, e] = hze(n);
-  return z && e ? null : `${z ? 'Einer' : 'Zehner'} gibt es keine. Dort schreibst du eine 0.`;
+  return z && e ? null : `${z ? 'Einer' : 'Zehner'} gibt es keine. Aufgepasst, da schreibst du eine 0!`;
 };
 function rundeSchritte(n, base) {
   const p = base === 10 ? n % 10 : Math.floor(n / 10) % 10, lo = Math.floor(n / base) * base;
   return [
     `Die ${n} liegt zwischen ${lo} und ${lo + base}.`,
-    `Schau auf die ${base === 10 ? 'Einerstelle' : 'Zehnerstelle'}. Dort steht eine ${p}.`,
-    p < 5 ? `Die ${p} ist kleiner als 5. Also rundest du ab.` : `Die ${p} ist ${p === 5 ? 'eine 5. Bei 5 rundest du immer auf.' : 'größer als 5. Also rundest du auf.'}`,
+    `Schau auf die ${base === 10 ? 'Einerstelle' : 'Zehnerstelle'}. Was steht da? Eine ${p}!`,
+    p < 5 ? `Die ${p} ist kleiner als 5. Also geht es runter: Du rundest ab.` : p === 5 ? 'Genau eine 5! Und bei einer 5 rundest du immer auf.' : `Die ${p} ist größer als 5. Also geht es hoch: Du rundest auf.`,
     `${n} ≈ ${G.runde(n, base)}`,
   ];
 }
@@ -67,7 +67,7 @@ function tafelSchritte(t) {
       if (!best || d < best.d) best = { a, b, d };
     }
     const { a, b } = best, dr = b.r - a.r, dc = b.c - a.c;
-    weg.push(`Von ${a.wert} aus ${[richtung(dr, 'nach unten', 'nach oben', 10), richtung(dc, 'nach rechts', 'nach links', 1)].filter(Boolean).join(', dann ')}. Das ist ${b.wert}.`);
+    weg.push(`Von ${a.wert} aus ${[richtung(dr, 'nach unten', 'nach oben', 10), richtung(dc, 'nach rechts', 'nach links', 1)].filter(Boolean).join(', dann ')}. Da steht die ${b.wert}!`);
     b.da = true;
   }
   return weg;
@@ -76,12 +76,12 @@ const richtung = (d, plus, minus, wert) => (d ? `${Math.abs(d) === 1 ? 'ein Feld
 
 // Die Erklärung in kurzen Schritten. Sie wird auch vorgelesen.
 const SCHRITTE = {
-  nachbarzahl: ({ data: { n } }) => [`Eine Zahl vor ${n} kommt die ${n - 1}. Das ist der Vorgänger.`, `Eine Zahl nach ${n} kommt die ${n + 1}. Das ist der Nachfolger.`],
+  nachbarzahl: ({ data: { n } }) => [`Geh einen Schritt zurück: Vor der ${n} kommt die ${n - 1}. Das ist der Vorgänger.`, `Und jetzt einen Schritt weiter: Nach der ${n} kommt die ${n + 1}. Das ist der Nachfolger!`],
   nachbarzehner: (t) => nachbarSchritte(t, 'Zehner', 'einer 0'),
   nachbarhunderter: (t) => nachbarSchritte(t, 'Hunderter', 'zwei Nullen'),
   bloecke: ({ data: { n } }) => {
     const [h, z, e] = hze(n);
-    return [`Du siehst ${zahl(h, 'Hunderter', 'Hunderter')}. Das sind ${h * 100}.`, z ? `Dazu ${zahl(z, 'Zehner', 'Zehner')}. Das sind ${z * 10}.` : null, e ? `Und ${zahl(e, 'Einer', 'Einer')}.` : null, leer(n), `Zusammen ist das die ${n}.`];
+    return [`Du siehst ${zahl(h, 'Hunderter', 'Hunderter')}. Das sind schon ${h * 100}!`, z ? `Dazu ${zahl(z, 'Zehner', 'Zehner')}. Das sind ${z * 10}.` : null, e ? `Und ${zahl(e, 'Einer', 'Einer')}.` : null, leer(n), `Alles zusammen ist das die ${n}!`];
   },
   tafelLesen: ({ data: { n } }) => {
     const [h, z, e] = hze(n);
@@ -89,15 +89,15 @@ const SCHRITTE = {
   },
   tafelSchreiben: ({ data: { n } }) => {
     const [h, z, e] = hze(n);
-    return [`Die ${n} hat drei Ziffern. Jede bekommt ihren Platz.`, `Vorne die ${h}: Das sind die Hunderter.`, `In der Mitte die ${z}: Das sind die Zehner.`, `Hinten die ${e}: Das sind die Einer.`];
+    return [`Die ${n} hat drei Ziffern. Und jede bekommt ihren eigenen Platz!`, `Vorne die ${h}: Das sind die Hunderter.`, `In der Mitte die ${z}: Das sind die Zehner.`, `Hinten die ${e}: Das sind die Einer.`];
   },
   zerlegen: ({ data: { n } }) => {
     const [h, z, e] = hze(n);
-    return [`${h * 100} hat ${zahl(h, 'Hunderter', 'Hunderter')}. Vorne steht die ${h}.`, z ? `${z * 10} hat ${zahl(z, 'Zehner', 'Zehner')}. In die Mitte kommt die ${z}.` : null, e ? `Hinten steht die ${e} bei den Einern.` : null, leer(n), `Das ergibt ${n}.`];
+    return [`${h * 100} hat ${zahl(h, 'Hunderter', 'Hunderter')}. Vorne steht die ${h}.`, z ? `${z * 10} hat ${zahl(z, 'Zehner', 'Zehner')}. In die Mitte kommt die ${z}.` : null, e ? `Hinten steht die ${e} bei den Einern.` : null, leer(n), `Zusammengesetzt ist das die ${n}!`];
   },
   wort: ({ data: { n } }) => {
     const [h, z, e] = hze(n), rest = n % 100;
-    return [`Vorne hörst du ${h === 1 ? 'einhundert' : `${h} hundert`}. Also kommt die ${h} nach vorne.`, z > 1 && e ? `Dann hörst du ${rest}. Du hörst zuerst die ${e}, schreibst aber zuerst die ${z}.` : `Danach hörst du ${rest}.`, leer(n), `Die Zahl heißt ${n}.`];
+    return [`Vorne hörst du ${h === 1 ? 'einhundert' : `${h} hundert`}. Also kommt die ${h} nach vorne.`, z > 1 && e ? `Dann hörst du ${rest}. Du hörst zuerst die ${e}, schreibst aber zuerst die ${z}.` : `Danach hörst du ${rest}.`, leer(n), `Geschafft! Die Zahl heißt ${n}.`];
   },
   durcheinander: ({ data: { n } }) => {
     const [h, z, e] = hze(n);
@@ -110,17 +110,17 @@ const SCHRITTE = {
   tafelLuecken: tafelSchritte,
   ausschnitt: tafelSchritte,
   raetsel: ({ data: { n, dr, dc }, answer: [a] }) => [
-    `Starte bei der ${n}.`,
+    `Los geht es bei der ${n}.`,
     `Gehe ${richtung(dr, 'nach unten', 'nach oben', 10)}. Das ist ${n + dr * 10}.`,
     dc ? `Gehe ${richtung(dc, 'nach rechts', 'nach links', 1)}. Das ist ${a}.` : null,
-    `Meine Zahl heißt ${a}.`,
+    `Rätsel gelöst! Meine Zahl heißt ${a}.`,
   ],
   leporello: ({ data: { n }, answer: [a] }) => [`Jedes Feld endet mit einem vollen Hunderter.`, n % 100 === 0 ? `Die ${n} ist selbst ein voller Hunderter. Sie ist die letzte Zahl auf ihrem Feld.` : `Der nächste volle Hunderter nach ${n} ist ${Math.ceil(n / 100) * 100}.`, `Also steht die ${n} auf dem Feld ${a}.`],
   strahlLesen: strahlSchritte,
   strahlSetzen: strahlSchritte,
   schritte: (t) => {
     const f = t.view.items.map((x) => (typeof x === 'number' ? x : t.answer[x.s])), plus = f[1] > f[0], s = t.data.step;
-    return [`Von ${f[0]} zu ${f[1]} ${plus ? 'kommen' : 'gehen'} ${s} ${plus ? 'dazu' : 'weg'}.`, `So geht es weiter: ${[2, 3, 4].map((i) => `${f[i - 1]} ${plus ? '+' : '−'} ${s} = ${f[i]}`).join(', ')}.`, `Prüfe am Ende: Nach ${f[4]} kommt ${f[5]}. Das passt.`];
+    return [`Von ${f[0]} zu ${f[1]} ${plus ? 'kommen' : 'gehen'} ${s} ${plus ? 'dazu' : 'weg'}.`, `So geht es weiter: ${[2, 3, 4].map((i) => `${f[i - 1]} ${plus ? '+' : '−'} ${s} = ${f[i]}`).join(', ')}.`, `Prüfe am Ende: Nach ${f[4]} kommt ${f[5]}. Passt genau!`];
   },
   rundenZ: (t) => rundenErklaert(t, 10),
   rundenH: (t) => rundenErklaert(t, 100),
@@ -134,7 +134,7 @@ function nachbarSchritte({ data: { n }, answer: [a, b] }, name, ende) {
 }
 function strahlSchritte({ view: v, answer: [n] }) {
   const von = Math.max(...v.labels.filter((x) => x < n)), k = (n - von) / v.step;
-  return [`Von einem Strich zum nächsten sind es ${v.step}.`, `Starte bei ${von}.`, `Zähle ${k === 1 ? 'einen Strich' : `${k} Striche`} nach rechts. Dort ist die ${n}.`];
+  return [`Von einem Strich zum nächsten sind es ${v.step}.`, `Starte bei der ${von}.`, `Zähle ${k === 1 ? 'einen Strich' : `${k} Striche`} nach rechts. Und da ist sie, die ${n}!`];
 }
 function rundenErklaert(t, base) {
   if (t.data.z === undefined) {
@@ -142,7 +142,7 @@ function rundenErklaert(t, base) {
     return t.input === 'choice' ? s.slice(0, 3) : s;
   }
   const { z } = t.data, h = base / 2, [a] = t.answer;
-  return [`Gesucht ist eine Zahl, die nah genug an ${z} liegt.`, `Von ${z - h} bis ${z + h - 1} wird alles zu ${z} gerundet.`, `Die ${a} liegt dazwischen. Die anderen Zahlen nicht.`];
+  return [`Gesucht ist eine Zahl, die nah genug an ${z} liegt.`, `Von ${z - h} bis ${z + h - 1} wird alles zu ${z} gerundet.`, `Die ${a} liegt dazwischen. Die anderen Zahlen nicht. Also ist sie es!`];
 }
 
 // Bilder zum Beispiel: ergänzen die Aufgabe, wo eine Anschauung hilft.
@@ -159,19 +159,30 @@ function bild(t) {
   return { view: t.view };
 }
 
+const verraet = (task, x) => {
+  const tabu = new Set(task.answer.map(String));
+  return x.text === task.text || (task.maxLen === 1 ? String(x.answer) === String(task.answer) : x.options?.length !== 2 && x.answer.some((a) => tabu.has(String(a))));
+};
 /** Dieselbe Aufgabenart mit neuen Zahlen, die die Lösung von `task` nicht verraten. */
 export function aehnlich(task, seed = Math.random()) {
   const neu = NEU[task.skill]?.(task);
   if (!neu) return null;
-  const rng = makeRng(seed), tabu = new Set(task.answer.map(String));
-  const verraet = (x) => x.text === task.text || (task.maxLen === 1 ? String(x.answer) === String(task.answer) : x.options?.length !== 2 && x.answer.some((a) => tabu.has(String(a))));
+  const rng = makeRng(seed);
   let t = neu(rng);
-  for (let i = 0; i < 80 && verraet(t); i++) t = neu(rng);
+  for (let i = 0; i < 80 && verraet(task, t); i++) t = neu(rng);
   return { ...t, world: task.world };
 }
 
-export function beispiel(task, seed) {
-  const t = aehnlich(task, seed);
-  if (!t) return null;
+// Beispiele kommen aus einem festen Vorrat, damit es zu jedem Satz eine Aufnahme gibt. `ab` (0 bis 1) wählt, wo gesucht wird.
+const VORRAT = 6;
+export function beispiel(task, ab = Math.random()) {
+  const neu = NEU[task.skill]?.(task);
+  if (!neu) return null;
+  const start = Math.floor(ab * VORRAT);
+  let t;
+  for (let i = 0; i < 60; i++) {
+    t = neu(makeRng(`${task.skill}-${i < VORRAT ? (start + i) % VORRAT : i}`));
+    if (!verraet(task, t)) break;
+  }
   return { prompt: t.prompt, answer: t.answer, input: t.input, ...bild(t), schritte: SCHRITTE[t.skill](t).filter(Boolean) };
 }

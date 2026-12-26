@@ -54,7 +54,7 @@ export function frageCard(task, { onexample, onkey } = {}) {
   const el = h('section.task.fragekarte', {},
     h('div.prompt', {}, h('h1', { tabindex: '-1' }, task.frage ?? task.prompt), h('div.hilfen', {},
       onexample && h('button.btn.beispiel-knopf', { type: 'button', onclick: () => onexample() }, icon('bulb'), 'Beispiel'),
-      canSpeak() && h('button.iconbtn', { type: 'button', 'aria-label': 'Aufgabe vorlesen', onclick: () => speak(`${task.frage ?? task.prompt} ${task.view.text ?? ''}`) }, icon('speak')))),
+      canSpeak() && h('button.iconbtn', { type: 'button', 'aria-label': 'Aufgabe vorlesen', onclick: () => speak([task.frage ?? task.prompt, task.view.text]) }, icon('speak')))),
     h('div.view', {}, view));
   return {
     el, key: onkey,

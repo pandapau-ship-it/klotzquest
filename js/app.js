@@ -7,6 +7,7 @@ import { grundScreen, lektionScreen } from './screens/grund.js';
 import { koennenScreen } from './screens/koennen.js';
 import { playScreen } from './screens/play.js';
 import { stadtScreen } from './screens/stadt.js';
+import { vorladen } from './stimme.js';
 import { megaScreen } from './screens/mega.js';
 import { megaRunden } from './master.js';
 import { bonusScreen } from './screens/bonus.js';
@@ -101,6 +102,7 @@ if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('arbeit') ?? '')) {
 }
 
 knopfFunken();
+if (!params.has('ohne-sw')) setTimeout(vorladen, 8000);
 addEventListener('hashchange', render);
 addEventListener('pagehide', () => store.save());
 render();
