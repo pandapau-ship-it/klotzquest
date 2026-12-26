@@ -72,7 +72,7 @@ export function startChopper(el, look, themeId, { seconds = 45, seed = Date.now(
       d.scale.setScalar(0.7);
       scene.add(d);
     }
-    av = held(scene, look, -0.55, 0.08, 0.35, Math.PI / 2 - 0.25);
+    av = held(scene, { ...look, hand: 'none', shield: 'none' }, -0.55, 0.08, 0.35, Math.PI / 2 - 0.25);
     ziel = new T.Mesh(new T.CylinderGeometry(0.34, 0.34, 0.06, 20), new T.MeshBasicMaterial({ color: '#ffffff' }));
     const kern = new T.Mesh(new T.CylinderGeometry(0.2, 0.2, 0.08, 20), new T.MeshBasicMaterial({ color: '#ff4d4d' }));
     ziel.rotation.x = Math.PI / 2;

@@ -14,10 +14,13 @@ import { geschafft } from './grund.js';
 import { koennenZeile } from './koennen.js';
 import { SPIELE } from './bonus.js';
 import { BADGES, checkBadges } from '../badges.js';
-import { SKINS, COLORS, HATS, PETS } from '../items.js';
+import { SKINS, COLORS, HAARE, WAREN } from '../items.js';
 import * as store from '../store.js';
 
 export const cover = (theme, eager) => h('img.cover', { src: `assets/${theme}.webp`, alt: '', width: 640, height: 360, loading: eager ? 'eager' : 'lazy' });
+const warenbild = (kind, it) => (kind === 'pet' && it.id === 'none' ? h('span.ware-bild') : h('img.ware-bild', { src: `assets/shop/${kind}-${it.id}.webp`, alt: '', width: 160, height: 160, decoding: 'sync' }));
+// Lange Namen trennen wir selbst, damit auf der Karte nicht „Regenbogenflü-gel“ steht.
+const silbe = (name) => name.replace(/(?<=\p{L}{5})(mütze|helm|flügel|schwert|panzer|haar|gesicht|schild|hammer|krone|ring)$/u, '\u00AD$1');
 const levelbild = (world, l) => h('img.levelbild', { src: `assets/level/${world.theme}-${l.spiel}.webp`, alt: '', width: 256, height: 144, loading: 'lazy' });
 const worldStars = (p, s, w) => w.levels.reduce((sum, _, i) => sum + (p.levels[`${s.id}/${w.id}/${i + 1}`]?.stars ?? 0), 0);
 
@@ -99,7 +102,7 @@ export function testsScreen({ subject, go }) {
 export function avatarScreen({ refresh }) {
   const p = store.profile();
   const box = h('div.avatar-box'), shop = h('div.shop');
-  let view, tab = 'hat';
+  let view, tab = 'haare';
   // Erst anprobieren, dann kaufen: `probe` trägt die Figur nur zur Ansicht, bezahlt wird erst mit dem Knopf darunter.
   let probe = null;
   const kasse = h('div.kasse', { 'aria-live': 'polite' });
@@ -141,17 +144,43 @@ export function avatarScreen({ refresh }) {
       h('button.btn.go', { type: 'button', disabled: fehlt > 0, onclick: kaufen }, 'Jetzt kaufen', coin(), it.price));
   }
   const farben = (k, map, name) => h('fieldset.farben', {}, h('legend', {}, name), Object.entries(map).map(([id, c]) => h('button', { type: 'button', style: { '--c': c }, 'aria-label': `${name}: ${id}`, 'aria-pressed': String(p.avatar[k] === id), onclick: () => set(k, id) })));
-  const waren = (kind, list) => h('div.waren', {}, list.map((it) => {
+  const waren = (kind, titel) => h('section', {}, titel && h('h2', {}, titel), h('div.waren', {}, WAREN[kind].map((it) => {
     const hat = gehoert(kind, it), dran = probe?.it === it, an = probe?.kind === kind ? dran : p.avatar[kind] === it.id;
-    return h('button.ware', { type: 'button', 'aria-pressed': String(an), class: dran ? 'probe' : !hat && p.coins < it.price ? 'teuer' : '', onclick: () => waehle(kind, it) }, h('b', {}, it.name), h('span', {}, an && !dran ? 'Angezogen' : hat ? 'Gehört dir' : [coin(), it.price]));
-  }));
-  const TABS = { hat: ['Hüte', () => waren('hat', HATS)], pet: ['Tiere', () => waren('pet', PETS)], farbe: ['Farben', () => [farben('shirt', COLORS, 'Shirt'), farben('pants', COLORS, 'Hose'), farben('skin', SKINS, 'Haut')]] };
+    return h('button.ware', { type: 'button', 'aria-pressed': String(an), class: dran ? 'probe' : !hat && p.coins < it.price ? 'teuer' : '', onclick: () => waehle(kind, it) }, warenbild(kind, it), h('b', {}, silbe(it.name)), h('span', {}, an && !dran ? 'Angezogen' : !hat ? [coin(), it.price] : it.price ? [icon('check'), 'Gehört dir'] : 'Kostenlos'));
+  })));
+  const TABS = {
+    haare: ['Haare', () => [farben('haircolor', HAARE, 'Haarfarbe'), waren('hair')]],
+    gesicht: ['Gesicht', () => [farben('skin', SKINS, 'Haut'), waren('face', 'Gesicht'), waren('beard', 'Bart')]],
+    brillen: ['Brillen', () => waren('glasses')],
+    huete: ['Hüte', () => waren('hat')],
+    ohren: ['Ohren', () => waren('ears')],
+    kleidung: ['Kleidung', () => [farben('shirt', COLORS, 'Shirt'), farben('pants', COLORS, 'Hose'), waren('outfit')]],
+    hand: ['Ausrüstung', () => [waren('hand', 'Schwerter und mehr'), waren('shield', 'Schilde')]],
+    ruecken: ['Flügel', () => waren('back')],
+    tiere: ['Tiere', () => waren('pet')],
+    schimmer: ['Schimmer', () => waren('glow')],
+  };
+  // Was auf dem Rücken sitzt, sieht man nur von hinten.
+  const oeffne = (k) => {
+    if (k === tab) return;
+    tab = k;
+    probe = null;
+    snd('tap');
+    zeige();
+    view.dreh(k === 'ruecken' ? Math.PI - 0.6 : 0.35);
+    tabs.children[Object.keys(TABS).indexOf(k)].scrollIntoView({ inline: 'center', block: 'nearest' });
+    // Jede Abteilung beginnt oben.
+    if (seite.getBoundingClientRect().top < tabs.getBoundingClientRect().bottom) scrollTo(0, scrollY + seite.getBoundingClientRect().top - tabs.getBoundingClientRect().bottom - 12);
+  };
+  const tabs = h('div.tabs', { role: 'tablist' }, Object.entries(TABS).map(([k, [name]]) => h('button', { type: 'button', role: 'tab', onclick: () => oeffne(k) }, name)));
+  const seite = h('div.avatar-grid', {}, h('div.anprobe', {}, box, kasse), shop);
   function draw() {
     kassieren();
-    shop.replaceChildren(h('div.tabs', { role: 'tablist' }, Object.entries(TABS).map(([k, [name]]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === tab), onclick: () => ((tab = k), draw()) }, name))), ...[TABS[tab][1]()].flat());
+    Object.keys(TABS).forEach((k, i) => tabs.children[i].setAttribute('aria-selected', String(k === tab)));
+    shop.replaceChildren(...[TABS[tab][1]()].flat());
   }
   draw();
-  return { el: h('main.page.avatar', {}, h('h1', {}, 'Deine Figur'), h('div.avatar-grid', {}, h('div.anprobe', {}, box, kasse), shop)), ready() { view = stage.avatar(box, p.avatar); } };
+  return { el: h('main.page.avatar', {}, h('h1', {}, 'Deine Figur'), tabs, seite), ready() { view = stage.avatar(box, p.avatar); } };
 }
 
 export function badgesScreen() {
@@ -161,7 +190,7 @@ export function badgesScreen() {
 }
 
 export function welcomeScreen({ go, first }) {
-  const look = { shirt: 'blau', skin: 'sand', pants: 'nacht' };
+  const look = { hair: 'kurz', haircolor: 'braun', shirt: 'blau', skin: 'sand', pants: 'nacht' };
   const box = h('div.avatar-box');
   let view;
   const name = h('input.name', { id: 'name', maxlength: '20', autocomplete: 'off', placeholder: 'Zum Beispiel Blitz', required: '' });
@@ -171,6 +200,9 @@ export function welcomeScreen({ go, first }) {
     draw();
     return f;
   };
+  const frisuren = h('fieldset.frisuren');
+  const zeichne = () => frisuren.replaceChildren(h('legend', {}, 'Frisur'), ...WAREN.hair.filter((x) => !x.price).map((x) => h('button', { type: 'button', 'aria-label': `Frisur: ${x.name}`, 'aria-pressed': String(look.hair === x.id), onclick: () => ((look.hair = x.id), view.update({ ...store.DEFAULT_AVATAR, ...look }), zeichne()) }, warenbild('hair', x))));
+  zeichne();
   return {
     el: h('main.page.welcome', {}, h('div.avatar-grid', {}, box, h('form', {
       onsubmit: (e) => {
@@ -182,7 +214,7 @@ export function welcomeScreen({ go, first }) {
         snd('win');
         go('#/', true);
       },
-    }, h('p.marke', {}, 'KlotzQuest'), h('h1', {}, first ? 'Wie heißt dein Held?' : 'Neuer Spieler'), h('label', { for: 'name' }, 'Spielername'), name, farben('shirt', COLORS, 'Shirt'), farben('skin', SKINS, 'Haut'), h('button.btn.go.gross', { type: 'submit' }, icon('play'), 'Los geht’s'), !first && h('button.btn', { type: 'button', onclick: () => go('#/') }, 'Abbrechen')))),
+    }, h('p.marke', {}, 'KlotzQuest'), h('h1', {}, first ? 'Wie heißt dein Held?' : 'Neuer Spieler'), h('label', { for: 'name' }, 'Spielername'), name, frisuren, farben('haircolor', HAARE, 'Haarfarbe'), farben('skin', SKINS, 'Haut'), farben('shirt', COLORS, 'Shirt'), h('p.lead', {}, 'Später kannst du alles ändern und noch viel mehr ausprobieren.'), h('button.btn.go.gross', { type: 'submit' }, icon('play'), 'Los geht’s'), !first && h('button.btn', { type: 'button', onclick: () => go('#/') }, 'Abbrechen')))),
     ready() { view = stage.avatar(box, { ...store.DEFAULT_AVATAR, ...look }); },
   };
 }

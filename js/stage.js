@@ -1,6 +1,8 @@
 // 3D-Bühne: Figur, Hüpf-Parcours und Weltenbilder. Es gibt genau einen Renderer, der dorthin wandert, wo er gebraucht wird.
 import * as T from '../vendor/three.js';
-import { SKINS, COLORS } from './items.js';
+import { makeAvatar, pose, PET } from './figur.js';
+
+export { makeAvatar, pose, PET };
 
 export const THEMES = {
   insel: { sky: '#58c4ff', fog: '#a9e2ff', floor: '#1f8fe0', top: '#5fd35a', side: '#a9713f', deco: ['palm', 'tree', 'rock'], accent: '#ffd84a' },
@@ -37,112 +39,6 @@ export const group = (...parts) => {
   if (parts.length) g.add(...parts);
   return g;
 };
-
-/* ---------- Figur ---------- */
-
-const faces = {};
-function faceMat(mood) {
-  if (faces[mood]) return faces[mood];
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  g.fillStyle = g.strokeStyle = '#20222b';
-  g.lineCap = 'round';
-  g.lineWidth = 7;
-  for (const x of [40, 88]) {
-    if (mood === 'happy') g.beginPath(), g.arc(x, 56, 10, Math.PI, 0), g.stroke();
-    else {
-      g.beginPath(), g.ellipse(x, 50, 8, 12, 0, 0, 7), g.fill();
-      g.fillStyle = '#fff';
-      g.beginPath(), g.arc(x + 3, 45, 3.5, 0, 7), g.fill();
-      g.fillStyle = '#20222b';
-    }
-  }
-  g.beginPath();
-  if (mood === 'happy') g.arc(64, 78, 20, 0, Math.PI), g.closePath(), g.fill();
-  else if (mood === 'oops') g.arc(64, 92, 9, 0, 7), g.stroke();
-  else g.arc(64, 72, 20, 0.35, Math.PI - 0.35), g.stroke();
-  const map = new T.CanvasTexture(c);
-  map.colorSpace = T.SRGBColorSpace;
-  return (faces[mood] = new T.MeshBasicMaterial({ map, transparent: true }));
-}
-
-const HAT = {
-  cap: () => group(box(0.86, 0.24, 0.86, '#ff4d4d', 0, 0.1, 0, 0.1), box(0.7, 0.07, 0.4, '#d93636', 0, 0.02, 0.55, 0.03)),
-  beanie: () => group(box(0.88, 0.36, 0.88, '#2fc46b', 0, 0.12, 0, 0.14), box(0.92, 0.14, 0.92, '#eef1f6', 0, -0.04, 0, 0.05), box(0.22, 0.22, 0.22, '#eef1f6', 0, 0.4, 0, 0.09)),
-  phones: () => group(box(0.98, 0.09, 0.2, '#2b3045', 0, 0.1, 0, 0.04), box(0.14, 0.42, 0.36, '#3b82ff', 0.48, -0.32, 0, 0.06), box(0.14, 0.42, 0.36, '#3b82ff', -0.48, -0.32, 0, 0.06), box(0.08, 0.36, 0.16, '#2b3045', 0.47, -0.06, 0, 0.03), box(0.08, 0.36, 0.16, '#2b3045', -0.47, -0.06, 0, 0.03)),
-  party: () => group(cyl(0, 0.36, 0.74, '#ff6fb5', 0, 0.36, 0, 20), cyl(0.27, 0.31, 0.1, '#ffd84a', 0, 0.16, 0, 20), box(0.18, 0.18, 0.18, '#5cf2ff', 0, 0.76, 0, 0.07)),
-  viking: () => {
-    const horn = (s) => {
-      const h = cyl(0.02, 0.12, 0.5, '#f4ead2', s * 0.6, 0.28, 0, 12);
-      h.rotation.z = -s * 0.55;
-      return h;
-    };
-    return group(box(0.88, 0.34, 0.88, '#8b93a5', 0, 0.12, 0, 0.13), box(0.92, 0.12, 0.92, '#c98a2c', 0, -0.03, 0, 0.04), horn(1), horn(-1));
-  },
-  wizard: () => {
-    const top = cyl(0, 0.38, 0.95, '#5b3fc0', 0, 0.48, 0, 20);
-    top.rotation.z = -0.12;
-    return group(cyl(0.66, 0.66, 0.07, '#46309a', 0, 0.02, 0, 24), top, box(0.13, 0.13, 0.04, '#ffd84a', 0, 0.36, 0.27, 0.02, 0.4), cyl(0.36, 0.39, 0.1, '#ffc533', 0, 0.1, 0, 20));
-  },
-  crown: () => {
-    const g = group(box(0.84, 0.2, 0.84, '#ffc533', 0, 0.06, 0, 0.03, 0.15));
-    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1]]) g.add(box(0.16, 0.26, 0.16, '#ffc533', x * 0.34, 0.26, z * 0.34, 0.03, 0.15), box(0.1, 0.1, 0.1, '#ff4d6d', x * 0.34, 0.44, z * 0.34, 0.04, 0.2));
-    return g;
-  },
-};
-
-export const PET = {
-  cat: () => group(box(0.42, 0.36, 0.5, '#ff9b3d', 0, 0.2), box(0.44, 0.38, 0.36, '#ffb162', 0, 0.46, 0.24), box(0.12, 0.14, 0.08, '#ff9b3d', -0.14, 0.7, 0.24, 0.02), box(0.12, 0.14, 0.08, '#ff9b3d', 0.14, 0.7, 0.24, 0.02), box(0.07, 0.09, 0.02, '#20222b', -0.1, 0.5, 0.425, 0.01), box(0.07, 0.09, 0.02, '#20222b', 0.1, 0.5, 0.425, 0.01), box(0.08, 0.36, 0.08, '#ff9b3d', 0, 0.44, -0.28, 0.03)),
-  chick: () => group(box(0.44, 0.44, 0.42, '#ffd84a', 0, 0.26, 0, 0.12), box(0.16, 0.08, 0.14, '#ff8a2b', 0, 0.28, 0.25, 0.03), box(0.07, 0.09, 0.02, '#20222b', -0.11, 0.36, 0.215, 0.01), box(0.07, 0.09, 0.02, '#20222b', 0.11, 0.36, 0.215, 0.01), box(0.08, 0.2, 0.26, '#ffc21f', 0.24, 0.26, 0, 0.03), box(0.08, 0.2, 0.26, '#ffc21f', -0.24, 0.26, 0, 0.03)),
-  robot: () => group(box(0.46, 0.4, 0.42, '#aeb7c9', 0, 0.26), box(0.36, 0.2, 0.03, '#20222b', 0, 0.3, 0.21, 0.01), box(0.07, 0.07, 0.03, '#5cf2ff', -0.09, 0.3, 0.225, 0.01, 0.9), box(0.07, 0.07, 0.03, '#5cf2ff', 0.09, 0.3, 0.225, 0.01, 0.9), box(0.04, 0.18, 0.04, '#7c8699', 0, 0.54, 0, 0.01), box(0.1, 0.1, 0.1, '#ff4d4d', 0, 0.66, 0, 0.04, 0.5)),
-  dragon: () => {
-    const wing = (s) => {
-      const w = box(0.4, 0.05, 0.3, '#ff8a2b', s * 0.38, 0.44, -0.05, 0.02);
-      w.rotation.z = s * 0.5;
-      return w;
-    };
-    return group(box(0.4, 0.38, 0.52, '#36c275', 0, 0.24), box(0.4, 0.34, 0.36, '#4fdc8d', 0, 0.54, 0.24), box(0.26, 0.14, 0.14, '#4fdc8d', 0, 0.47, 0.46, 0.04), box(0.07, 0.1, 0.02, '#20222b', -0.1, 0.62, 0.425, 0.01), box(0.07, 0.1, 0.02, '#20222b', 0.1, 0.62, 0.425, 0.01), box(0.08, 0.16, 0.08, '#ffd84a', -0.12, 0.76, 0.18, 0.02), box(0.08, 0.16, 0.08, '#ffd84a', 0.12, 0.76, 0.18, 0.02), box(0.14, 0.14, 0.4, '#36c275', 0, 0.16, -0.42, 0.04), wing(1), wing(-1));
-  },
-};
-
-export function makeAvatar(a) {
-  const skin = SKINS[a.skin] ?? SKINS.sand, shirt = COLORS[a.shirt] ?? COLORS.blau, pants = COLORS[a.pants] ?? COLORS.nacht;
-  const limb = (w, h, d, colorTop, colorEnd, x, y, z) => {
-    const g = group(box(w, h * 0.7, d, colorTop, 0, -h * 0.35, 0, 0.07), box(w * 0.98, h * 0.32, d * 1.02, colorEnd, 0, -h * 0.84, 0.01, 0.06));
-    g.position.set(x, y, z);
-    return g;
-  };
-  const armL = limb(0.3, 0.86, 0.32, shirt, skin, -0.6, 1.5, 0), armR = limb(0.3, 0.86, 0.32, shirt, skin, 0.6, 1.5, 0);
-  const legL = limb(0.38, 0.72, 0.4, pants, '#f4f6fa', -0.21, 0.72, 0), legR = limb(0.38, 0.72, 0.4, pants, '#f4f6fa', 0.21, 0.72, 0);
-  const face = new T.Mesh(geo('face', () => new T.PlaneGeometry(0.72, 0.72)), faceMat('calm'));
-  face.position.set(0, 0.4, 0.411);
-  const head = group(box(0.8, 0.8, 0.8, skin, 0, 0.4, 0, 0.16), face);
-  head.position.y = 1.54;
-  if (HAT[a.hat]) {
-    const hat = HAT[a.hat]();
-    hat.position.y = 0.8;
-    head.add(hat);
-  }
-  const body = group(box(0.86, 0.84, 0.46, shirt, 0, 1.12, 0, 0.08), box(0.3, 0.3, 0.03, '#ffffff', 0, 1.2, 0.225, 0.02), box(0.16, 0.16, 0.03, shirt, 0, 1.2, 0.24, 0.02), armL, armR, legL, legR, head);
-  const root = group(body);
-  if (PET[a.pet]) {
-    root.pet = PET[a.pet]();
-    root.pet.position.set(1.15, 0, -0.1);
-    root.add(root.pet);
-  }
-  return Object.assign(root, { body, head, armL, armR, legL, legR, setMood: (m) => (face.material = faceMat(m)) });
-}
-
-export function pose(av, t, { air = 0, cheer = 0 } = {}) {
-  const swing = Math.sin(t * 2.2) * 0.07;
-  av.armL.rotation.set(swing - air * 2.4, 0, -0.06 - cheer * 2.6 + Math.sin(t * 9) * 0.2 * cheer);
-  av.armR.rotation.set(-swing - air * 2.4, 0, 0.06 + cheer * 2.6 - Math.sin(t * 9) * 0.2 * cheer);
-  av.legL.rotation.x = air * 0.7;
-  av.legR.rotation.x = -air * 0.6;
-  av.body.scale.y = 1 + Math.sin(t * 2.2) * 0.01;
-  if (av.pet) av.pet.position.y = 0.12 + Math.abs(Math.sin(t * 3)) * 0.16;
-}
 
 /* ---------- Welt ---------- */
 
@@ -454,7 +350,7 @@ class Stage {
         pose(av, t, { cheer: jubel });
       };
     });
-    if (!this.ok) return { update() {}, jubel() {} };
+    if (!this.ok) return { update() {}, dreh() {}, jubel() {} };
     if (spin) {
       el.onpointerdown = (e) => (drag = e.clientX);
       el.onpointermove = (e) => { if (drag !== null) turn += (e.clientX - drag) * 0.012, (drag = e.clientX); };
@@ -468,6 +364,10 @@ class Stage {
         this.scene.add(av);
         av.setMood('happy');
         this.tween(0.45, (k) => (av.position.y = 0.1 + Math.sin(k * Math.PI) * 0.6));
+      },
+      dreh: (ziel) => {
+        const von = turn;
+        if (Math.abs(ziel - von) > 0.01) this.tween(0.5, (k) => (turn = von + (ziel - von) * ease(k)));
       },
       // Freudensprung mit Drehung, wenn etwas gekauft wurde
       jubel: () => this.tween(1.1, (k) => {

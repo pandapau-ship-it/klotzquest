@@ -1,20 +1,54 @@
-// Alles, was man für die Spielfigur anziehen oder mit Münzen freischalten kann.
-export const SKINS = { sand: '#f2c79b', honig: '#d99a5b', kakao: '#8a5a3b', nuss: '#5b3a28', mint: '#7fe0b8', lila: '#b79bff' };
-export const COLORS = { blau: '#3b82ff', rot: '#ff4d4d', gruen: '#2fc46b', gelb: '#ffc533', pink: '#ff6fb5', orange: '#ff8a2b', weiss: '#eef1f6', nacht: '#2b3045' };
+// Alles, was man für die Spielfigur anziehen oder mit Münzen freischalten kann. Wie es aussieht, steht in js/figur.js.
+// Gekauftes merkt sich der Lernstand als `kind:id`. Kennungen deshalb nie umbenennen.
+export const SKINS = { hell: '#ffe0c4', sand: '#f2c79b', honig: '#d99a5b', kakao: '#8a5a3b', nuss: '#5b3a28', mint: '#7fe0b8', lila: '#b79bff', himmel: '#8fd0ff' };
+export const COLORS = { blau: '#3b82ff', rot: '#ff4d4d', gruen: '#2fc46b', gelb: '#ffc533', pink: '#ff6fb5', orange: '#ff8a2b', lila: '#8d6bff', tuerkis: '#2bd4c4', weiss: '#eef1f6', nacht: '#2b3045' };
+export const HAARE = { schwarz: '#23212b', braun: '#6b4226', kastanie: '#9a4f24', blond: '#f2cf63', rot: '#d9562b', grau: '#c9ced9', pink: '#ff6fb5', lila: '#8d6bff', blau: '#3b9bff', tuerkis: '#2bd4c4', gruen: '#4fd06b' };
+
+const ohne = { id: 'none', name: 'Ohne', price: 0 };
+const it = (id, name, price) => ({ id, name, price });
 export const HATS = [
-  { id: 'none', name: 'Ohne', price: 0 },
-  { id: 'cap', name: 'Kappe', price: 40 },
-  { id: 'beanie', name: 'Mütze', price: 60 },
-  { id: 'phones', name: 'Kopfhörer', price: 90 },
-  { id: 'party', name: 'Partyhut', price: 120 },
-  { id: 'viking', name: 'Wikingerhelm', price: 180 },
-  { id: 'wizard', name: 'Zauberhut', price: 240 },
-  { id: 'crown', name: 'Krone', price: 400 },
+  ohne, it('cap', 'Kappe', 40), it('schleife', 'Schleife', 40), it('beanie', 'Mütze', 60), it('blumen', 'Blumenkranz', 80), it('phones', 'Kopfhörer', 90), it('koch', 'Kochmütze', 110), it('party', 'Partyhut', 120),
+  it('winter', 'Weihnachtsmütze', 130), it('cowboy', 'Cowboyhut', 150), it('propeller', 'Propellermütze', 170), it('viking', 'Wikingerhelm', 180), it('zylinder', 'Zylinder', 190), it('pirat', 'Piratenhut', 220), it('wizard', 'Zauberhut', 240),
+  it('tiara', 'Diadem', 260), it('ritter', 'Ritterhelm', 300), it('astro', 'Astronautenhelm', 350), it('crown', 'Krone', 400), it('diamant', 'Diamantkrone', 800),
 ];
 export const PETS = [
-  { id: 'none', name: 'Ohne', price: 0 },
-  { id: 'cat', name: 'Würfelkatze', price: 100 },
-  { id: 'chick', name: 'Klotzküken', price: 150 },
-  { id: 'robot', name: 'Mini-Robo', price: 220 },
-  { id: 'dragon', name: 'Baby-Drache', price: 350 },
+  ohne, it('hund', 'Klotzhund', 80), it('cat', 'Würfelkatze', 100), it('hase', 'Hoppelhase', 120), it('chick', 'Klotzküken', 150), it('schleim', 'Wackelschleim', 170), it('pinguin', 'Pinguin', 190), it('fuchs', 'Fuchs', 210), it('robot', 'Mini-Robo', 220),
+  it('panda', 'Panda', 240), it('axolotl', 'Axolotl', 280), it('geist', 'Kleiner Geist', 300), it('dragon', 'Baby-Drache', 350), it('hai', 'Landhai', 400), it('einhorn', 'Einhorn', 450), it('ufo', 'Mini-Ufo', 520), it('phoenix', 'Feuervogel', 650),
 ];
+// Frisuren, Gesichter und einfache Kleidung kosten nichts: Jedes Kind soll gleich so aussehen können, wie es mag.
+export const HAIR = [
+  ohne, it('kurz', 'Kurz', 0), it('seite', 'Seitenscheitel', 0), it('stachel', 'Stachelig', 0), it('locken', 'Locken', 0), it('bob', 'Bob', 0), it('lang', 'Lang', 0), it('zopf', 'Pferdeschwanz', 0), it('zoepfe', 'Zwei Zöpfe', 0), it('dutt', 'Dutt', 0), it('flechten', 'Flechtzöpfe', 0),
+  it('iro', 'Irokese', 90), it('rasta', 'Rastazöpfe', 110), it('puffs', 'Zwei Puschel', 110), it('riesig', 'Riesenlocken', 160), it('regenbogen', 'Regenbogenhaar', 260), it('kristall', 'Kristallhaar', 320), it('flamme', 'Flammenhaar', 380),
+];
+export const FACES = [
+  it('none', 'Normal', 0), it('wimpern', 'Wimpern', 0), it('sprossen', 'Sommersprossen', 0), it('backen', 'Rosa Backen', 0), it('frech', 'Frech', 0), it('stern', 'Sternaugen', 120), it('katze', 'Katzengesicht', 140), it('robo', 'Robotergesicht', 200),
+];
+export const BEARDS = [
+  { ...ohne, name: 'Ohne Bart' }, it('schnurr', 'Schnurrbart', 50), it('ziege', 'Ziegenbart', 60), it('voll', 'Vollbart', 80), it('zwirbel', 'Zwirbelbart', 120), it('nikolaus', 'Nikolausbart', 150),
+];
+export const GLASSES = [
+  ohne, it('rund', 'Runde Brille', 50), it('eckig', 'Schlaue Brille', 60), it('klappe', 'Augenklappe', 80), it('sonne', 'Sonnenbrille', 100), it('herz', 'Herzbrille', 140), it('taucher', 'Taucherbrille', 150), it('stern', 'Sternbrille', 160), it('ski', 'Skibrille', 170), it('pixel', 'Pixelbrille', 200), it('visier', 'Leuchtvisier', 280),
+];
+export const EARS = [
+  ohne, it('baer', 'Bärenohren', 80), it('katze', 'Katzenohren', 90), it('hase', 'Hasenohren', 110), it('elf', 'Elfenohren', 120), it('fuchs', 'Fuchsohren', 130), it('hoerner', 'Teufelshörner', 170), it('einhorn', 'Einhorn-Horn', 230), it('antenne', 'Alien-Fühler', 180),
+];
+export const OUTFITS = [
+  it('none', 'T-Shirt', 0), it('streifen', 'Streifenshirt', 0), it('kleid', 'Kleid', 0), it('rock', 'Shirt mit Rock', 0), it('hoodie', 'Hoodie', 80), it('latz', 'Latzhose', 90), it('trikot', 'Trikot Nummer 10', 110), it('blumenkleid', 'Blumenkleid', 130), it('leder', 'Lederjacke', 180), it('tutu', 'Ballettkleid', 190), it('ninja', 'Ninja', 220),
+  it('held', 'Superheld', 250), it('anzug', 'Anzug mit Fliege', 260), it('ballkleid', 'Glitzer-Ballkleid', 320), it('ritter', 'Ritterrüstung', 360), it('astro', 'Raumanzug', 420), it('gold', 'Goldrüstung', 900),
+];
+export const BACKS = [
+  ohne, it('ranzen', 'Rucksack', 80), it('umhang', 'Roter Umhang', 130), it('gitarre', 'Gitarre', 200), it('panzer', 'Schildkrötenpanzer', 210), it('schmetterling', 'Schmetterlingsflügel', 280), it('engel', 'Engelsflügel', 320), it('drache', 'Drachenflügel', 380), it('jetpack', 'Jetpack', 450), it('regenbogen', 'Regenbogenflügel', 700),
+];
+export const GLOWS = [
+  ohne, it('blasen', 'Seifenblasen', 120), it('schnee', 'Schneeflocken', 140), it('herzen', 'Herzchen', 180), it('schimmer', 'Goldschimmer', 250), it('sterne', 'Sternenkreis', 280), it('heilig', 'Heiligenschein', 300), it('noten', 'Musiknoten', 220), it('feuer', 'Feuerfunken', 380), it('regenbogen', 'Regenbogenring', 550),
+];
+// Ausrüstung für die rechte und die linke Hand
+export const HANDS = [
+  ohne, it('holz', 'Holzschwert', 60), it('stab', 'Zauberstab', 100), it('fackel', 'Fackel', 110), it('mikro', 'Mikrofon', 120), it('hacke', 'Spitzhacke', 140), it('lolli', 'Riesenlolli', 150), it('schwert', 'Ritterschwert', 180), it('bogen', 'Bogen', 210), it('dreizack', 'Dreizack', 260),
+  it('hammer', 'Donnerhammer', 300), it('eis', 'Eisschwert', 340), it('leucht', 'Leuchtschwert', 380), it('feuer', 'Flammenschwert', 440), it('zepter', 'Königszepter', 480), it('diamant', 'Diamantschwert', 600), it('regenbogen', 'Regenbogenschwert', 850),
+];
+export const SHIELDS = [
+  ohne, it('holz', 'Holzschild', 60), it('ritter', 'Ritterschild', 160), it('stern', 'Sternenschild', 220), it('eis', 'Eisschild', 290), it('drache', 'Drachenschild', 360), it('energie', 'Energieschild', 500),
+];
+/** Alle Arten von Sachen: Schlüssel wie im Lernstand */
+export const WAREN = { hair: HAIR, face: FACES, beard: BEARDS, glasses: GLASSES, hat: HATS, ears: EARS, outfit: OUTFITS, back: BACKS, hand: HANDS, shield: SHIELDS, pet: PETS, glow: GLOWS };

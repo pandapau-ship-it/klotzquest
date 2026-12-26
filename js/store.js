@@ -1,11 +1,13 @@
 // Lernstand auf dem Gerät. Kein Server, keine Datenbank: alles liegt in localStorage unter einem Schlüssel.
+import { WAREN } from './items.js';
+
 const KEY = 'klotzquest';
 const VERSION = 1;
 const MAX_DETAIL = 400; // ältere Runden behalten nur ihr Ergebnis, damit der Speicher klein bleibt
 const MAX_MISTAKES = 60;
 
 const empty = () => ({ v: VERSION, active: null, profiles: {}, settings: { sound: true, examDate: null } });
-export const DEFAULT_AVATAR = { skin: 'sand', shirt: 'blau', pants: 'nacht', hat: 'none', pet: 'none' };
+export const DEFAULT_AVATAR = { skin: 'sand', shirt: 'blau', pants: 'nacht', haircolor: 'braun', ...Object.fromEntries(Object.keys(WAREN).map((k) => [k, 'none'])) };
 
 let state = null;
 let failed = false;

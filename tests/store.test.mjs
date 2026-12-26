@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as store from '../js/store.js';
+import { readFileSync, existsSync } from 'node:fs';
+import { WAREN, HAARE } from '../js/items.js';
 import mathe from '../js/subjects/mathe/index.js';
 import { topicStats, streak, nextLevel, daysUntil, errorPatterns, perDay } from '../js/stats.js';
 
@@ -94,4 +96,33 @@ test('Bonusspiel erst nach allen Levels, danach eine Runde je geschafftem Level'
   // Wer die Welt schon vor diesem Update geschafft hat, bekommt seine erste Runde auch.
   p.bonus = {};
   assert.equal(store.bonusRounds(p, mathe, w), 1);
+});
+
+test('Shop: jede Sache hat eine eindeutige Kennung, einen Bauplan und ein Bild', () => {
+  const figur = readFileSync(new URL('../js/figur.js', import.meta.url), 'utf8');
+  const plan = { hair: 'HAAR', beard: 'BART', glasses: 'BRILLE', hat: 'HAT', ears: 'OHR', outfit: 'KLEID', back: 'RUECKEN', hand: 'HAND', shield: 'SCHILD', pet: 'PET', glow: 'SCHIMMER' };
+  for (const [kind, liste] of Object.entries(WAREN)) {
+    assert.equal(new Set(liste.map((x) => x.id)).size, liste.length, kind);
+    assert.equal(liste[0].id, 'none');
+    assert.equal(liste[0].price, 0);
+    const teil = plan[kind] && figur.split(`const ${plan[kind]} = {`)[1].split('\n};')[0];
+    for (const { id } of liste.slice(1)) {
+      if (teil && id !== 'heilig') assert.match(teil, new RegExp(`^  ${id}: `, 'm'), `${kind}:${id}`);
+      if (kind === 'face') assert.ok(figur.includes(`art === '${id}'`), `${kind}:${id}`);
+      assert.ok(existsSync(new URL(`../assets/shop/${kind}-${id}.webp`, import.meta.url)), `Bild ${kind}-${id}`);
+    }
+  }
+});
+
+test('Figur von früher: Gekauftes, Münzen und Aussehen bleiben erhalten', () => {
+  const avatar = { skin: 'honig', shirt: 'rot', pants: 'nacht', hat: 'viking', pet: 'cat' };
+  const alt = { v: 1, active: 'a', settings: {}, profiles: { a: { name: 'A', coins: 321, owned: ['hat:viking', 'pet:cat'], avatar } } };
+  const p = store.normalize(alt).profiles.a;
+  assert.equal(p.coins, 321);
+  assert.deepEqual(p.owned, ['hat:viking', 'pet:cat']);
+  for (const [k, v] of Object.entries(avatar)) assert.equal(p.avatar[k], v);
+  for (const k of Object.keys(WAREN)) assert.ok(WAREN[k].some((x) => x.id === p.avatar[k]), k);
+  assert.ok(HAARE[p.avatar.haircolor]);
+  // Preise von früher Verkauftem bleiben, damit nichts plötzlich teurer wirkt.
+  assert.equal(WAREN.hat.find((x) => x.id === 'viking').price, 180);
 });
