@@ -30,18 +30,33 @@ export function play(name) {
   } catch { /* kein Ton verfügbar */ }
 }
 export const canSpeak = () => 'speechSynthesis' in globalThis;
-export const hush = () => canSpeak() && speechSynthesis.cancel();
+// Die Gerätestimme ist je nach Tablet launisch. Was hier schiefgeht, darf nie die App aufhalten.
+let sagen = 0, reden = []; // reden hält die Sätze fest, sonst räumt Chrome sie mitten im Vorlesen weg
+export function hush() {
+  clearTimeout(sagen);
+  reden = [];
+  try {
+    if (canSpeak()) speechSynthesis.cancel();
+  } catch { /* keine Stimme verfügbar */ }
+}
 // Liest einen Text oder mehrere nacheinander. onpart(i) meldet, welcher gerade dran ist, am Ende -1.
 export function speak(text, onpart) {
   hush();
   const parts = [text].flat();
-  parts.forEach((t, i) => {
+  // Direkt nach dem Abbrechen verschluckt Android den nächsten Satz, deshalb eine kleine Pause.
+  sagen = setTimeout(() => {
+    try {
+      parts.forEach((t, i) => satz(t, i));
+    } catch { /* keine Stimme verfügbar */ }
+  }, 80);
+  function satz(t, i) {
     // Rechenzeichen so aussprechen, wie Kinder sie kennen
     const u = new SpeechSynthesisUtterance(t.replaceAll('≈', 'ist ungefähr').replaceAll('−', 'minus').replaceAll('+', 'plus').replaceAll('=', 'gleich'));
     u.lang = 'de-DE';
     u.rate = 0.9;
     u.onstart = () => onpart?.(i);
     if (i === parts.length - 1) u.onend = () => onpart?.(-1);
+    reden.push(u);
     speechSynthesis.speak(u);
-  });
+  }
 }

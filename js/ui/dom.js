@@ -53,8 +53,15 @@ export const coin = () => h('span.coin', { 'aria-hidden': 'true' });
 export const stars = (n, max = 3) => h('span.stars', { role: 'img', 'aria-label': `${n} von ${max} Sternen` }, Array.from({ length: max }, (_, i) => icon('star', i < n ? 'on' : '')));
 
 export function dialog({ title, body, actions = [], cls = '', onclose }) {
-  const d = h('dialog.modal', { class: cls }, h('h2', {}, title), body, h('div.modal-actions', {}, actions.map((a) => h('button.btn', { type: 'button', class: a.cls ?? '', onclick: () => { if (a.run?.() !== false) d.close(); } }, a.label))));
-  d.addEventListener('close', () => (d.remove(), onclose?.()));
+  const d = h('dialog.modal', { class: cls }, h('h2', {}, title), body, h('div.modal-actions', {}, actions.map((a) => h('button.btn', { type: 'button', class: a.cls ?? '', onclick: () => { if (a.run?.() !== false) zu(); } }, a.label))));
+  // Räumt sofort auf und wartet nicht auf das close-Ereignis. Zurück-Geste und Escape melden sich über `close`.
+  const zu = () => {
+    if (!d.isConnected) return;
+    d.close();
+    d.remove();
+    onclose?.();
+  };
+  d.addEventListener('close', zu);
   document.body.append(d);
   d.showModal();
   return d;

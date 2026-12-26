@@ -23,13 +23,14 @@ export function exampleDialog(subject, task, onshow) {
       h('div.beispiel-kopf', {}, h('div', {}, h('small', {}, 'Beispiel'), h('b', {}, b.prompt)), canSpeak() && h('button.iconbtn', { type: 'button', 'aria-label': 'Beispiel vorlesen', onclick: read }, icon('speak'))),
       h('div.beispiel-bild', {}, drawView(b.view, wert), b.dazu && drawView(b.dazu), b.input === 'choice' && h('span.beispiel-antwort', {}, String(b.answer[0]))),
       h('ol.schritte', {}, b.schritte.map((s) => h('li', {}, h('span', {}, s)))));
-    if (canSpeak() && store.get().settings.sound) read();
     return true;
   };
+  const vorlesen = () => canSpeak() && store.get().settings.sound && read();
   if (!show()) return;
   onshow?.();
   dialog({
     title: 'Beispiel', body, cls: 'beispiel', onclose: hush,
-    actions: [{ label: 'Noch ein Beispiel', run: () => (show(), false) }, { label: 'Jetzt ich!', cls: 'go' }],
+    actions: [{ label: 'Noch ein Beispiel', run: () => (show(), vorlesen(), false) }, { label: 'Jetzt ich!', cls: 'go' }],
   });
+  vorlesen(); // erst wenn das Fenster offen ist
 }
