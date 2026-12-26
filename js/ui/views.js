@@ -25,7 +25,7 @@ const VIEWS = {
   },
   kompass: () => h('div.v-tafel.kompass', { style: { '--cols': 3 }, role: 'img', 'aria-label': 'nach oben minus 10, nach unten plus 10, nach links minus 1, nach rechts plus 1' },
     [['− 10', 1, 2], ['− 1', 2, 1], ['Zahl', 2, 2], ['+ 1', 2, 3], ['+ 10', 3, 2]].map(([t, r, c]) => h('div.feld', { style: { 'grid-row': r, 'grid-column': c } }, h('span.num', {}, t)))),
-  leporello: () => h('div.leporello', { 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => h('div', {}, h('b', {}, i * 100 + 1), h('i'), h('b', {}, i * 100 + 100)))),
+  leporello: (v) => h('div.leporello', { 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => h('div', { class: i === v.an ? 'an' : '' }, h('b', {}, i * 100 + 1), h('i'), h('b', {}, i * 100 + 100)))),
   line: (v, slot, input) => line(v, slot, input),
 };
 

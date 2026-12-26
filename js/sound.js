@@ -28,10 +28,18 @@ export function play(name) {
   } catch { /* kein Ton verfügbar */ }
 }
 export const canSpeak = () => 'speechSynthesis' in globalThis;
-export function speak(text) {
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'de-DE';
-  u.rate = 0.9;
-  speechSynthesis.speak(u);
+export const hush = () => canSpeak() && speechSynthesis.cancel();
+// Liest einen Text oder mehrere nacheinander. onpart(i) meldet, welcher gerade dran ist, am Ende -1.
+export function speak(text, onpart) {
+  hush();
+  const parts = [text].flat();
+  parts.forEach((t, i) => {
+    // Rechenzeichen so aussprechen, wie Kinder sie kennen
+    const u = new SpeechSynthesisUtterance(t.replaceAll('≈', 'ist ungefähr').replaceAll('−', 'minus').replaceAll('+', 'plus').replaceAll('=', 'gleich'));
+    u.lang = 'de-DE';
+    u.rate = 0.9;
+    u.onstart = () => onpart?.(i);
+    if (i === parts.length - 1) u.onend = () => onpart?.(-1);
+    speechSynthesis.speak(u);
+  });
 }

@@ -101,5 +101,5 @@ export function sessionDetail(s, subject) {
       const ok = list.filter((i) => i.ok).length;
       return h('div', {}, h('span', {}, w.topic), h('span.balken', { role: 'img', 'aria-label': pct(ok / list.length) }, h('i', { style: { width: pct(ok / list.length).replace(' ', '') } })), h('b', {}, `${ok}/${list.length}`));
     })),
-    h('ol.aufgaben', {}, s.items.map((i) => h('li', { class: i.ok ? 'ok' : 'no' }, icon(i.ok ? 'check' : 'close'), h('span', {}, i.t), h('span.antwort', {}, i.ok ? h('b', {}, i.a) : [h('s', {}, i.g), h('b', {}, i.a)]), i.tag && subject.fehler[i.tag] && h('small', {}, subject.fehler[i.tag].eltern)))));
+    h('ol.aufgaben', {}, s.items.map((i) => h('li', { class: i.ok ? 'ok' : 'no' }, icon(i.ok ? 'check' : 'close'), h('span', {}, i.t), h('span.antwort', {}, i.ok ? h('b', {}, i.a) : [h('s', {}, i.g), h('b', {}, i.a)]), i.b && h('small', {}, i.ok ? 'Mit Beispiel gelöst' : 'Beispiel angeschaut'), i.tag && subject.fehler[i.tag] && h('small', {}, subject.fehler[i.tag].eltern)))));
 }

@@ -4,6 +4,7 @@ import { drawView } from '../ui/views.js';
 import { taskCard } from '../ui/task.js';
 import { stage } from '../stage.js';
 import { play as snd } from '../sound.js';
+import { exampleDialog } from '../ui/example.js';
 import { buildLevel, buildMix, isCorrect } from '../rounds.js';
 import { checkBadges } from '../badges.js';
 import * as store from '../store.js';
@@ -40,7 +41,7 @@ export function playScreen({ subject, world, level, go }) {
   const nav = h('nav.blaettern', { 'aria-label': 'Aufgaben blättern' }, prev, forward);
   const el = h('main.play', {},
     h('header.playbar', {}, h('button.iconbtn', { type: 'button', 'aria-label': 'Runde beenden', onclick: leave }, icon('close')), steps, h('span.pill', {}, coin(), coinCount),
-      !mix && h('button.iconbtn', { type: 'button', 'aria-label': 'So geht’s', onclick: () => introDialog(world) }, icon('bulb'))),
+      subject.beispiel && h('button.iconbtn.info', { type: 'button', 'aria-label': 'Beispiel zeigen', onclick: example }, icon('bulb'))),
     scene, h('div.panel', {}, slot, feedback), nav);
   const course = { hop: async () => {}, oops: async () => {}, finish: async () => {} };
 
@@ -66,7 +67,7 @@ export function playScreen({ subject, world, level, go }) {
     const entry = entries[pos], { task } = entry;
     feedback.replaceChildren();
     feedback.className = 'feedback';
-    card = taskCard(task, { instant: true, given: entry.given, onchange: (g) => (entry.given = g), onsubmit: (g) => answer(entry, g) });
+    card = taskCard(task, { instant: true, given: entry.given, onchange: (g) => (entry.given = g), onsubmit: (g) => answer(entry, g), onexample: subject.beispiel && example });
     slot.replaceChildren(card.el);
     if (entry.done) {
       card.mark(entry.given, !entry.right);
@@ -75,6 +76,14 @@ export function playScreen({ subject, world, level, go }) {
     paintNav();
     card.el.querySelector('h1').focus({ preventScroll: true });
     el.querySelector('.panel').scrollTop = 0;
+  }
+
+  // Fertig gelöstes Beispiel mit anderen Zahlen. Wer es vor der ersten Antwort ansieht, bekommt das im Verlauf vermerkt.
+  function example() {
+    if (done) return;
+    clearTimeout(timer);
+    const entry = entries[pos];
+    exampleDialog(subject, entry.task, () => { if (!entry.tries) entry.example = true; });
   }
 
   function paintNav() {
@@ -96,7 +105,7 @@ export function playScreen({ subject, world, level, go }) {
     entry.given = given;
     entry.tries++;
     const ok = isCorrect(task, given), tag = ok ? null : subject.diagnose(task, given), first = entry.tries === 1;
-    if (first && !entry.again) entry.item = { w: task.world, s: task.skill, t: task.text, g: show(given), a: show(task.answer), ok: ok ? 1 : 0, tag, ms: entry.ms };
+    if (first && !entry.again) entry.item = { w: task.world, s: task.skill, t: task.text, g: show(given), a: show(task.answer), ok: ok ? 1 : 0, tag, ms: entry.ms, ...(entry.example ? { b: 1 } : {}) };
     if (first && ok) store.solveMistake(p, task);
     else if (first && !entry.again) store.addMistake(p, subject.id, task);
 
