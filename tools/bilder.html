@@ -50,7 +50,8 @@
   // Hohes, Fliegendes und der Pferdeschwanz brauchen einen eigenen Blick
   const EIGEN = { 'pet-ufo': { y: 0.62 }, 'pet-einhorn': { y: 0.66, weit: 2.7 }, 'pet-phoenix': { y: 0.66, weit: 2.8 }, 'hair-zopf': { dreh: 1.4 }, 'hair-lang': { dreh: 0.7 }, 'hair-riesig': { y: 2.1 }, 'hair-kristall': { y: 2.1 }, 'hair-flamme': { y: 2.1 }, 'hat-astro': { y: 2 } };
   const malen = (kind, id) => {
-    const b = { ...BLICK[kind], ...EIGEN[`${kind}-${id}`] };
+    const spruch = kind === 'outfit' && WAREN.outfit.find((x) => x.id === id).druck;
+    const b = { ...BLICK[kind], ...EIGEN[`${kind}-${id}`], ...(spruch && { y: 1.22, weit: 2.75, dreh: 0.22 }) };
     stage.mount(box, (scene) => {
       scene.background = new T.Color('#bfe3ff');
       const av = makeAvatar({ skin: 'sand', shirt: 'blau', pants: 'nacht', haircolor: 'braun', ...(['beard', 'glasses', 'face', 'outfit', 'glow'].includes(kind) && { hair: 'kurz' }), [kind]: id });
@@ -70,5 +71,6 @@
     stage.ratio = 1;
     malen(kind, id);
   };
+  await document.fonts.load('900 40px Montserrat');
   window.bereit = true;
 </script>

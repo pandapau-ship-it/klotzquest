@@ -101,6 +101,7 @@ test('Bonusspiel erst nach allen Levels, danach eine Runde je geschafftem Level'
 
 test('Shop: jede Sache hat eine eindeutige Kennung, einen Bauplan und ein Bild', () => {
   const figur = readFileSync(new URL('../js/figur.js', import.meta.url), 'utf8');
+  const druck = readFileSync(new URL('../js/druck.js', import.meta.url), 'utf8');
   const plan = { hair: 'HAAR', beard: 'BART', glasses: 'BRILLE', hat: 'HAT', ears: 'OHR', outfit: 'KLEID', back: 'RUECKEN', hand: 'HAND', shield: 'SCHILD', pet: 'PET', glow: 'SCHIMMER' };
   for (const [kind, liste] of Object.entries(WAREN)) {
     assert.equal(new Set(liste.map((x) => x.id)).size, liste.length, kind);
@@ -108,7 +109,8 @@ test('Shop: jede Sache hat eine eindeutige Kennung, einen Bauplan und ein Bild',
     assert.equal(liste[0].price, 0);
     const teil = plan[kind] && figur.split(`const ${plan[kind]} = {`)[1].split('\n};')[0];
     for (const { id } of liste.slice(1)) {
-      if (id === 'master') assert.ok(figur.includes(`\n${plan[kind]}.master = `), kind);
+      if (liste.find((x) => x.id === id).druck) assert.match(druck, new RegExp(`^  ${id}: `, 'm'), `Druck ${id}`);
+      else if (id === 'master') assert.ok(figur.includes(`\n${plan[kind]}.master = `), kind);
       else if (teil && id !== 'heilig') assert.match(teil, new RegExp(`^  ${id}: `, 'm'), `${kind}:${id}`);
       if (kind === 'face') assert.ok(figur.includes(`art === '${id}'`), `${kind}:${id}`);
       assert.ok(existsSync(new URL(`../assets/shop/${kind}-${id}.webp`, import.meta.url)), `Bild ${kind}-${id}`);

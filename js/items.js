@@ -35,9 +35,16 @@ export const GLASSES = [
 export const EARS = [
   ohne, it('baer', 'Bärenohren', 80), it('katze', 'Katzenohren', 90), it('hase', 'Hasenohren', 110), it('elf', 'Elfenohren', 120), it('fuchs', 'Fuchsohren', 130), it('hoerner', 'Teufelshörner', 170), it('einhorn', 'Einhorn-Horn', 230), it('antenne', 'Alien-Fühler', 180),
 ];
+// T-Shirts mit Spruch, gemalt in js/druck.js. Sie zählen als Kleidung.
+export const SHIRTS = [
+  it('stress', '„Kein Stress“', 0), it('star', '„Super Star“', 0), it('bigvibe', '„Big Vibe“', 50), it('levelup', '„Level Up“', 60), it('chill', '„Chill mal“', 70), it('pizza', '„Pizza-Profi“', 70), it('dino', '„Dino Power“', 80), it('girl', '„Girl Power“', 80),
+  it('boom', '„Boom!“', 90), it('mathe', '„Mathe Boss“', 100), it('gameon', '„Game On“', 110), it('secret', '„Streng geheim“', 120), it('loading', '„Cool lädt …“', 130), it('stark', '„Mega stark“', 140), it('eins', '„1 + 1 = cool“', 150), it('onfire', '„On Fire“', 180),
+  { id: 'master', name: 'Master-Shirt', price: 0, master: 1 },
+].map((x) => ({ ...x, druck: true }));
 export const OUTFITS = [
   it('none', 'T-Shirt', 0), it('streifen', 'Streifenshirt', 0), it('kleid', 'Kleid', 0), it('rock', 'Shirt mit Rock', 0), it('hoodie', 'Hoodie', 80), it('latz', 'Latzhose', 90), it('trikot', 'Trikot Nummer 10', 110), it('blumenkleid', 'Blumenkleid', 130), it('leder', 'Lederjacke', 180), it('tutu', 'Ballettkleid', 190), it('ninja', 'Ninja', 220),
   it('held', 'Superheld', 250), it('anzug', 'Anzug mit Fliege', 260), it('ballkleid', 'Glitzer-Ballkleid', 320), it('ritter', 'Ritterrüstung', 360), it('astro', 'Raumanzug', 420), it('gold', 'Goldrüstung', 900),
+  ...SHIRTS,
 ];
 export const BACKS = [
   ohne, it('ranzen', 'Rucksack', 80), it('umhang', 'Roter Umhang', 130), it('gitarre', 'Gitarre', 200), it('panzer', 'Schildkrötenpanzer', 210), it('schmetterling', 'Schmetterlingsflügel', 280), it('engel', 'Engelsflügel', 320), it('drache', 'Drachenflügel', 380), it('jetpack', 'Jetpack', 450), it('regenbogen', 'Regenbogenflügel', 700),

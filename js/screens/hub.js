@@ -151,7 +151,7 @@ export function avatarScreen({ refresh, teil }) {
       h('button.btn.go', { type: 'button', disabled: fehlt > 0, onclick: kaufen }, 'Jetzt kaufen', coin(), it.price));
   }
   const farben = (k, map, name) => h('fieldset.farben', {}, h('legend', {}, name), Object.entries(map).map(([id, c]) => h('button', { type: 'button', style: { '--c': c }, 'aria-label': `${name}: ${id}`, 'aria-pressed': String(p.avatar[k] === id), onclick: () => set(k, id) })));
-  const waren = (kind, titel) => h('section', {}, titel && h('h2', {}, titel), h('div.waren', {}, WAREN[kind].filter((it) => !it.master).map((it) => ware(kind, it))));
+  const waren = (kind, titel, passt = () => true) => h('section', {}, titel && h('h2', {}, titel), h('div.waren', {}, WAREN[kind].filter((it) => !it.master && passt(it)).map((it) => ware(kind, it))));
   const ware = (kind, it) => {
     const hat = gehoert(kind, it), dran = probe?.it === it, an = probe?.kind === kind ? dran : p.avatar[kind] === it.id;
     return h('button.ware', { type: 'button', 'aria-pressed': String(an), class: dran ? 'probe' : !hat && (it.master || p.coins < it.price) ? 'teuer' : '', onclick: () => waehle(kind, it) }, warenbild(kind, it), h('b', {}, silbe(it.name)), h('span', {}, an && !dran ? 'Angezogen' : it.master ? (hat ? [icon('cup'), 'Nur für Master'] : [icon('lock'), `Master-Level ${it.master}`]) : !hat ? [coin(), it.price] : it.price ? [icon('check'), 'Gehört dir'] : 'Kostenlos'));
@@ -167,7 +167,7 @@ export function avatarScreen({ refresh, teil }) {
     brillen: ['Brillen', () => waren('glasses')],
     huete: ['Hüte', () => waren('hat')],
     ohren: ['Ohren', () => waren('ears')],
-    kleidung: ['Kleidung', () => [farben('shirt', COLORS, 'Shirt'), farben('pants', COLORS, 'Hose'), waren('outfit')]],
+    kleidung: ['Kleidung', () => [waren('outfit', 'Coole T-Shirts', (it) => it.druck), farben('pants', COLORS, 'Hose'), farben('shirt', COLORS, 'Shirt'), waren('outfit', 'Outfits', (it) => !it.druck)]],
     hand: ['Ausrüstung', () => [waren('hand', 'Schwerter und mehr'), waren('shield', 'Schilde')]],
     ruecken: ['Flügel', () => waren('back')],
     tiere: ['Tiere', () => waren('pet')],

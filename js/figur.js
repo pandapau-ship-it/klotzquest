@@ -2,6 +2,7 @@
 // Maße: Der Kopf ist ein Würfel von 0,8 (y 0 bis 0,8, vorne z 0,4), der Bauch reicht von y 0,7 bis 1,54.
 import * as T from '../vendor/three.js';
 import { box, cyl, group } from './stage.js';
+import { DRUCK, druckBild } from './druck.js';
 import { SKINS, COLORS, HAARE } from './items.js';
 
 const REGENBOGEN = ['#ff4d4d', '#ff8a2b', '#ffd84a', '#2fc46b', '#3b9bff', '#8d6bff'];
@@ -262,6 +263,11 @@ const KLEID = {
   gold: () => metall('#e0a01c', '#ffc533', '#fff0b8', 0.25),
 };
 
+for (const [id, { stoff, arm }] of Object.entries(DRUCK)) KLEID[id] = () => {
+  const brust = new T.Mesh(brustGeo(), druckBild(id));
+  return { bauch: stoff, arm, ohneBild: true, teile: [an(brust, 0, 1.125, 0.2335), box(0.5, 0.06, 0.3, arm, 0, 1.535, 0.06, 0.03)] };
+};
+
 /* ---------- Rücken ---------- */
 
 const fluegel = (bewegt, bau, { y = 1.25, tempo = 3.2, weit = 0.35 } = {}) => beide((s) => {
@@ -510,7 +516,8 @@ export function makeAvatar(a) {
   }
   return Object.assign(root, { body, head, armL, armR, legL, legR, setMood: (m) => (face.material = faceMat(m, a.face)) });
 }
-let gesicht;
+let gesicht, brust;
+const brustGeo = () => (brust ??= new T.PlaneGeometry(0.75, 0.75));
 const faceGeo = () => (gesicht ??= new T.PlaneGeometry(0.72, 0.72));
 
 export function pose(av, t, { air = 0, cheer = 0 } = {}) {
