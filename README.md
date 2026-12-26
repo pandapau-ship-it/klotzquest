@@ -14,6 +14,7 @@ Die App ist eine reine Web-App ohne Server und ohne Datenbank. Der Lernstand lie
 | `js/stats.js` | Auswertungen für Kinder- und Elternansicht |
 | `js/store.js` | Speichern, Sichern, Zurückholen |
 | `js/stage.js` | 3D-Figur und Welten (three.js) |
+| `js/update.js` | Holt neue Versionen von selbst und lädt sie, aber nie mitten in einer Runde |
 | `js/scenes.js` | Spielszenen je Level: Hüpfen, Turm, Rakete, Rennen, Tiere, Riese |
 | `js/scenes-drin.js`, `js/ui/wahl.js` | Levels in der 3D-Welt: Tore-Lauf, Haus und Burg, mit antippbaren Antworten |
 | `js/subjects/mathe/auswahl.js` | Zwei falsche Antworten aus typischen Denkfehlern |

@@ -4,6 +4,7 @@ import { subjects, getSubject, getWorld } from '../subjects/index.js';
 import { topicStats, errorPatterns, totals, perDay, dayKey } from '../stats.js';
 import { sessionDetail } from './test.js';
 import * as store from '../store.js';
+import { pruefen, version } from '../update.js';
 
 let unlocked = false;
 const STATUS = { neu: 'Noch zu wenig geübt', sitzt: 'Sitzt', fast: 'Fast sicher', ueben: 'Weiter üben' };
@@ -84,6 +85,13 @@ function dashboard({ go, refresh }) {
       } }] });
     },
   });
+  const stand = h('span', {}, 'Updates kommen von selbst, sobald das Gerät online ist.');
+  version().then((v) => v && stand.append(` Diese Version: ${v}`));
+  const nachschauen = async () => {
+    toast('Ich schaue nach …', 'save');
+    const s = await pruefen();
+    toast({ neu: 'Neue Version gefunden. Sie wird gleich geladen.', aktuell: 'Du hast die neueste Version.', offline: 'Gerade keine Verbindung. Versuch es später noch einmal.' }[s], s === 'offline' ? 'close' : 'check');
+  };
   const remove = () => dialog({ title: `${p.name} löschen?`, body: h('p', {}, 'Alle Ergebnisse, Sterne und Münzen dieses Spielers sind danach weg. Das lässt sich nur mit einer gesicherten Datei zurückholen.'), actions: [{ label: 'Abbrechen', cls: 'go' }, { label: 'Endgültig löschen', cls: 'rot', run: () => (store.removeProfile(p.id), refresh(), go('#/', true)) }] });
   const exam = h('input.name', { type: 'date', id: 'exam', value: store.get().settings.examDate ?? '', onchange: () => ((store.get().settings.examDate = exam.value || null), store.save(), toast('Datum gespeichert.', 'check')) });
 
@@ -104,6 +112,7 @@ function dashboard({ go, refresh }) {
       h('section.karte.einstellungen', {}, h('h2', {}, 'Einstellungen'),
         h('div', {}, h('label', { for: 'exam' }, 'Datum der nächsten Arbeit'), exam),
         h('div', {}, h('p', {}, h('b', {}, 'Lernstand sichern'), h('br'), `Alles liegt nur auf diesem Gerät (${store.sizeKB()} KB). Wer die Browserdaten löscht, löscht auch den Lernstand. Eine Datei als Sicherung hilft und bringt ihn auch auf ein anderes Gerät.`), h('div.reihe', {}, h('button.btn', { type: 'button', onclick: save }, icon('save'), 'Sichern'), h('button.btn', { type: 'button', onclick: () => file.click() }, 'Zurückholen'), file)),
+        h('div', {}, h('p', {}, h('b', {}, 'Version der App'), h('br'), stand), h('div.reihe', {}, h('button.btn', { type: 'button', onclick: nachschauen }, 'Nach Update suchen'))),
         h('div.reihe', {}, h('button.btn', { type: 'button', onclick: () => go('#/neu') }, icon('users'), 'Spieler hinzufügen'), h('button.btn.rot', { type: 'button', onclick: remove }, `${p.name} löschen`)))),
   };
 }

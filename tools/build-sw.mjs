@@ -21,8 +21,23 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('klotzquest-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(async (keys) => {
+    const alt = keys.filter((k) => k.startsWith('klotzquest-') && k !== CACHE);
+    await Promise.all(alt.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    if (alt.length) neuLaden();
+  }));
 });
+// Offene Seiten laden sich nach einem Update selbst neu (js/update.js) und melden sich hier.
+// Ganz alte Seiten können das noch nicht: Antworten sie nicht, werden sie von hier aus neu geladen.
+async function neuLaden() {
+  for (const c of await self.clients.matchAll({ type: 'window' })) {
+    const { port1, port2 } = new MessageChannel();
+    const warten = setTimeout(() => c.navigate('./').catch(() => {}), 1500);
+    port1.onmessage = () => clearTimeout(warten);
+    c.postMessage('update', [port2]);
+  }
+}
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   const key = e.request.mode === 'navigate' ? './' : e.request;

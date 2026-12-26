@@ -8,10 +8,11 @@ import { bonusScreen } from './screens/bonus.js';
 import { testScreen } from './screens/test.js';
 import { parentsScreen } from './screens/parents.js';
 import * as store from './store.js';
+import * as update from './update.js';
 
 store.load();
 const root = document.getElementById('app');
-let current = null;
+let current = null, imMenue = false;
 let fach = subjects[0];
 
 const go = (hash, force) => (location.hash === hash || (hash === '#/' && !location.hash) ? force !== false && render() : (location.hash = hash));
@@ -63,6 +64,9 @@ function render() {
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   stage.unmount();
   const r = resolve();
+  imMenue = !r.full;
+  if (update.laden()) return;
+  if (imMenue) update.suchen().catch(() => {});
   tab = r.tab;
   current = r.screen();
   root.className = r.full ? 'voll' : 'rahmen';
@@ -83,4 +87,4 @@ if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('arbeit') ?? '')) {
 addEventListener('hashchange', render);
 addEventListener('pagehide', () => store.save());
 render();
-if ('serviceWorker' in navigator && !params.has('ohne-sw')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!params.has('ohne-sw')) update.start(() => imMenue && !document.querySelector('dialog[open]'));
