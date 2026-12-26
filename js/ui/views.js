@@ -51,11 +51,14 @@ function line(v, slot, input) {
   // Antippen oder ziehen: der Stein rastet auf dem nächsten Strich ein.
   const stein = h('span.stein', { hidden: true });
   bar.append(stein);
-  const set = (n) => {
-    const val = Math.max(v.min, Math.min(v.max, n));
+  const place = (val) => {
     stein.hidden = false;
     stein.style.left = pos(val);
     root.setAttribute('aria-valuenow', val);
+  };
+  const set = (n) => {
+    const val = Math.max(v.min, Math.min(v.max, n));
+    place(val);
     input.set(val);
   };
   const at = (e) => {
@@ -76,7 +79,7 @@ function line(v, slot, input) {
   root.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.preventDefault(), root.nudge(e.key === 'ArrowLeft' ? -1 : 1);
   });
-  if (input.get() !== undefined) set(input.get());
+  if (input.get() !== undefined) place(input.get());
   root.show = (n, cls) => bar.append(h('span.stein', { class: cls, style: { left: pos(n) } }));
   return root;
 }

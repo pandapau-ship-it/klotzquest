@@ -41,8 +41,8 @@ export function testScreen({ subject, test, go }) {
       onchange: (g) => ((run.given[i] = g), store.save(), dots()),
       onsubmit: () => (i < tasks.length - 1 ? open(i + 1) : abgeben()),
     });
-    const zurueck = h('button.btn', { type: 'button', disabled: i === 0, onclick: () => open(i - 1) }, 'Zurück');
-    const skip = h('button.btn', { type: 'button', disabled: i === tasks.length - 1, onclick: () => open(i + 1) }, 'Überspringen');
+    const zurueck = h('button.btn', { type: 'button', disabled: i === 0, onclick: () => open(i - 1) }, icon('back'), 'Vorherige');
+    const skip = h('button.btn', { type: 'button', disabled: i === tasks.length - 1, onclick: () => open(i + 1) }, 'Nächste', icon('next'));
     slot.replaceChildren(h('p.zaehler', {}, `Aufgabe ${i + 1} von ${tasks.length}`), card.el, h('div.testfuss', {}, zurueck, skip));
     card.el.querySelector('h1').focus({ preventScroll: true });
     el.querySelector('.panel').scrollTop = 0;
