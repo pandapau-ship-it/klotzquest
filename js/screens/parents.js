@@ -5,6 +5,8 @@ import { topicStats, errorPatterns, totals, perDay, dayKey } from '../stats.js';
 import { sessionDetail } from './test.js';
 import * as store from '../store.js';
 import { pruefen, version } from '../update.js';
+import { speak } from '../sound.js';
+import { AUFTAKT } from '../sprache.js';
 
 let unlocked = false;
 export const elternOffen = () => unlocked;
@@ -94,6 +96,11 @@ function dashboard({ go, refresh }) {
     const s = await pruefen();
     toast({ neu: 'Neue Version gefunden. Sie wird gleich geladen.', aktuell: 'Du hast die neueste Version.', offline: 'Gerade keine Verbindung. Versuch es später noch einmal.' }[s], s === 'offline' ? 'close' : 'check');
   };
+  const stimmeTesten = async () => {
+    toast('Die Stimme wird geladen …', 'sound');
+    const e = await speak(AUFTAKT[0]);
+    toast(!e ? 'Das ist die neue Stimme. Hörst du nichts, stell das Gerät lauter.' : e.name === 'EncodingError' ? 'Dieser Browser kann die neue Stimme nicht abspielen. Es spricht die Gerätestimme.' : 'Die neue Stimme ließ sich nicht laden. Es spricht die Gerätestimme.', e ? 'close' : 'check');
+  };
   const remove = () => dialog({ title: `${p.name} löschen?`, body: h('p', {}, 'Alle Ergebnisse, Sterne und Münzen dieses Spielers sind danach weg. Das lässt sich nur mit einer gesicherten Datei zurückholen.'), actions: [{ label: 'Abbrechen', cls: 'go' }, { label: 'Endgültig löschen', cls: 'rot', run: () => (store.removeProfile(p.id), refresh(), go('#/', true)) }] });
   const exam = h('input.name', { type: 'date', id: 'exam', value: store.get().settings.examDate ?? '', onchange: () => ((store.get().settings.examDate = exam.value || null), store.save(), toast('Datum gespeichert.', 'check')) });
 
@@ -116,7 +123,7 @@ function dashboard({ go, refresh }) {
         h('div', {}, h('label', { for: 'exam' }, 'Datum der nächsten Arbeit'), exam),
         h('div', {}, h('p', {}, h('b', {}, 'Lernstand sichern'), h('br'), `Alles liegt nur auf diesem Gerät (${store.sizeKB()} KB). Wer die Browserdaten löscht, löscht auch den Lernstand. Eine Datei als Sicherung hilft und bringt ihn auch auf ein anderes Gerät.`), h('div.reihe', {}, h('button.btn', { type: 'button', onclick: save }, icon('save'), 'Sichern'), h('button.btn', { type: 'button', onclick: () => file.click() }, 'Zurückholen'), file)),
         h('div', {}, h('p', {}, h('b', {}, 'Version der App'), h('br'), stand), h('div.reihe', {}, h('button.btn', { type: 'button', onclick: nachschauen }, 'Nach Update suchen'))),
-        h('p.muted', {}, 'Die Stimme zum Vorlesen ist am Computer erzeugt (Supertonic 3) und keine Aufnahme eines echten Menschen.'),
+        h('div', {}, h('p', {}, h('b', {}, 'Stimme zum Vorlesen'), h('br'), 'Sie ist am Computer erzeugt (Supertonic 3) und keine Aufnahme eines echten Menschen.'), h('div.reihe', {}, h('button.btn', { type: 'button', onclick: stimmeTesten }, icon('sound'), 'Stimme testen'))),
         h('div.reihe', {}, h('button.btn', { type: 'button', onclick: () => go('#/neu') }, icon('users'), 'Spieler hinzufügen'), h('button.btn.rot', { type: 'button', onclick: remove }, `${p.name} löschen`)))),
   };
 }

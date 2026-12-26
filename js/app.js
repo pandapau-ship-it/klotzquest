@@ -1,5 +1,5 @@
 // Start der App: Navigation über die Adresse nach dem #, Rahmen mit Menü und Münzen
-import { h, icon, coin, dialog } from './ui/dom.js';
+import { h, icon, coin, dialog, toast } from './ui/dom.js';
 import { stage } from './stage.js';
 import { subjects, getSubject, getWorld } from './subjects/index.js';
 import { homeScreen, worldScreen, testsScreen, avatarScreen, badgesScreen, welcomeScreen } from './screens/hub.js';
@@ -102,8 +102,9 @@ if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('arbeit') ?? '')) {
 }
 
 knopfFunken();
-if (!params.has('ohne-sw')) setTimeout(vorladen, 8000);
+if (!params.has('ohne-sw')) setTimeout(vorladen, 3000);
 addEventListener('hashchange', render);
 addEventListener('pagehide', () => store.save());
 render();
-if (!params.has('ohne-sw')) update.start(() => imMenue && !document.querySelector('dialog[open]'));
+if (!params.has('ohne-sw')) update.start(() => imMenue && !document.querySelector('dialog[open]'),
+  (was) => imMenue ? was === 'laedt' && toast('Eine neue Version wird geladen …', 'save') : was === 'bereit' && toast('Neue Version ist da. Sie startet, wenn du zurück im Menü bist.', 'check'));

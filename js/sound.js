@@ -113,14 +113,17 @@ export function hush() {
   } catch { /* keine Stimme verfügbar */ }
 }
 // Liest einen Text oder mehrere nacheinander. onpart(i) meldet, welcher gerade dran ist, am Ende -1.
+// Gibt null zurück, wenn die Aufnahme spricht, sonst den Fehler, wegen dem die Gerätestimme einspringt.
 export async function speak(text, onpart) {
   hush();
   const ich = dran, parts = [text].flat().map((t) => t ?? '');
   try {
     bereit();
     await sprich(parts, ctx, aus, onpart);
-  } catch {
+    return null;
+  } catch (e) {
     if (ich === dran) mitGeraet(parts, onpart);
+    return e;
   }
 }
 function mitGeraet(parts, onpart) {
