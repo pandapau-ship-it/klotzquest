@@ -70,3 +70,24 @@ test('sehr viele Runden bleiben klein', () => {
   assert.equal(p.sessions.length, 450);
   assert.equal(p.sessions.filter((x) => x.items).length, 400);
 });
+
+test('Bonusspiel erst nach allen Levels, danach eine Runde je geschafftem Level', () => {
+  globalThis.localStorage = new Mem();
+  store.load();
+  const p = store.addProfile('A'), w = mathe.worlds.find((x) => x.id === 'zehner');
+  const spiel = (level, ok = 6) => (store.addSession(p, runde(T, ok, 8, { level })), ok >= 5 && store.earnBonus(p, mathe, w));
+  [1, 2, 3].forEach((l) => spiel(l));
+  assert.equal(store.bonusRounds(p, mathe, w), 0);
+  assert.equal(store.useBonus(p, mathe, w), false);
+  spiel(4);
+  assert.equal(store.bonusRounds(p, mathe, w), 1);
+  assert.ok(store.useBonus(p, mathe, w));
+  assert.equal(store.bonusRounds(p, mathe, w), 0);
+  assert.ok(store.finishBonus(p, mathe, w, 30));
+  assert.ok(!store.finishBonus(p, mathe, w, 20));
+  spiel(1);
+  assert.equal(store.bonusRounds(p, mathe, w), 1);
+  // Wer die Welt schon vor diesem Update geschafft hat, bekommt seine erste Runde auch.
+  p.bonus = {};
+  assert.equal(store.bonusRounds(p, mathe, w), 1);
+});

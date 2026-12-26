@@ -260,6 +260,20 @@ button.chip { min-height: 46px; }
 .zaehler { text-align: center; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
 .testfuss { display: flex; justify-content: space-between; max-width: 640px; margin: 20px auto 0; }
 
+/* Bonusspiel */
+.bonus:not(:disabled) { background: #4a3a0c; } .bonus:not(:disabled):hover { background: #5b4810; } .bonus:not(:disabled) .nr { background: var(--gold); color: #2a1d00; }
+.bonus-btn { background: var(--gold); color: #2a1d00; box-shadow: 0 4px 0 #b57f10; margin-top: 8px; }
+.lauf { position: relative; height: 100dvh; overflow: hidden; background: var(--s1); touch-action: none; user-select: none; -webkit-user-select: none; }
+.lauf .buehne { position: absolute; inset: 0; } .lauf .stage-canvas { touch-action: none; }
+.lauf header { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.zeit { flex: 1; height: 16px; border-radius: 6px; background: #0b0c1099; overflow: hidden; } .zeit i { display: block; height: 100%; background: var(--gold); border-radius: 6px; }
+.lauf-tasten { position: absolute; z-index: 2; inset: auto 0 0; display: flex; justify-content: space-between; align-items: end; padding: 16px 20px calc(20px + var(--safe-b)); pointer-events: none; }
+.lauf-tasten button { pointer-events: auto; width: 92px; height: 92px; border-radius: 20px; background: #0b0c10b3; display: grid; place-items: center; border: 3px solid #ffffff55; font-weight: 800; }
+.lauf-tasten button:active { background: #3b82ff; } .lauf-tasten .icon { width: 44px; height: 44px; } .lauf-tasten .hoch .icon { transform: rotate(90deg); }
+.lauf-mitte { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; padding: 20px; pointer-events: none; }
+.lauf-zahl { font-size: 8rem; font-weight: 900; text-shadow: 0 6px 0 #0008; }
+.lauf-karte { pointer-events: auto; background: #111216f2; border-radius: 20px; padding: 28px; display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 440px; } .lauf-karte p { font-size: 1.1rem; }
+
 /* Figur */
 .avatar-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .avatar-box { height: min(66dvh, 560px); border-radius: 18px; overflow: hidden; background: var(--s2); cursor: grab; }

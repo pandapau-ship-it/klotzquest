@@ -14,6 +14,7 @@ Die App ist eine reine Web-App ohne Server und ohne Datenbank. Der Lernstand lie
 | `js/stats.js` | Auswertungen für Kinder- und Elternansicht |
 | `js/store.js` | Speichern, Sichern, Zurückholen |
 | `js/stage.js` | 3D-Figur und Welten (three.js) |
+| `js/runner.js` | Bonusspiel ohne Lerninhalt, frei nach allen Levels einer Welt |
 | `js/ui/`, `js/screens/` | Aufgabenkarte, Anschauungen, Bildschirme |
 
 ## Neues Fach hinzufügen

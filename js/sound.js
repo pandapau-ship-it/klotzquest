@@ -17,6 +17,8 @@ const SOUNDS = {
   good: () => [660, 880, 1175].forEach((f, i) => tone(f, i * 0.08, 0.16)),
   bad: () => [240, 190].forEach((f, i) => tone(f, i * 0.12, 0.2, 'triangle', 0.09)),
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.24)),
+  coin: () => [1047, 1397].forEach((f, i) => tone(f, i * 0.05, 0.1, 'square', 0.03)),
+  jump: () => [330, 494].forEach((f, i) => tone(f, i * 0.06, 0.1, 'triangle', 0.06)),
   buy: () => [988, 1319].forEach((f, i) => tone(f, i * 0.09, 0.25)),
 };
 export function play(name) {

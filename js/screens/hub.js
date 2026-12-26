@@ -41,6 +41,7 @@ export function homeScreen({ subject, go }) {
 
 export function worldScreen({ subject, world, go }) {
   const p = store.profile();
+  const runden = store.bonusRounds(p, subject, world), fertig = store.worldDone(p, subject, world), best = p.bonus[`${subject.id}/${world.id}`]?.best;
   const st = world.levels.map((_, i) => p.levels[`${subject.id}/${world.id}/${i + 1}`]);
   return {
     el: h('main.page', {},
@@ -50,7 +51,10 @@ export function worldScreen({ subject, world, go }) {
         const offen = i === 0 || st[i - 1]?.stars > 0 || st[i];
         return h('li', {}, h('button.level', { type: 'button', disabled: !offen, onclick: () => go(`#/spiel/${subject.id}/${world.id}/${i + 1}`) },
           h('span.nr', {}, offen ? i + 1 : icon('lock')), h('span.level-text', {}, h('b', {}, l.name), h('small', {}, !offen ? `Hol zuerst einen Stern in Level ${i}` : st[i] ? `Bestes Ergebnis: ${st[i].best} von ${LEVEL_SIZE}` : `${LEVEL_SIZE} Aufgaben`)), stars(st[i]?.stars ?? 0), offen && h('span.playbtn', {}, icon('play'))));
-      }))),
+      }), h('li', {}, h('button.level.bonus', { type: 'button', disabled: !runden, onclick: () => go(`#/bonus/${subject.id}/${world.id}`) },
+        h('span.nr', {}, icon(fertig ? 'bolt' : 'lock')), h('span.level-text', {}, h('b', {}, 'Bonusspiel: Münzen-Lauf'),
+          h('small', {}, !fertig ? 'Hol in allen 4 Levels einen Stern. Dann darfst du einfach nur spielen!' : runden ? `${runden === 1 ? '1 Runde' : `${runden} Runden`} frei${best ? `, Rekord: ${best} Münzen` : ''}` : `Schaffe ein Level in dieser Welt, dann gibt es eine neue Runde.${best ? ` Rekord: ${best}` : ''}`)), runden > 0 && h('span.playbtn', {}, icon('play'))))),
+    ),
   };
 }
 

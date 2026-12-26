@@ -171,6 +171,8 @@ export function playScreen({ subject, world, level, go }) {
     const n = store.starsFor(score, total);
     coins += n * 5;
     record(false);
+    if (!mix && n) store.earnBonus(p, subject, world);
+    const bonus = !mix && n > 0 && store.bonusRounds(p, subject, world) > 0;
     const neu = checkBadges(p);
     store.save();
     snd(n ? 'win' : 'good');
@@ -187,6 +189,7 @@ export function playScreen({ subject, world, level, go }) {
       h('p.gewinn', {}, coin(), `+ ${coins} Münzen`),
       neu.map((b) => h('p.gewinn', {}, icon(b.ic), `Neuer Erfolg: ${b.name}`)),
       falsch.length > 0 && h('details.nachlese', {}, h('summary', {}, `${falsch.length} ${falsch.length === 1 ? 'Aufgabe' : 'Aufgaben'} zum Anschauen`), h('ul', {}, falsch.map((i) => h('li', {}, h('span', {}, i.t), h('b', {}, i.a))))),
+      bonus && h('button.btn.bonus-btn.gross', { type: 'button', onclick: () => go(`#/bonus/${subject.id}/${world.id}`) }, icon('bolt'), 'Bonusspiel starten'),
       h('div.result-actions', {},
         hatNext ? h('button.btn.go', { type: 'button', onclick: () => go(`#/spiel/${subject.id}/${world.id}/${level + 1}`) }, 'Nächstes Level') : h('button.btn.go', { type: 'button', onclick: () => go(back()) }, 'Fertig'),
         h('button.btn', { type: 'button', onclick: () => go(location.hash, true) }, mix ? 'Noch eine Runde' : 'Nochmal'),

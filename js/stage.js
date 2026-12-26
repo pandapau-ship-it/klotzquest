@@ -23,7 +23,7 @@ const geo = (key, make) => {
   if (!geos.has(key)) geos.set(key, make());
   return geos.get(key);
 };
-const box = (w, h, d, color, x = 0, y = 0, z = 0, r = 0.06, glow = 0) =>
+export const box = (w, h, d, color, x = 0, y = 0, z = 0, r = 0.06, glow = 0) =>
   put(new T.Mesh(geo(`b${w},${h},${d},${r}`, () => new T.RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2))), mat(color, glow)), x, y, z);
 const cyl = (rt, rb, h, color, x = 0, y = 0, z = 0, seg = 16, glow = 0) =>
   put(new T.Mesh(geo(`c${rt},${rb},${h},${seg}`, () => new T.CylinderGeometry(rt, rb, h, seg)), mat(color, glow)), x, y, z);
@@ -32,7 +32,7 @@ function put(mesh, x, y, z) {
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }
-const group = (...parts) => {
+export const group = (...parts) => {
   const g = new T.Group();
   if (parts.length) g.add(...parts);
   return g;
@@ -134,7 +134,7 @@ export function makeAvatar(a) {
   return Object.assign(root, { body, head, armL, armR, legL, legR, setMood: (m) => (face.material = faceMat(m)) });
 }
 
-function pose(av, t, { air = 0, cheer = 0 } = {}) {
+export function pose(av, t, { air = 0, cheer = 0 } = {}) {
   const swing = Math.sin(t * 2.2) * 0.07;
   av.armL.rotation.set(swing - air * 2.4, 0, -0.06 - cheer * 2.6 + Math.sin(t * 9) * 0.2 * cheer);
   av.armR.rotation.set(-swing - air * 2.4, 0, 0.06 + cheer * 2.6 - Math.sin(t * 9) * 0.2 * cheer);
@@ -146,7 +146,7 @@ function pose(av, t, { air = 0, cheer = 0 } = {}) {
 
 /* ---------- Welt ---------- */
 
-const DECO = {
+export const DECO = {
   tree: () => group(box(0.4, 1.4, 0.4, '#8a5a34', 0, 0.7), box(1.6, 1.1, 1.6, '#3fae4c', 0, 1.8), box(1, 0.8, 1, '#56c95f', 0, 2.6)),
   palm: () => {
     const g = group(box(0.34, 2.4, 0.34, '#a9713f', 0, 1.2));
@@ -198,7 +198,7 @@ const DECO = {
 
 const stepPos = (i) => new T.Vector3(Math.sin(i * 1.1) * 0.9, i * 0.22, -i * 3.3);
 
-function platform(theme, big = false) {
+export function platform(theme, big = false) {
   const w = big ? 4.4 : 2.1;
   const g = group(box(w, 0.36, w, theme.top, 0, -0.18, 0, 0.08), box(w * 0.92, 0.5, w * 0.92, theme.side, 0, -0.56, 0, 0.1), box(w * 0.5, 0.5, w * 0.5, theme.side, 0, -1, 0, 0.12));
   const k = big ? 8 : 4, studs = new T.InstancedMesh(geo('stud', () => new T.CylinderGeometry(0.15, 0.15, 0.08, 12)), mat(theme.top), k * k);
@@ -213,7 +213,7 @@ function platform(theme, big = false) {
   return g;
 }
 
-function makeCoin() {
+export function makeCoin() {
   const c = cyl(0.34, 0.34, 0.1, '#ffc533', 0, 0, 0, 20, 0.25), i = cyl(0.2, 0.2, 0.13, '#ffe48a', 0, 0, 0, 20, 0.25);
   c.rotation.x = i.rotation.x = Math.PI / 2;
   return group(c, i);

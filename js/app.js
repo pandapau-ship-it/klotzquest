@@ -4,6 +4,7 @@ import { stage } from './stage.js';
 import { subjects, getSubject, getWorld } from './subjects/index.js';
 import { homeScreen, worldScreen, testsScreen, avatarScreen, badgesScreen, welcomeScreen } from './screens/hub.js';
 import { playScreen } from './screens/play.js';
+import { bonusScreen } from './screens/bonus.js';
 import { testScreen } from './screens/test.js';
 import { parentsScreen } from './screens/parents.js';
 import * as store from './store.js';
@@ -24,6 +25,8 @@ function resolve() {
   const world = getWorld(subject, b);
   if (name === 'neu') return { full: true, screen: () => welcomeScreen(ctx) };
   if (name === 'spiel' && world?.levels[c - 1]) return { full: true, screen: () => playScreen({ ...ctx, subject, world, level: Number(c) }) };
+  if (name === 'bonus' && world && store.bonusRounds(p, subject, world)) return { full: true, screen: () => bonusScreen({ ...ctx, subject, world }) };
+  if (name === 'bonus' && world) return { tab: '', screen: () => worldScreen({ ...ctx, subject, world }) };
   if (name === 'mix') return { full: true, screen: () => playScreen({ ...ctx, subject }) };
   const test = subject.tests.find((t) => t.id === b);
   if (name === 'test' && test) return { full: true, screen: () => testScreen({ ...ctx, subject, test }) };

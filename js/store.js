@@ -42,7 +42,7 @@ export function normalize(data) {
 
 const newProfile = (id, name) => ({
   id, name, avatar: { ...DEFAULT_AVATAR }, owned: [], coins: 0, created: Date.now(),
-  levels: {}, sessions: [], mistakes: [], intro: {}, running: null, badges: {},
+  levels: {}, bonus: {}, sessions: [], mistakes: [], intro: {}, running: null, badges: {},
 });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -95,6 +95,32 @@ export function addSession(p, s) {
   if (p.sessions.length > MAX_DETAIL) delete p.sessions[p.sessions.length - 1 - MAX_DETAIL].items;
   save();
   return session;
+}
+
+// Bonusspiel: gibt es, wenn alle Levels einer Welt mindestens einen Stern haben.
+// Eine Runde gibt es fürs Fertigwerden, danach eine weitere für jedes geschaffte Level in dieser Welt.
+const bonusKey = (subject, world) => `${subject.id}/${world.id}`;
+export const worldDone = (p, subject, world) => world.levels.every((_, i) => p.levels[`${subject.id}/${world.id}/${i + 1}`]?.stars > 0);
+export const bonusRounds = (p, subject, world) => (worldDone(p, subject, world) ? p.bonus[bonusKey(subject, world)]?.rounds ?? 1 : 0);
+export function earnBonus(p, subject, world) {
+  if (!worldDone(p, subject, world)) return;
+  const b = p.bonus[bonusKey(subject, world)];
+  if (b) b.rounds = Math.min(3, b.rounds + 1);
+  else p.bonus[bonusKey(subject, world)] = { rounds: 1, best: 0 };
+}
+export function useBonus(p, subject, world) {
+  const n = bonusRounds(p, subject, world);
+  if (!n) return false;
+  p.bonus[bonusKey(subject, world)] = { best: 0, ...p.bonus[bonusKey(subject, world)], rounds: n - 1 };
+  save();
+  return true;
+}
+export function finishBonus(p, subject, world, coins) {
+  const b = p.bonus[bonusKey(subject, world)], neu = coins > b.best;
+  b.best = Math.max(b.best, coins);
+  p.coins += coins;
+  save();
+  return neu;
 }
 
 export function addMistake(p, subject, task) {
