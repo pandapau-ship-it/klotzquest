@@ -12,7 +12,7 @@ import { testRuns } from './test.js';
 import { introDialog } from './play.js';
 import { geschafft } from './grund.js';
 import { stadtBanner } from './stadt.js';
-import { masterLevel, pruefeMaster, istMaster } from '../master.js';
+import { masterLevel, gehoertMeister, pruefeMaster, istMaster } from '../master.js';
 import { koennenZeile } from './koennen.js';
 import { SPIELE } from './bonus.js';
 import { BADGES, checkBadges } from '../badges.js';
@@ -112,7 +112,7 @@ export function avatarScreen({ refresh, teil }) {
   // Erst anprobieren, dann kaufen: `probe` trägt die Figur nur zur Ansicht, bezahlt wird erst mit dem Knopf darunter.
   let probe = null;
   const kasse = h('div.kasse', { 'aria-live': 'polite' });
-  const gehoert = (kind, it) => it.master ? masterLevel(p) >= it.master : it.price === 0 || p.owned.includes(`${kind}:${it.id}`);
+  const gehoert = (kind, it) => it.master ? gehoertMeister(p, it.master) : it.price === 0 || p.owned.includes(`${kind}:${it.id}`);
   const zeige = () => (view.update(probe ? { ...p.avatar, [probe.kind]: probe.it.id } : p.avatar), draw());
   const set = (k, v) => ((p.avatar[k] = v), store.save(), snd('tap'), zeige());
   const waehle = (kind, it) => {
@@ -142,7 +142,7 @@ export function avatarScreen({ refresh, teil }) {
     fx.spritz(x, y, { n: 36, art: 'konfetti', farben: fx.BUNT, kraft: 760, r: 17, dauer: 1.7 });
   };
   function kassieren() {
-    if (probe?.it.master) return kasse.replaceChildren(h('div', {}, h('b', {}, probe.it.name), h('span', {}, 'Nur anprobiert')), h('p', {}, icon('lock'), probe.it.master === 1 ? ' Baue die ganze Stadt, dann gehört das dir.' : ' Hol alle Sterne, dann gehört das dir.'));
+    if (probe?.it.master) return kasse.replaceChildren(h('div', {}, h('b', {}, probe.it.name), h('span', {}, 'Nur anprobiert')), h('p', {}, icon('lock'), ` ${['Baue die ganze Stadt', 'Hol alle Sterne', 'Besiege den Klotz-König im Mega-Spiel'][probe.it.master - 1]}, dann gehört das dir.`));
     if (!probe) return kasse.replaceChildren(h('p', {}, 'Tippe etwas an, um es anzuprobieren.'));
     const { it } = probe, fehlt = it.price - p.coins;
     kasse.replaceChildren(
@@ -154,7 +154,7 @@ export function avatarScreen({ refresh, teil }) {
   const waren = (kind, titel, passt = () => true) => h('section', {}, titel && h('h2', {}, titel), h('div.waren', {}, WAREN[kind].filter((it) => !it.master && passt(it)).map((it) => ware(kind, it))));
   const ware = (kind, it) => {
     const hat = gehoert(kind, it), dran = probe?.it === it, an = probe?.kind === kind ? dran : p.avatar[kind] === it.id;
-    return h('button.ware', { type: 'button', 'aria-pressed': String(an), class: dran ? 'probe' : !hat && (it.master || p.coins < it.price) ? 'teuer' : '', onclick: () => waehle(kind, it) }, warenbild(kind, it), h('b', {}, silbe(it.name)), h('span', {}, an && !dran ? 'Angezogen' : it.master ? (hat ? [icon('cup'), 'Nur für Master'] : [icon('lock'), `Master-Level ${it.master}`]) : !hat ? [coin(), it.price] : it.price ? [icon('check'), 'Gehört dir'] : 'Kostenlos'));
+    return h('button.ware', { type: 'button', 'aria-pressed': String(an), class: dran ? 'probe' : !hat && (it.master || p.coins < it.price) ? 'teuer' : '', onclick: () => waehle(kind, it) }, warenbild(kind, it), h('b', {}, silbe(it.name)), h('span', {}, an && !dran ? 'Angezogen' : it.master ? (hat ? [icon('cup'), 'Nur für Master'] : [icon('lock'), ['Ganze Stadt', 'Alle Sterne', 'Klotz-König'][it.master - 1]]) : !hat ? [coin(), it.price] : it.price ? [icon('check'), 'Gehört dir'] : 'Kostenlos'));
   };
   const meister = () => {
     const l = masterLevel(p);

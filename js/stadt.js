@@ -119,11 +119,12 @@ function toene(c, grau) {
   }
   return farbe;
 }
-export function verschmelze(g, grau = false) {
+export function verschmelze(g, grau = false, still = false) {
+  if (still) g.traverse((o) => o.regt?.(1.4)); // in einer schönen Stellung anhalten
   g.updateMatrixWorld(true);
   const topf = [[], []], bleibt = [];
   const sammle = (o) => {
-    if (o.regt && !grau) return bleibt.push(o);
+    if (o.regt && !grau && !still) return bleibt.push(o);
     if (o.isMesh) topf[!grau && o.material.emissiveIntensity > 0.3 && o.material.emissive?.getHex() ? 1 : 0].push(o);
     o.children.slice().forEach(sammle);
   };
@@ -161,7 +162,7 @@ export function verschmelze(g, grau = false) {
 }
 
 /** Ein Stadtteil. Grau, solange die Welt nicht fertig ist. */
-export const stadtteil = (theme, grau) => verschmelze(group(...TEILE[theme]()), grau);
+export const stadtteil = (theme, grau, still) => verschmelze(group(...TEILE[theme]()), grau, still);
 export const masterTurm = (grau) => verschmelze(group(...platz()), grau);
 /** Dieselben Teile einzeln, damit sie nacheinander aufploppen können. Das erste Teil ist der Boden. */
 export const bauteile = (theme) => (theme ? TEILE[theme]() : platz());

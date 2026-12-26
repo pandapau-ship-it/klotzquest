@@ -5,6 +5,7 @@ import { play as snd } from '../sound.js';
 import * as fx from '../effekte.js';
 import { buildTest, isCorrect } from '../rounds.js';
 import { checkBadges } from '../badges.js';
+import { verdieneMega } from '../master.js';
 import * as store from '../store.js';
 
 const show = (v) => (v ?? []).map((x) => (x === undefined || x === null || x === '' ? '–' : String(x))).join(' · ') || '–';
@@ -72,6 +73,7 @@ export function testScreen({ subject, test, go }) {
     const coins = 20 + score * 3;
     p.running = null;
     const s = store.addSession(p, { kind: 'test', subject: subject.id, test: test.id, start: run.start, ms: run.ms, score, total: tasks.length, coins, items });
+    if (score / tasks.length >= 0.5) verdieneMega(p, subject);
     const neu = checkBadges(p);
     store.save();
     snd('win');

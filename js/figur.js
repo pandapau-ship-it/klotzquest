@@ -450,6 +450,12 @@ PET.master = () => {
   return wippe(g, (t) => ((g.position.y += 0.22 + Math.sin(t * 2.6) * 0.1), f.forEach((x, i) => (x.rotation.z = (i ? -1 : 1) * Math.sin(t * 7) * 0.45))));
 };
 
+PET.koenig = () => {
+  const krone = group(cyl(0.24, 0.22, 0.12, '#ff4d88', 0, 0, 0, 8, 0.4), ...[0, 1, 2, 3, 4, 5].map((i) => cyl(0.01, 0.06, 0.22, '#ffe48a', Math.sin(i * 1.047) * 0.2, 0.15, Math.cos(i * 1.047) * 0.2, 5, 0.6)));
+  const g = group(box(0.72, 0.6, 0.66, '#ffc533', 0, 0.32, 0, 0.2, 0.3), ...augen(0.15, 0.42, 0.335), box(0.26, 0.07, 0.04, '#7a2a10', 0, 0.22, 0.335, 0.02), ...beide((s) => dreh(box(0.18, 0.05, 0.04, '#14161c', s * 0.15, 0.55, 0.335, 0.02), 0, 0, s * 0.35)), an(krone, 0, 0.7, 0));
+  return wippe(g, (t) => { const h = Math.abs(Math.sin(t * 3.4)); g.position.y += h * 0.32; g.scale.set(1.1 - h * 0.12, 0.88 + h * 0.16, 1.1 - h * 0.12); });
+};
+
 /* ---------- Zusammenbauen ---------- */
 
 export function makeAvatar(a) {

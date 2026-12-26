@@ -2,6 +2,7 @@
 import { h, icon } from '../ui/dom.js';
 import { stage, group } from '../stage.js';
 import * as stadt from '../stadt.js';
+import { megaKarte } from './mega.js';
 import * as M from '../master.js';
 import { WAREN } from '../items.js';
 import { play as snd } from '../sound.js';
@@ -29,23 +30,24 @@ export function stadtBanner(p, subject, go) {
 export function stadtScreen({ subject, go }) {
   const p = store.profile();
   M.pruefeMaster(p);
-  const teile = M.stadtteile(p, subject), master = M.istMaster(p, subject), gold = M.istGold(p, subject), themen = subject.worlds.map((w) => w.theme);
+  const teile = M.stadtteile(p, subject), master = M.istMaster(p, subject), gold = M.istGold(p, subject), koenig = M.istKoenig(p, subject), themen = subject.worlds.map((w) => w.theme);
   const n = teile.filter((t) => t.fertig).length, sterne = teile.reduce((s, t) => s + t.sterne, 0), alle = teile.length * teile[0].von * 3;
   const buehne = h('div.stadt-buehne'), schilder = h('div.schilder'), karte = h('div.stadt-karte');
   let weg = false, turn = 0, zug = null, blick = null, s = null;
   const schild = teile.map((t) => h('button.schild', { type: 'button', class: t.fertig ? 'da' : '', onclick: () => go(`#/welt/${subject.id}/${t.world.id}`) }, icon(t.gold ? 'star' : t.fertig ? 'check' : 'lock'), h('b', {}, t.world.name), h('small', {}, t.fertig ? `${t.sterne} von ${t.von * 3} Sternen` : `${t.geschafft} von ${t.von} Levels`)));
   schilder.append(...schild);
 
-  const stufe = (level, da, titel, text, k, von) => h('section.stufe-karte', { class: da ? 'da' : '' }, h('div.stufe-kopf', {}, h('span.medaille', {}, da ? icon('cup') : level), h('div', {}, h('h2', {}, titel), h('p', {}, text))),
+  const stufe = (nr, level, da, titel, text, k, von) => h('section.stufe-karte', { class: da ? 'da' : '' }, h('div.stufe-kopf', {}, h('span.medaille', {}, da ? icon('cup') : nr), h('div', {}, h('h2', {}, titel), h('p', {}, text))),
     !da && h('div.balken', { role: 'img', 'aria-label': `${k} von ${von}` }, h('i', { style: { width: `${(k / von) * 100}%` } })), h('ul.preise', {}, meisterstuecke(level).map(bildchen)),
     da ? h('button.btn', { type: 'button', onclick: () => go('#/figur/master') }, icon('shirt'), 'Anziehen') : h('small', {}, 'Das gibt es nur für Master. Kaufen kann man es nicht.'));
-  const mega = h('div');
+  const mega = megaKarte(p, subject, go);
 
   const el = h('main.page.stadtseite', {}, h('button.zurueck', { type: 'button', onclick: () => go('#/') }, icon('back'), 'Alle Welten'),
     h('div.hello', {}, h('h1', {}, `Deine ${subject.name}-Stadt`), h('div.chips', {}, h('span.chip', { class: master ? 'wichtig' : '' }, icon('cup'), M.masterLevel(p) ? `Master-Level ${M.masterLevel(p)}` : 'Noch kein Master'), h('span.chip', {}, stand(teile, master)))),
     h('div.stadt-rahmen', {}, buehne, schilder, karte), mega,
-    h('div.stufen', {}, stufe(1, master, `${subject.name}-Master`, master ? 'Geschafft! Du hast die ganze Stadt gebaut.' : 'Baue alle Stadtteile. Dafür brauchst du in jedem Level einen Stern.', n, teile.length),
-      stufe(2, gold, 'Goldener Master', gold ? 'Unglaublich! Du hast jeden Stern geholt.' : `Hol alle Sterne in allen Levels. Du hast ${sterne} von ${alle}.`, sterne, alle)));
+    h('div.stufen', {}, stufe(1, 1, master, `${subject.name}-Master`, master ? 'Geschafft! Du hast die ganze Stadt gebaut.' : 'Baue alle Stadtteile. Dafür brauchst du in jedem Level einen Stern.', n, teile.length),
+      stufe(2, 3, koenig, 'König-Bezwinger', koenig ? 'Stark! Du hast den Klotz-König besiegt.' : 'Besiege den Klotz-König im Finale vom Mega-Spiel.', 0, 1),
+      stufe(3, 2, gold, 'Goldener Master', gold ? 'Unglaublich! Du hast jeden Stern geholt.' : `Hol alle Sterne in allen Levels. Du hast ${sterne} von ${alle}.`, sterne, alle)));
 
   const breit = () => buehne.clientWidth / buehne.clientHeight > 2.4;
   function richte() {
@@ -132,7 +134,7 @@ export function stadtScreen({ subject, go }) {
 
   function kroenung(level) {
     karte.replaceChildren(h('div.lauf-karte.ende', {}, h('span.medaille.gross', {}, icon('cup')), h('h1', { tabindex: '-1' }, level === 2 ? 'Goldener Master!' : `Du bist jetzt ${subject.name}-Master!`), h('p', {}, level === 2 ? 'Du hast jeden einzelnen Stern geholt. Das hier haben nur goldene Master:' : 'Du hast die ganze Stadt gebaut. Das hier bekommen nur Master:'),
-      h('ul.preise', {}, meisterstuecke(level).map(bildchen)), h('div.result-actions', {}, h('button.btn.go', { type: 'button', onclick: () => go('#/figur/master') }, icon('shirt'), 'Gleich anziehen'), h('button.btn', { type: 'button', onclick: () => karte.replaceChildren() }, 'Stadt ansehen'))));
+      h('ul.preise', {}, meisterstuecke(level).map(bildchen)), h('div.result-actions', {}, M.megaRunden(p, subject) > 0 && h('button.btn.bonus-btn', { type: 'button', onclick: () => go(`#/mega/${subject.id}`) }, icon('bolt'), 'Mega-Spiel starten'), h('button.btn.go', { type: 'button', onclick: () => go('#/figur/master') }, icon('shirt'), 'Gleich anziehen'), h('button.btn', { type: 'button', onclick: () => karte.replaceChildren() }, 'Stadt ansehen'))));
     karte.querySelector('h1').focus({ preventScroll: true });
     snd('serie', 3);
     [0, 500, 1000, 1600].forEach((ms, i) => setTimeout(() => !weg && (fx.salut(70), i && snd('serie', i)), ms));

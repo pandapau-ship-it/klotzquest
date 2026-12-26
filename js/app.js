@@ -7,6 +7,8 @@ import { grundScreen, lektionScreen } from './screens/grund.js';
 import { koennenScreen } from './screens/koennen.js';
 import { playScreen } from './screens/play.js';
 import { stadtScreen } from './screens/stadt.js';
+import { megaScreen } from './screens/mega.js';
+import { megaRunden } from './master.js';
 import { bonusScreen } from './screens/bonus.js';
 import { testScreen } from './screens/test.js';
 import { parentsScreen } from './screens/parents.js';
@@ -40,7 +42,8 @@ function resolve() {
   if (name === 'grund' && lektion) return { full: true, screen: () => lektionScreen({ ...ctx, subject, lektion }) };
   if (name === 'grund' && subject.grund) return { tab: '', screen: () => grundScreen({ ...ctx, subject }) };
   if (name === 'koennen') return { tab: '', screen: () => koennenScreen({ ...ctx, subject }) };
-  if (name === 'stadt') return { tab: '', screen: () => stadtScreen({ ...ctx, subject }) };
+  if (name === 'mega' && megaRunden(p, subject)) return { full: true, screen: () => megaScreen({ ...ctx, subject }) };
+  if (name === 'stadt' || name === 'mega') return { tab: '', screen: () => stadtScreen({ ...ctx, subject }) };
   if (name === 'tests') return { tab: 'tests', screen: () => testsScreen({ ...ctx, subject }) };
   if (name === 'figur') return { tab: 'figur', screen: () => avatarScreen({ ...ctx, teil: a }) };
   if (name === 'erfolge') return { tab: 'erfolge', screen: () => badgesScreen(ctx) };

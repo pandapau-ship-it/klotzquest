@@ -110,7 +110,7 @@ test('Shop: jede Sache hat eine eindeutige Kennung, einen Bauplan und ein Bild',
     const teil = plan[kind] && figur.split(`const ${plan[kind]} = {`)[1].split('\n};')[0];
     for (const { id } of liste.slice(1)) {
       if (liste.find((x) => x.id === id).druck) assert.match(druck, new RegExp(`^  ${id}: `, 'm'), `Druck ${id}`);
-      else if (id === 'master') assert.ok(figur.includes(`\n${plan[kind]}.master = `), kind);
+      else if (liste.find((x) => x.id === id).master) assert.ok(figur.includes(`\n${plan[kind]}.${id} = `), kind);
       else if (teil && id !== 'heilig') assert.match(teil, new RegExp(`^  ${id}: `, 'm'), `${kind}:${id}`);
       if (kind === 'face') assert.ok(figur.includes(`art === '${id}'`), `${kind}:${id}`);
       assert.ok(existsSync(new URL(`../assets/shop/${kind}-${id}.webp`, import.meta.url)), `Bild ${kind}-${id}`);
@@ -156,13 +156,20 @@ test('Stadt und Master: fertige Welten zählen sofort, einmal Master bleibt Mast
   assert.equal(M.beendeMega(p, mathe, 900, 40), true);
   assert.equal(M.beendeMega(p, mathe, 500, 10), false);
   assert.equal(p.coins, 50);
+  // Der besiegte König zählt als eigenes Master-Level, schaltet aber nicht die Sachen für alle Sterne frei.
+  assert.equal(M.besiegtKoenig(p, mathe), true);
+  assert.equal(M.besiegtKoenig(p, mathe), false);
+  assert.equal(M.masterLevel(p), 2);
+  assert.deepEqual([1, 2, 3].map((n) => M.gehoertMeister(p, n)), [true, false, true]);
+  for (let i = 0; i < 6; i++) M.verdieneMega(p, mathe);
+  assert.equal(M.megaRunden(p, mathe), 3);
   mathe.worlds.forEach((w) => schaffe(w, 3));
   M.pruefeMaster(p);
-  assert.equal(M.masterLevel(p), 2);
+  assert.equal(M.masterLevel(p), 3);
   p.levels = {};
   assert.equal(M.istMaster(store.load().profiles[p.id], mathe), true);
   // Meisterstücke gibt es für jedes Master-Level, und keins davon hat einen Preis.
   const stuecke = Object.values(WAREN).flat().filter((x) => x.master);
-  for (const l of [1, 2]) assert.ok(stuecke.some((x) => x.master === l));
+  for (const l of [1, 2, 3]) assert.ok(stuecke.some((x) => x.master === l));
   assert.ok(stuecke.every((x) => x.price === 0));
 });

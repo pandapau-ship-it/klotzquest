@@ -71,6 +71,30 @@ export function play(name, stufe = 0) {
     SOUNDS[name](stufe);
   } catch { /* kein Ton verfügbar */ }
 }
+// Leise Musik fürs Mega-Spiel: eine kleine Melodie über vier Akkorden, im Finale schneller und heller.
+const LIEDER = {
+  wiese: { takt: 0.17, bass: [131, 98, 110, 87], melodie: [0, 4, 7, 12, 7, 4, 9, 7, 0, 4, 7, 14, 12, 7, 4, 2] },
+  finale: { takt: 0.125, bass: [147, 117, 131, 110], melodie: [0, 7, 12, 7, 16, 12, 7, 12, 0, 7, 12, 19, 16, 12, 7, 4] },
+};
+let spielt = 0;
+export function musik(name) {
+  clearInterval(spielt);
+  spielt = 0;
+  if (!name) return;
+  const { takt, bass, melodie } = LIEDER[name];
+  let i = 0;
+  spielt = setInterval(() => {
+    const n = i++;
+    if (!on() || !ctx || document.hidden) return;
+    try {
+      const grund = bass[Math.floor(n / 16) % 4];
+      if (n % 4 === 0) tone(grund, 0, takt * 3, 'triangle', 0.07);
+      if (n % 8 === 4) rausch(0, 0.07, 2600, 900, 0.05);
+      if (n % 2 === 0) rausch(0, 0.025, 7000, 5000, 0.025, 'highpass');
+      tone(grund * 2 * 2 ** (melodie[n % 16] / 12), 0, takt * 1.6, 'square', 0.011);
+    } catch { /* kein Ton verfügbar */ }
+  }, takt * 1000);
+}
 export const canSpeak = () => 'speechSynthesis' in globalThis;
 // Die Gerätestimme ist je nach Tablet launisch. Was hier schiefgeht, darf nie die App aufhalten.
 let sagen = 0, reden = []; // reden hält die Sätze fest, sonst räumt Chrome sie mitten im Vorlesen weg

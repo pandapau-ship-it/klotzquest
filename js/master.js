@@ -1,5 +1,6 @@
 // Stadt und Master-Level: Jede fertige Welt ist ein Stadtteil. Alle Stadtteile zusammen machen zum Master.
-// Jeder Bereich (heute ein Fach) bringt zwei Master-Level: eins für die fertige Stadt, eins für alle Sterne darin.
+// Jeder Bereich (heute ein Fach) bringt drei Master-Level: für die fertige Stadt, für alle Sterne darin und für den
+// besiegten Klotz-König im Mega-Spiel. Die Reihenfolge ist frei, jedes zählt eins.
 import { subjects } from './subjects/index.js';
 import { worldDone, save } from './store.js';
 
@@ -11,7 +12,11 @@ export const stadtteile = (p, subject) => subject.worlds.map((world) => {
 const key = (subject, was) => `${subject.id}/${was}`;
 export const istMaster = (p, subject) => !!p.master[key(subject, 'stadt')];
 export const istGold = (p, subject) => !!p.master[key(subject, 'gold')];
+export const istKoenig = (p, subject) => !!p.master[key(subject, 'koenig')];
 export const masterLevel = (p) => Object.keys(p.master).length;
+/** Wofür es ein Meisterstück gibt: `master: 1` bis `3` in js/items.js */
+const TATEN = { 1: 'stadt', 2: 'gold', 3: 'koenig' };
+export const gehoertMeister = (p, n) => subjects.some((s) => p.master[key(s, TATEN[n])]);
 
 /** Hält fest, was erreicht ist. Einmal erreicht, bleibt es, auch wenn später Welten dazukommen. */
 export function pruefeMaster(p) {
@@ -44,6 +49,13 @@ export function verdieneMega(p, subject) {
 export function nutzeMega(p, subject) {
   p.mega[subject.id] = { best: 0, ...p.mega[subject.id], rounds: megaRunden(p, subject) - 1 };
   save();
+}
+/** true, wenn der König zum ersten Mal besiegt wurde */
+export function besiegtKoenig(p, subject) {
+  if (istKoenig(p, subject)) return false;
+  p.master[key(subject, 'koenig')] = Date.now();
+  save();
+  return true;
 }
 export function beendeMega(p, subject, punkte, muenzen) {
   const m = p.mega[subject.id], neu = punkte > (m.best ?? 0);

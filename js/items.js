@@ -1,4 +1,4 @@
-// Sachen mit `master: n` kann man nicht kaufen: Es gibt sie ab Master-Level n (js/master.js).
+// Sachen mit `master: n` kann man nicht kaufen: 1 = ganze Stadt, 2 = alle Sterne, 3 = Klotz-König besiegt (js/master.js).
 // Alles, was man für die Spielfigur anziehen oder mit Münzen freischalten kann. Wie es aussieht, steht in js/figur.js.
 // Gekauftes merkt sich der Lernstand als `kind:id`. Kennungen deshalb nie umbenennen.
 export const SKINS = { hell: '#ffe0c4', sand: '#f2c79b', honig: '#d99a5b', kakao: '#8a5a3b', nuss: '#5b3a28', mint: '#7fe0b8', lila: '#b79bff', himmel: '#8fd0ff' };
@@ -16,7 +16,7 @@ export const HATS = [
 export const PETS = [
   ohne, it('hund', 'Klotzhund', 80), it('cat', 'Würfelkatze', 100), it('hase', 'Hoppelhase', 120), it('chick', 'Klotzküken', 150), it('schleim', 'Wackelschleim', 170), it('pinguin', 'Pinguin', 190), it('fuchs', 'Fuchs', 210), it('robot', 'Mini-Robo', 220),
   it('panda', 'Panda', 240), it('axolotl', 'Axolotl', 280), it('geist', 'Kleiner Geist', 300), it('dragon', 'Baby-Drache', 350), it('hai', 'Landhai', 400), it('einhorn', 'Einhorn', 450), it('ufo', 'Mini-Ufo', 520), it('phoenix', 'Feuervogel', 650),
-  { id: 'master', name: 'Goldener Drache', price: 0, master: 2 },
+  { id: 'master', name: 'Goldener Drache', price: 0, master: 2 }, { id: 'koenig', name: 'Mini-Klotz-König', price: 0, master: 3 },
 ];
 // Frisuren, Gesichter und einfache Kleidung kosten nichts: Jedes Kind soll gleich so aussehen können, wie es mag.
 export const HAIR = [
@@ -39,7 +39,7 @@ export const EARS = [
 export const SHIRTS = [
   it('stress', '„Kein Stress“', 0), it('star', '„Super Star“', 0), it('bigvibe', '„Big Vibe“', 50), it('levelup', '„Level Up“', 60), it('chill', '„Chill mal“', 70), it('pizza', '„Pizza-Profi“', 70), it('dino', '„Dino Power“', 80), it('girl', '„Girl Power“', 80),
   it('boom', '„Boom!“', 90), it('mathe', '„Mathe Boss“', 100), it('gameon', '„Game On“', 110), it('secret', '„Streng geheim“', 120), it('loading', '„Cool lädt …“', 130), it('stark', '„Mega stark“', 140), it('eins', '„1 + 1 = cool“', 150), it('onfire', '„On Fire“', 180),
-  { id: 'master', name: 'Master-Shirt', price: 0, master: 1 },
+  { id: 'master', name: 'Master-Shirt', price: 0, master: 1 }, { id: 'koenig', name: '„König besiegt“', price: 0, master: 3 },
 ].map((x) => ({ ...x, druck: true }));
 export const OUTFITS = [
   it('none', 'T-Shirt', 0), it('streifen', 'Streifenshirt', 0), it('kleid', 'Kleid', 0), it('rock', 'Shirt mit Rock', 0), it('hoodie', 'Hoodie', 80), it('latz', 'Latzhose', 90), it('trikot', 'Trikot Nummer 10', 110), it('blumenkleid', 'Blumenkleid', 130), it('leder', 'Lederjacke', 180), it('tutu', 'Ballettkleid', 190), it('ninja', 'Ninja', 220),

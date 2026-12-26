@@ -1,6 +1,6 @@
 import { totals, streak, topicStats } from './stats.js';
 import { subjects } from './subjects/index.js';
-import { istMaster, istGold, pruefeMaster } from './master.js';
+import { istMaster, istGold, istKoenig, pruefeMaster } from './master.js';
 
 const levels = (p) => Object.values(p.levels);
 const tests = (p) => p.sessions.filter((s) => s.kind === 'test');
@@ -17,6 +17,7 @@ export const BADGES = [
   { id: 'sicher', name: 'Alles sitzt', text: 'Alle Themen eines Fachs sitzen', ic: 'chart', color: '#ff6fb5', ok: (p) => subjects.some((s) => Object.values(topicStats(p, s)).every((t) => t.status === 'sitzt')) },
   { id: 'master', name: 'Stadtmeister', text: 'Baue eine ganze Stadt und werde Master', ic: 'cup', color: '#ffc533', ok: (p) => subjects.some((s) => istMaster(p, s)) },
   { id: 'gold', name: 'Goldener Master', text: 'Hol alle Sterne in allen Levels', ic: 'star', color: '#ff8a2b', ok: (p) => subjects.some((s) => istGold(p, s)) },
+  { id: 'koenig', name: 'König-Bezwinger', text: 'Besiege den Klotz-König im Mega-Spiel', ic: 'bolt', color: '#ff4d88', ok: (p) => subjects.some((s) => istKoenig(p, s)) },
   { id: 'style', name: 'Neuer Look', text: 'Hol dir etwas im Shop', ic: 'shirt', color: '#ff8a2b', ok: (p) => p.owned.length > 0 },
 ];
 export function checkBadges(p) {

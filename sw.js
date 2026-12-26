@@ -1,5 +1,5 @@
 // Automatisch erzeugt von tools/build-sw.mjs. Nicht von Hand ändern.
-const CACHE = 'klotzquest-41ab64c98c33';
+const CACHE = 'klotzquest-09c7d3cc1d97';
 const FILES = [
  "./",
  "assets/arena.webp",
@@ -34,6 +34,7 @@ const FILES = [
  "assets/level/zucker-riese.webp",
  "assets/level/zucker-tiere.webp",
  "assets/level/zucker-tore.webp",
+ "assets/mega.webp",
  "assets/shop/back-drache.webp",
  "assets/shop/back-engel.webp",
  "assets/shop/back-gitarre.webp",
@@ -162,6 +163,7 @@ const FILES = [
  "assets/shop/outfit-held.webp",
  "assets/shop/outfit-hoodie.webp",
  "assets/shop/outfit-kleid.webp",
+ "assets/shop/outfit-koenig.webp",
  "assets/shop/outfit-latz.webp",
  "assets/shop/outfit-leder.webp",
  "assets/shop/outfit-levelup.webp",
@@ -191,6 +193,7 @@ const FILES = [
  "assets/shop/pet-hai.webp",
  "assets/shop/pet-hase.webp",
  "assets/shop/pet-hund.webp",
+ "assets/shop/pet-koenig.webp",
  "assets/shop/pet-master.webp",
  "assets/shop/pet-panda.webp",
  "assets/shop/pet-phoenix.webp",
@@ -218,6 +221,7 @@ const FILES = [
  "js/figur.js",
  "js/items.js",
  "js/master.js",
+ "js/mega.js",
  "js/rng.js",
  "js/rounds.js",
  "js/runner.js",
@@ -228,6 +232,7 @@ const FILES = [
  "js/screens/grund.js",
  "js/screens/hub.js",
  "js/screens/koennen.js",
+ "js/screens/mega.js",
  "js/screens/parents.js",
  "js/screens/play.js",
  "js/screens/stadt.js",

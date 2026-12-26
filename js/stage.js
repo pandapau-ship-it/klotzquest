@@ -218,6 +218,7 @@ class Stage {
     this.t = this.stopp = this.ruck = 0;
     this.figur = null;
     this.cam.fov = 38;
+    this.cam.far = 120;
     this.rand = this.randZiel = { oben: 0, unten: 0, links: 0 };
     build(this.scene);
     this.observer.observe(el);
