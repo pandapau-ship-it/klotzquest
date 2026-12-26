@@ -300,7 +300,11 @@ button.chip { min-height: 46px; }
 
 /* Figur */
 .avatar-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-.avatar-box { height: min(66dvh, 560px); border-radius: 18px; overflow: hidden; background: var(--s2); cursor: grab; }
+.anprobe { position: sticky; top: 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.kasse { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 108px; padding: 10px 14px; border-radius: var(--r); background: var(--s1); } .kasse p { color: var(--muted); }
+.kasse > div { flex: 1 0 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .kasse b { font-weight: 800; font-size: 1.1rem; } .kasse span { color: var(--muted); font-size: .92rem; } .kasse .btn { flex: 1 0 auto; padding-inline: .9em; min-height: 48px; }
+.ware.probe { outline: 4px solid var(--gold); outline-offset: -4px; }
+.avatar-box { height: min(54dvh, 520px); border-radius: 18px; overflow: hidden; background: var(--s2); cursor: grab; }
 .shop, .welcome form { display: grid; gap: 18px; }
 .tabs { display: flex; gap: 6px; background: var(--s1); padding: 5px; border-radius: var(--r); justify-self: start; }
 .tabs button { min-height: 46px; padding: 0 18px; border-radius: 9px; font-weight: 750; color: var(--muted); }
@@ -375,7 +379,7 @@ label { font-weight: 750; } .welcome label { margin-bottom: -10px; }
   html { font-size: 16px; }
   .topbar .marke { font-size: 1.1rem; } .pill { padding: 0 .7em; max-width: 6.5em; }
   .grid { gap: 16px 12px; } .zwei, .welt, .avatar-grid { grid-template-columns: minmax(0, 1fr); }
-  .avatar-box { height: 34dvh; }
+  .avatar-box { height: 30dvh; } .anprobe { top: 64px; z-index: 2; background: var(--bg); padding-bottom: 10px; } .kasse { padding: 10px; }
   .hero { min-height: 380px; } .hero::after { background: linear-gradient(0deg, #0b0c10f0 0, #0b0c10c0 38%, #0b0c1000 62%); } .hero-text { padding: 18px; } .hero-text h2 { font-size: 1.7rem; }
   .levelbild { width: 84px; height: 62px; } .level { position: relative; } .level-text { hyphens: auto; overflow-wrap: anywhere; } .nr:has(+ .levelbild) { position: absolute; left: 6px; top: 6px; z-index: 1; width: 30px; height: 30px; font-size: 1rem; border-radius: 8px; }
   .level { gap: 10px; padding: 10px; } .level .stars .icon { width: 18px; height: 18px; } .level .playbtn, .level .stufe { display: none; }

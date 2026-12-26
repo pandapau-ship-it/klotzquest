@@ -93,29 +93,52 @@ export function avatarScreen({ refresh }) {
   const p = store.profile();
   const box = h('div.avatar-box'), shop = h('div.shop');
   let view, tab = 'hat';
-  const set = (k, v) => ((p.avatar[k] = v), store.save(), view.update(p.avatar), snd('tap'), draw());
-  const buy = (kind, it) => {
-    const key = `${kind}:${it.id}`;
-    if (it.price === 0 || p.owned.includes(key)) return set(kind, it.id);
-    if (p.coins < it.price) return toast(`Dir fehlen noch ${it.price - p.coins} Münzen.`, 'lock');
+  // Erst anprobieren, dann kaufen: `probe` trägt die Figur nur zur Ansicht, bezahlt wird erst mit dem Knopf darunter.
+  let probe = null;
+  const kasse = h('div.kasse', { 'aria-live': 'polite' });
+  const gehoert = (kind, it) => it.price === 0 || p.owned.includes(`${kind}:${it.id}`);
+  const zeige = () => (view.update(probe ? { ...p.avatar, [probe.kind]: probe.it.id } : p.avatar), draw());
+  const set = (k, v) => ((p.avatar[k] = v), store.save(), snd('tap'), zeige());
+  const waehle = (kind, it) => {
+    const nochmal = probe?.it === it;
+    probe = null;
+    if (gehoert(kind, it)) return set(kind, it.id);
+    if (!nochmal) probe = { kind, it };
+    snd('tap');
+    zeige();
+  };
+  const kaufen = () => {
+    const { kind, it } = probe;
+    if (p.coins < it.price) return;
     p.coins -= it.price;
-    p.owned.push(key);
+    p.owned.push(`${kind}:${it.id}`);
+    probe = null;
     checkBadges(p);
     set(kind, it.id);
     snd('buy');
+    toast(`${it.name} gehört jetzt dir!`, 'check');
     refresh();
   };
+  function kassieren() {
+    if (!probe) return kasse.replaceChildren(h('p', {}, 'Tippe etwas an, um es anzuprobieren.'));
+    const { it } = probe, fehlt = it.price - p.coins;
+    kasse.replaceChildren(
+      h('div', {}, h('b', {}, it.name), h('span', {}, fehlt > 0 ? `Dir fehlen noch ${fehlt} Münzen.` : 'Nur anprobiert')),
+      h('button.btn', { type: 'button', onclick: () => ((probe = null), snd('tap'), zeige()) }, 'Ausziehen'),
+      h('button.btn.go', { type: 'button', disabled: fehlt > 0, onclick: kaufen }, 'Jetzt kaufen', coin(), it.price));
+  }
   const farben = (k, map, name) => h('fieldset.farben', {}, h('legend', {}, name), Object.entries(map).map(([id, c]) => h('button', { type: 'button', style: { '--c': c }, 'aria-label': `${name}: ${id}`, 'aria-pressed': String(p.avatar[k] === id), onclick: () => set(k, id) })));
   const waren = (kind, list) => h('div.waren', {}, list.map((it) => {
-    const hat = it.price === 0 || p.owned.includes(`${kind}:${it.id}`), an = p.avatar[kind] === it.id;
-    return h('button.ware', { type: 'button', 'aria-pressed': String(an), class: !hat && p.coins < it.price ? 'teuer' : '', onclick: () => buy(kind, it) }, h('b', {}, it.name), h('span', {}, an ? 'Angezogen' : hat ? 'Gehört dir' : [coin(), it.price]));
+    const hat = gehoert(kind, it), dran = probe?.it === it, an = probe?.kind === kind ? dran : p.avatar[kind] === it.id;
+    return h('button.ware', { type: 'button', 'aria-pressed': String(an), class: dran ? 'probe' : !hat && p.coins < it.price ? 'teuer' : '', onclick: () => waehle(kind, it) }, h('b', {}, it.name), h('span', {}, an && !dran ? 'Angezogen' : hat ? 'Gehört dir' : [coin(), it.price]));
   }));
   const TABS = { hat: ['Hüte', () => waren('hat', HATS)], pet: ['Tiere', () => waren('pet', PETS)], farbe: ['Farben', () => [farben('shirt', COLORS, 'Shirt'), farben('pants', COLORS, 'Hose'), farben('skin', SKINS, 'Haut')]] };
   function draw() {
+    kassieren();
     shop.replaceChildren(h('div.tabs', { role: 'tablist' }, Object.entries(TABS).map(([k, [name]]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === tab), onclick: () => ((tab = k), draw()) }, name))), ...[TABS[tab][1]()].flat());
   }
   draw();
-  return { el: h('main.page.avatar', {}, h('h1', {}, 'Deine Figur'), h('div.avatar-grid', {}, box, shop)), ready() { view = stage.avatar(box, p.avatar); } };
+  return { el: h('main.page.avatar', {}, h('h1', {}, 'Deine Figur'), h('div.avatar-grid', {}, h('div.anprobe', {}, box, kasse), shop)), ready() { view = stage.avatar(box, p.avatar); } };
 }
 
 export function badgesScreen() {
