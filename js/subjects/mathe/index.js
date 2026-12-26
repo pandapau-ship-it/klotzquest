@@ -8,7 +8,7 @@ const S50 = { span: 1000, step: 50, lab: 100, mult: 50 };
 const S10 = { span: 200, step: 10, lab: 100 };
 const S1 = { span: 20, step: 1, lab: 10 };
 
-// Ein Level mischt mehrere Aufgabenarten: [Generator, Optionen]
+// Ein Level mischt mehrere Aufgabenarten: [Generator, Optionen]. `spiel` ist die 3D-Szene dazu (js/scenes.js).
 const worlds = [
   {
     id: 'nachbarn', name: 'Nachbar-Insel', topic: 'Nachbarzahlen', theme: 'insel',
@@ -18,10 +18,10 @@ const worlds = [
       view: { v: 'line', min: 340, max: 350, step: 1, labels: [340, 350], mark: 347 },
     },
     levels: [
-      { name: 'Vorgänger und Nachfolger', tasks: [[G.nachbarzahl]] },
-      { name: 'Über die Grenze', tasks: [[G.nachbarzahl, { cross: true }]] },
-      { name: 'Nachbarzehner', tasks: [[G.nachbarzehner]] },
-      { name: 'Nachbarhunderter und Mix', tasks: [[G.nachbarhunderter], [G.nachbarhunderter], [G.nachbarzehner], [G.nachbarzahl, { cross: true }]] },
+      { name: 'Vorgänger und Nachfolger', spiel: 'huepfen', tasks: [[G.nachbarzahl]] },
+      { name: 'Über die Grenze', spiel: 'tiere', tasks: [[G.nachbarzahl, { cross: true }]] },
+      { name: 'Nachbarzehner', spiel: 'rennen', tasks: [[G.nachbarzehner]] },
+      { name: 'Nachbarhunderter und Mix', spiel: 'riese', tasks: [[G.nachbarhunderter], [G.nachbarhunderter], [G.nachbarzehner], [G.nachbarzahl, { cross: true }]] },
     ],
   },
   {
@@ -32,10 +32,10 @@ const worlds = [
       view: { v: 'plaettchen', d: [3, 0, 5] },
     },
     levels: [
-      { name: 'Zahlen bauen', tasks: [[G.bloecke]] },
-      { name: 'Die Stellenwerttafel', tasks: [[G.tafelLesen], [G.tafelSchreiben]] },
-      { name: 'Zerlegen und Zahlwörter', tasks: [[G.zerlegen], [G.wort]] },
-      { name: 'Vorsicht, Null!', tasks: [[G.durcheinander], [G.tafelLesen, { nullen: true }], [G.plaettchenDazu], [G.tafelSchreiben, { nullen: true }]] },
+      { name: 'Zahlen bauen', spiel: 'turm', tasks: [[G.bloecke]] },
+      { name: 'Die Stellenwerttafel', spiel: 'rakete', tasks: [[G.tafelLesen], [G.tafelSchreiben]] },
+      { name: 'Zerlegen und Zahlwörter', spiel: 'huepfen', tasks: [[G.zerlegen], [G.wort]] },
+      { name: 'Vorsicht, Null!', spiel: 'riese', tasks: [[G.durcheinander], [G.tafelLesen, { nullen: true }], [G.plaettchenDazu], [G.tafelSchreiben, { nullen: true }]] },
     ],
   },
   {
@@ -46,10 +46,10 @@ const worlds = [
       view: { v: 'kompass' },
     },
     levels: [
-      { name: 'Lücken füllen', tasks: [[G.tafelLuecken], [G.leporello]] },
-      { name: 'Kleine Ausschnitte', tasks: [[G.ausschnitt]] },
-      { name: 'Große Ausschnitte', tasks: [[G.ausschnitt, { form: 'gross' }], [G.ausschnitt, { form: 'gross' }], [G.leporello, { rand: true }]] },
-      { name: 'Knobeleien', tasks: [[G.raetsel]] },
+      { name: 'Lücken füllen', spiel: 'tiere', tasks: [[G.tafelLuecken], [G.leporello]] },
+      { name: 'Kleine Ausschnitte', spiel: 'turm', tasks: [[G.ausschnitt]] },
+      { name: 'Große Ausschnitte', spiel: 'rennen', tasks: [[G.ausschnitt, { form: 'gross' }], [G.ausschnitt, { form: 'gross' }], [G.leporello, { rand: true }]] },
+      { name: 'Knobeleien', spiel: 'riese', tasks: [[G.raetsel]] },
     ],
   },
   {
@@ -60,10 +60,10 @@ const worlds = [
       view: { v: 'line', min: 300, max: 400, step: 10, labels: [300, 350, 400], mark: 370 },
     },
     levels: [
-      { name: 'Volle Hunderter', tasks: [[G.strahlLesen, S100], [G.strahlSetzen, S100]] },
-      { name: '50er-Schritte', tasks: [[G.schritte, { step: 50 }], [G.strahlLesen, S50], [G.strahlSetzen, S50]] },
-      { name: 'Zehner finden', tasks: [[G.strahlLesen, S10], [G.strahlSetzen, S10], [G.schritte, { step: 10 }]] },
-      { name: 'Ganz genau', tasks: [[G.strahlLesen, S1], [G.strahlSetzen, S1]] },
+      { name: 'Volle Hunderter', spiel: 'rennen', tasks: [[G.strahlLesen, S100], [G.strahlSetzen, S100]] },
+      { name: '50er-Schritte', spiel: 'huepfen', tasks: [[G.schritte, { step: 50 }], [G.strahlLesen, S50], [G.strahlSetzen, S50]] },
+      { name: 'Zehner finden', spiel: 'rakete', tasks: [[G.strahlLesen, S10], [G.strahlSetzen, S10], [G.schritte, { step: 10 }]] },
+      { name: 'Ganz genau', spiel: 'riese', tasks: [[G.strahlLesen, S1], [G.strahlSetzen, S1]] },
     ],
   },
   {
@@ -74,10 +74,10 @@ const worlds = [
       view: { v: 'line', min: 140, max: 150, step: 1, labels: [140, 150], mark: 146, mitte: 145 },
     },
     levels: [
-      { name: 'Runden bis 100', tasks: [[G.aufOderAb, { ...Z, art: 'klein' }], [G.runden, { ...Z, art: 'klein', linie: true }], [G.runden, { ...Z, art: 'klein', linie: true }]] },
-      { name: 'Runden bis 1000', tasks: [[G.runden, Z]] },
-      { name: 'Die knifflige 5', tasks: [[G.runden, { ...Z, art: 'fuenf' }], [G.runden, { ...Z, art: 'fuenf' }], [G.runden, Z]] },
-      { name: 'Rückwärts gedacht', tasks: [[G.rundenRueckwaerts, Z], [G.runden, { ...Z, art: 'fuenf' }]] },
+      { name: 'Runden bis 100', spiel: 'rakete', tasks: [[G.aufOderAb, { ...Z, art: 'klein' }], [G.runden, { ...Z, art: 'klein', linie: true }], [G.runden, { ...Z, art: 'klein', linie: true }]] },
+      { name: 'Runden bis 1000', spiel: 'tiere', tasks: [[G.runden, Z]] },
+      { name: 'Die knifflige 5', spiel: 'turm', tasks: [[G.runden, { ...Z, art: 'fuenf' }], [G.runden, { ...Z, art: 'fuenf' }], [G.runden, Z]] },
+      { name: 'Rückwärts gedacht', spiel: 'riese', tasks: [[G.rundenRueckwaerts, Z], [G.runden, { ...Z, art: 'fuenf' }]] },
     ],
   },
   {
@@ -88,10 +88,10 @@ const worlds = [
       view: { v: 'line', min: 300, max: 400, step: 10, labels: [300, 400], mark: 349, mitte: 350 },
     },
     levels: [
-      { name: 'Mit Zahlenstrahl', tasks: [[G.aufOderAb, H], [G.runden, { ...H, linie: true }], [G.runden, { ...H, linie: true }]] },
-      { name: 'Ohne Hilfe', tasks: [[G.runden, H]] },
-      { name: 'Rund um die 50', tasks: [[G.runden, { ...H, art: 'fuenf' }], [G.runden, { ...H, art: 'fuenf' }], [G.rundenRueckwaerts, H]] },
-      { name: 'Zehner oder Hunderter?', tasks: [[G.beidesRunden], [G.runden, Z], [G.runden, H]] },
+      { name: 'Mit Zahlenstrahl', spiel: 'turm', tasks: [[G.aufOderAb, H], [G.runden, { ...H, linie: true }], [G.runden, { ...H, linie: true }]] },
+      { name: 'Ohne Hilfe', spiel: 'rennen', tasks: [[G.runden, H]] },
+      { name: 'Rund um die 50', spiel: 'tiere', tasks: [[G.runden, { ...H, art: 'fuenf' }], [G.runden, { ...H, art: 'fuenf' }], [G.rundenRueckwaerts, H]] },
+      { name: 'Zehner oder Hunderter?', spiel: 'riese', tasks: [[G.beidesRunden], [G.runden, Z], [G.runden, H]] },
     ],
   },
 ];

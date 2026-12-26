@@ -25,7 +25,7 @@ const geo = (key, make) => {
 };
 export const box = (w, h, d, color, x = 0, y = 0, z = 0, r = 0.06, glow = 0) =>
   put(new T.Mesh(geo(`b${w},${h},${d},${r}`, () => new T.RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2))), mat(color, glow)), x, y, z);
-const cyl = (rt, rb, h, color, x = 0, y = 0, z = 0, seg = 16, glow = 0) =>
+export const cyl = (rt, rb, h, color, x = 0, y = 0, z = 0, seg = 16, glow = 0) =>
   put(new T.Mesh(geo(`c${rt},${rb},${h},${seg}`, () => new T.CylinderGeometry(rt, rb, h, seg)), mat(color, glow)), x, y, z);
 function put(mesh, x, y, z) {
   mesh.position.set(x, y, z);
@@ -92,7 +92,7 @@ const HAT = {
   },
 };
 
-const PET = {
+export const PET = {
   cat: () => group(box(0.42, 0.36, 0.5, '#ff9b3d', 0, 0.2), box(0.44, 0.38, 0.36, '#ffb162', 0, 0.46, 0.24), box(0.12, 0.14, 0.08, '#ff9b3d', -0.14, 0.7, 0.24, 0.02), box(0.12, 0.14, 0.08, '#ff9b3d', 0.14, 0.7, 0.24, 0.02), box(0.07, 0.09, 0.02, '#20222b', -0.1, 0.5, 0.425, 0.01), box(0.07, 0.09, 0.02, '#20222b', 0.1, 0.5, 0.425, 0.01), box(0.08, 0.36, 0.08, '#ff9b3d', 0, 0.44, -0.28, 0.03)),
   chick: () => group(box(0.44, 0.44, 0.42, '#ffd84a', 0, 0.26, 0, 0.12), box(0.16, 0.08, 0.14, '#ff8a2b', 0, 0.28, 0.25, 0.03), box(0.07, 0.09, 0.02, '#20222b', -0.11, 0.36, 0.215, 0.01), box(0.07, 0.09, 0.02, '#20222b', 0.11, 0.36, 0.215, 0.01), box(0.08, 0.2, 0.26, '#ffc21f', 0.24, 0.26, 0, 0.03), box(0.08, 0.2, 0.26, '#ffc21f', -0.24, 0.26, 0, 0.03)),
   robot: () => group(box(0.46, 0.4, 0.42, '#aeb7c9', 0, 0.26), box(0.36, 0.2, 0.03, '#20222b', 0, 0.3, 0.21, 0.01), box(0.07, 0.07, 0.03, '#5cf2ff', -0.09, 0.3, 0.225, 0.01, 0.9), box(0.07, 0.07, 0.03, '#5cf2ff', 0.09, 0.3, 0.225, 0.01, 0.9), box(0.04, 0.18, 0.04, '#7c8699', 0, 0.54, 0, 0.01), box(0.1, 0.1, 0.1, '#ff4d4d', 0, 0.66, 0, 0.04, 0.5)),

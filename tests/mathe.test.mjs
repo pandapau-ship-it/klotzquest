@@ -5,6 +5,7 @@ import { diagnose } from '../js/subjects/mathe/diagnose.js';
 import { runde } from '../js/subjects/mathe/generators.js';
 import { zahlwort } from '../js/subjects/mathe/zahlwort.js';
 import { buildLevel, buildTest, buildMix, isCorrect, LEVEL_SIZE } from '../js/rounds.js';
+import { MODES } from '../js/scenes.js';
 
 const slotIds = (x) => (x && typeof x === 'object' ? ('s' in x ? [x.s] : Object.values(x).flatMap(slotIds)) : []);
 const each = (fn) => {
@@ -23,7 +24,7 @@ test('Runden stimmt mit den Merksätzen der Arbeitsblätter überein', () => {
 test('jede Aufgabe ist vollständig, eindeutig lösbar und bleibt im Zahlenraum', () => {
   each((t, w, l) => {
     const wo = `${w.id}/${l}: ${JSON.stringify(t)}`;
-    assert.ok(t.prompt && t.text && t.hint && t.explain, wo);
+    assert.ok(MODES[w.levels[l - 1].spiel] && t.prompt && t.text && t.hint && t.explain, wo);
     assert.ok(!/undefined|NaN/.test(JSON.stringify(t)), wo);
     assert.ok(isCorrect(t, t.answer.map(String)), wo);
     assert.deepEqual(JSON.parse(JSON.stringify(t)).answer, t.answer, wo);

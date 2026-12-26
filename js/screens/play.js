@@ -2,7 +2,7 @@
 import { h, icon, coin, stars, dialog, toast } from '../ui/dom.js';
 import { drawView } from '../ui/views.js';
 import { taskCard } from '../ui/task.js';
-import { stage } from '../stage.js';
+import { startScene, MODES } from '../scenes.js';
 import { play as snd } from '../sound.js';
 import { exampleDialog } from '../ui/example.js';
 import { buildLevel, buildMix, isCorrect } from '../rounds.js';
@@ -31,7 +31,9 @@ export function playScreen({ subject, world, level, go }) {
   let pos = 0, solved = 0, coins = 0, row = 0, card = null, done = false, timer = 0, t0 = 0;
   const results = () => entries.filter((e) => e.item).map((e) => e.item);
 
-  const scene = h('div.scene');
+  // Die Kniffel-Runde wechselt die Szene von Mal zu Mal.
+  const mode = mix ? Object.keys(MODES)[p.sessions.length % Object.keys(MODES).length] : world.levels[level - 1].spiel;
+  const scene = h('div.scene', {}, h('p.szene-titel', {}, MODES[mode]?.text));
   const steps = h('div.steps', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-label': 'Fortschritt' }, tasks.map(() => h('i')));
   const coinCount = h('b', {}, '0');
   const slot = h('div.taskslot');
@@ -67,7 +69,7 @@ export function playScreen({ subject, world, level, go }) {
     const entry = entries[pos], { task } = entry;
     feedback.replaceChildren();
     feedback.className = 'feedback';
-    card = taskCard(task, { instant: true, given: entry.given, onchange: (g) => (entry.given = g), onsubmit: (g) => answer(entry, g), onexample: subject.beispiel && example });
+    card = taskCard(task, { instant: true, given: entry.given, wrong: entry.done ? null : entry.wrong, onchange: (g) => (entry.given = g), onsubmit: (g) => answer(entry, g), onexample: subject.beispiel && example });
     slot.replaceChildren(card.el);
     if (entry.done) {
       card.mark(entry.given, !entry.right);
@@ -124,6 +126,7 @@ export function playScreen({ subject, world, level, go }) {
       timer = setTimeout(advance, first ? 1150 : 2600);
     } else {
       row = 0;
+      entry.wrong = given;
       snd('bad');
       course.oops();
       const tipp = tag ? subject.fehler[tag].kind : null;
@@ -139,9 +142,11 @@ export function playScreen({ subject, world, level, go }) {
       }
     }
     paintNav();
+    // Der kurze Tipp bleibt beim zweiten Versuch stehen.
     function again() {
-      feedback.replaceChildren();
-      feedback.className = 'feedback';
+      const kurz = feedback.querySelector('strong');
+      feedback.className = 'feedback an kurz';
+      feedback.replaceChildren(h('div', {}, kurz, task.input === 'slots' && task.maxLen !== 1 && h('p', {}, 'Tippe eine Ziffer an, um sie zu ändern.')));
       card.retry(given);
     }
   }
@@ -202,7 +207,7 @@ export function playScreen({ subject, world, level, go }) {
   return {
     el,
     ready() {
-      Object.assign(course, stage.course(scene, p.avatar, mix ? 'arena' : world.theme, total));
+      Object.assign(course, startScene(mode, scene, p.avatar, mix ? 'arena' : world.theme, total));
       document.addEventListener('keydown', onkey);
       open(0);
       if (!mix && !p.intro[`${subject.id}/${world.id}`]) {
