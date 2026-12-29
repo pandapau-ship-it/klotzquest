@@ -66,7 +66,7 @@ export function homeScreen({ subject, go }) {
 
 export function worldScreen({ subject, world, go }) {
   const p = store.profile();
-  const runden = store.bonusRounds(p, subject, world), fertig = store.worldDone(p, subject, world), rekorde = Object.values(SPIELE).map((s) => s.rekord(p.bonus[`${subject.id}/${world.id}`]) && `${s.name}, ${s.rekord(p.bonus[`${subject.id}/${world.id}`])}`).filter(Boolean).join('. ');
+  const runden = store.bonusRounds(p, subject, world), fertig = store.worldDone(p, subject, world);
   const st = world.levels.map((_, i) => p.levels[`${subject.id}/${world.id}/${i + 1}`]), tricks = tricksFuer(subject, world.id);
   return {
     el: h('main.page', {},
@@ -79,8 +79,8 @@ export function worldScreen({ subject, world, go }) {
         return h('li', {}, h('button.level', { type: 'button', disabled: !offen, onclick: () => go(`#/spiel/${subject.id}/${world.id}/${i + 1}`) },
           h('span.nr', {}, offen ? i + 1 : icon('lock')), levelbild(world, l), h('span.level-text', {}, h('b', {}, l.name), h('small', {}, !offen ? `Hol zuerst einen Stern in Level ${i}` : st[i] ? `${MODES[l.spiel].name}, bestes Ergebnis: ${st[i].best} von ${LEVEL_SIZE}` : `${MODES[l.spiel].name} mit ${LEVEL_SIZE} Aufgaben`)), stars(st[i]?.stars ?? 0), offen && h('span.playbtn', {}, icon('play'))));
       }), h('li', {}, h('button.level.bonus', { type: 'button', disabled: !runden, onclick: () => go(`#/bonus/${subject.id}/${world.id}`) },
-        h('span.nr', {}, icon(fertig ? 'bolt' : 'lock')), h('span.level-text', {}, h('b', {}, 'Bonusspiel: Münzen-Lauf oder Baum hacken'),
-          h('small', {}, !fertig ? 'Hol in allen 4 Levels einen Stern. Dann darfst du einfach nur spielen!' : runden ? `${runden === 1 ? '1 Runde' : `${runden} Runden`} frei. ${rekorde}` : `Schaffe ein Level in dieser Welt, dann gibt es eine neue Runde. ${rekorde}`)), runden > 0 && h('span.playbtn', {}, icon('play'))))),
+        h('span.nr', {}, icon(fertig ? 'bolt' : 'lock')), h('span.level-text', {}, h('b', {}, 'Bonusspiel'),
+          h('small', {}, !fertig ? 'Hol in allen 4 Levels einen Stern. Dann darfst du einfach nur spielen!' : runden ? `${runden === 1 ? '1 Runde' : `${runden} Runden`} frei. Such dir eins von ${Object.keys(SPIELE).length} Spielen aus.` : `Schaffe ein Level in dieser Welt, dann gibt es eine neue Runde.`)), runden > 0 && h('span.playbtn', {}, icon('play'))))),
     ),
   };
 }

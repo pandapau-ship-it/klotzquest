@@ -92,6 +92,10 @@ test('Bonusspiel erst nach allen Levels, danach eine Runde je geschafftem Level'
   assert.ok(store.finishBonus(p, mathe, w, 50, { was: 'holz', wert: 900 }));
   assert.ok(!store.finishBonus(p, mathe, w, 60, { was: 'holz', wert: 800 }));
   assert.deepEqual([p.bonus['mathe/' + w.id].best, p.bonus['mathe/' + w.id].holz], [30, 900]);
+  // Beim Sprint ist die kürzere Zeit der Rekord.
+  const zeit = (wert) => store.finishBonus(p, mathe, w, 90, { was: 'sprint', wert, wenigerIstBesser: true });
+  assert.deepEqual([zeit(15000), zeit(16000), zeit(14000)], [true, false, true]);
+  assert.equal(p.bonus['mathe/' + w.id].sprint, 14000);
   spiel(1);
   assert.equal(store.bonusRounds(p, mathe, w), 1);
   // Wer die Welt schon vor diesem Update geschafft hat, bekommt seine erste Runde auch.

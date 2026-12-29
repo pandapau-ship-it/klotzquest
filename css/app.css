@@ -297,9 +297,9 @@ button.chip { min-height: 46px; }
 .lauf-mitte { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; padding: 20px; pointer-events: none; }
 .lauf [hidden] { display: none; } .lauf header { justify-content: space-between; }
 .lauf-los { display: grid; justify-items: center; gap: 4px; } .lauf-los p { background: #0b0c10c8; border-radius: 12px; padding: 10px 18px; font-weight: 750; font-size: 1.15rem; text-align: center; }
-.lauf-karte.auswahl { max-width: 720px; width: 100%; } .auswahl h1 { font-size: 1.6rem; } .spielwahl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.lauf-karte.auswahl { max-width: 960px; width: 100%; max-height: calc(100dvh - 152px); overflow-y: auto; touch-action: pan-y; } .auswahl h1 { font-size: 1.6rem; } .spielwahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; }
 .spielwahl button { display: grid; align-content: start; gap: 4px; text-align: left; background: var(--s2); border-radius: 16px; padding: 10px 10px 16px; border: 4px solid transparent; } .spielwahl button:hover, .spielwahl button:active { border-color: var(--gold); }
-.spielwahl img { width: 100%; height: auto; border-radius: 10px; margin-bottom: 6px; } .spielwahl b { font-size: 1.2rem; font-weight: 850; } .spielwahl small { color: var(--gold); font-weight: 700; } .spielwahl b, .spielwahl span, .spielwahl small { padding-inline: 6px; }
+.spielwahl button { min-width: 0; overflow-wrap: anywhere; } .spielwahl img { width: 100%; height: auto; border-radius: 10px; margin-bottom: 6px; } .spielwahl b { font-size: 1.2rem; font-weight: 850; } .spielwahl small { color: var(--gold); font-weight: 700; } .spielwahl b, .spielwahl span, .spielwahl small { padding-inline: 6px; }
 .punktestand { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: center; background: #0b0c10d9; border-radius: var(--r); padding: 5px 12px; } .punktestand.doppelt { background: #c2307d; }
 /* Serie, knappe Zeit und doppelte Punkte */
 .serie { position: absolute; z-index: 1; left: 18px; top: 84px; display: grid; justify-items: center; background: #0b0c10b3; border-radius: 16px; padding: 8px 16px 10px; color: #ffd84a; line-height: 1; pointer-events: none; } .serie b { font-size: 2.6rem; font-weight: 900; } .serie small { font-weight: 750; color: #fff; } .serie .icon { width: 30px; height: 30px; fill: #ff8a2b; animation: flacker .35s infinite alternate; } .serie.heiss { background: #b3261ed9; }
@@ -307,6 +307,12 @@ button.chip { min-height: 46px; }
 .zeit.knapp i { background: var(--red); } .zeit.knapp { animation: herz .5s infinite alternate; } @keyframes herz { to { transform: scaleY(1.45); } }
 .lauf.rausch::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 90px 18px #ff6fb5; animation: atmet .45s infinite alternate; } @keyframes atmet { to { opacity: .45; } }
 .baum-balken { position: absolute; z-index: 1; left: 50%; bottom: calc(28px + var(--safe-b)); translate: -50% 0; width: min(420px, 74vw); height: 22px; border-radius: 8px; background: #0b0c10b3; padding: 4px; pointer-events: none; } .baum-balken i { display: block; height: 100%; border-radius: 5px; background: #ff8a2b; }
+.koecher { position: absolute; z-index: 1; left: 50%; bottom: calc(24px + var(--safe-b)); translate: -50% 0; display: flex; flex-direction: row-reverse; gap: 9px; background: #0b0c10b3; border-radius: 14px; padding: 10px 16px; pointer-events: none; }
+.koecher i { width: 10px; height: 36px; border-radius: 5px 5px 2px 2px; background: linear-gradient(#dfe5ee 22%, #c98a5a 22% 70%, #ff4d4d 70%); } .koecher .gold { background: linear-gradient(#fff3b0 22%, #ffc533 22% 70%, #ffd84a 70%); box-shadow: 0 0 10px #ffc533; } .koecher .weg { opacity: .22; }
+.druckfeld { position: absolute; z-index: 1; left: 50%; bottom: calc(40px + var(--safe-b)); translate: -50% 0; width: min(560px, 86vw); height: 62px; border-radius: 16px; background: #0b0c10d9; border: 4px solid #ffffff; pointer-events: none; transition: opacity .2s; } .druckfeld.ruht { opacity: .35; }
+.druckfeld .feld { position: absolute; top: 0; bottom: 0; background: #2fc46b; border-radius: 8px; } .druckfeld .feld i { position: absolute; top: 0; bottom: 0; left: 32%; width: 36%; background: #ffd84a; border-radius: 6px; }
+.druckfeld .zeiger { position: absolute; top: -12px; bottom: -12px; width: 12px; margin-left: -6px; border-radius: 6px; background: #ffffff; box-shadow: 0 0 0 3px #14161c; }
+.bestzeit { display: flex; align-items: center; gap: .4em; color: var(--gold); font-weight: 800; } .bestzeit .icon { fill: #ff8a2b; }
 .holz-punkte b { font-size: 3rem; font-weight: 900; line-height: 1; }
 .lauf-zahl { font-size: 8rem; font-weight: 900; text-shadow: 0 6px 0 #0008; }
 .lauf-karte { pointer-events: auto; background: #111216f2; border-radius: 20px; padding: 28px; display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 440px; } .lauf-karte p { font-size: 1.1rem; }
@@ -447,6 +453,7 @@ button.ziff { box-shadow: 0 6px 0 #6b7183; } button.ziff:active { transform: tra
 .tile, .banner, .level, .ware, .spielwahl button, .option { transition: transform .1s; } .tile:active, .banner:active, .level:active, .ware:active, .spielwahl button:active, .option:active { transform: scale(.96); }
 
 /* Der Knopf in der Leiste ist nur fürs Handy, sonst steht „Beispiel“ schon bei der Aufgabe. */
+@media (min-width: 900px) { .spielwahl { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 621px) { .playbar .info { display: none; } }
 /* Hochformat und Handy */
 @media (orientation: portrait), (max-width: 760px) {
@@ -468,7 +475,7 @@ button.ziff { box-shadow: 0 6px 0 #6b7183; } button.ziff:active { transform: tra
   .avatar-box { height: 30dvh; } .avatar .avatar-box { height: 25dvh; } .avatar .tabs { top: 66px; } .anprobe { top: 128px; z-index: 2; background: var(--bg); padding-bottom: 10px; } .kasse { padding: 10px; }
   .stufen { grid-template-columns: 1fr; } .stadt-banner { height: 210px; } .stadt-buehne { height: 52dvh; } .schild small { display: none; } .schild { padding: 4px 8px; min-height: 36px; grid-template-columns: auto; } .schild b { font-size: .74rem; } .schild .icon { display: none; } .schild:not(.da) b { color: #c3ccdc; } .stadt-text b { font-size: 1rem; }
   .hero { min-height: 380px; } .hero::after { background: linear-gradient(0deg, #0b0c10f0 0, #0b0c10c0 38%, #0b0c1000 62%); } .hero-text { padding: 18px; } .hero-text h2 { font-size: 1.7rem; }
-  .spielwahl { gap: 10px; } .spielwahl button { padding: 6px 6px 12px; } .spielwahl span { font-size: .92rem; } .lauf-karte.auswahl { padding: 20px 12px; }
+  .spielwahl { gap: 10px; grid-template-columns: 1fr 1fr; } .spielwahl b { font-size: 1.05rem; } .spielwahl button { padding: 6px 6px 12px; } .spielwahl span { font-size: .92rem; } .lauf-karte.auswahl { padding: 20px 12px; }
   .grundliste { grid-template-columns: 1fr; } .haken.gross { display: none; } .lektion .bloecke { --q: 5px; } .lektion .options { gap: 8px; } .lektion .option { min-height: 62px; font-size: 1.1rem; padding-inline: 4px; } .lektion .view { padding: 8px 0; } .blase { top: 8px; font-size: 1rem; padding: 6px 14px; } .zeichen { width: 82px; height: 54px; font-size: 1rem; } .themenliste button { flex-wrap: wrap; gap: 4px 12px; } .themenliste b { flex-basis: 100%; } .stand { flex: 1; text-align: left; }
   .ziff { width: 84px; height: 100px; font-size: 3.4rem; } .v-aufab { gap: 8px; } .v-aufab > div { padding: 10px 6px; } .v-aufab > div > div { gap: 3px; } .v-aufab span { width: 28px; height: 42px; font-size: 1.25rem; } .v-tausch { gap: 14px; } .erklaerung h1 { font-size: 1.25rem; } .lektion.play { grid-template-rows: auto minmax(150px, 30dvh) minmax(0, 1fr) auto; } .merksatz p { font-size: 1.1rem; }
   .levelbild { width: 84px; height: 62px; } .level { position: relative; } .level-text { hyphens: auto; overflow-wrap: anywhere; } .nr:has(+ .levelbild) { position: absolute; left: 6px; top: 6px; z-index: 1; width: 30px; height: 30px; font-size: 1rem; border-radius: 8px; }
